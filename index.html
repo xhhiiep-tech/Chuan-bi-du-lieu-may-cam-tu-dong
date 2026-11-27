@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chuẩn bị dữ liệu máy cắm tự động (Auto-Insertion)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--primary:#D99A2B;--onPrimary:#17110A;--primaryContainer:#3A2A0C;--onPrimaryContainer:#F2C878;--secondaryContainer:#0D2A2E;--onSecondaryContainer:#7FE3E8;--tertiaryContainer:#30131F;--onTertiaryContainer:#FF9FC0;--error:#E5484D;--onError:#fff;--errorContainer:#3B1113;--onErrorContainer:#FF9D97;--surface:#0B0E12;--onSurface:#E6EAEE;--onSurfaceVariant:#8C99A6;--outline:#5A6472;--outlineVariant:#272F39;--scLow:#12161B;--sc:#171C22;--scHigh:#1E242B;--okC:#103324;--onOkC:#7FE3A8;--ok:#3FBD72;--onOk:#06170B;--warnC:#3A2500;--onWarnC:#FFB020;
+--r-xs:3px;--r-sm:6px;--ease-out:cubic-bezier(.23,1,.32,1);--ease-std:cubic-bezier(.2,0,0,1);--ease-dec:cubic-bezier(.05,.7,.1,1);--d-press:160ms;--d-fast:150ms;--d-med:240ms;--r-md:9px;--r-lg:12px;--r-full:999px;--font-ui:'IBM Plex Sans',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--primary:#8F5A12;--onPrimary:#FFF8EC;--primaryContainer:#FCEBCB;--onPrimaryContainer:#4A2E05;--secondaryContainer:#D8F2F2;--onSecondaryContainer:#063B3E;--tertiaryContainer:#FBDCE8;--onTertiaryContainer:#5C1530;--error:#B3261E;--onError:#fff;--errorContainer:#FFDAD6;--onErrorContainer:#410002;--surface:#F7F5F2;--onSurface:#1C1B19;--onSurfaceVariant:#4E4B46;--outline:#7A766D;--outlineVariant:#D8D3C8;--scLow:#EFEDE8;--sc:#E8E5DE;--scHigh:#DEDAD1;--okC:#D7F0DD;--onOkC:#0B3B1D;--ok:#1E7A42;--onOk:#fff;--warnC:#FBE6C6;--onWarnC:#4A2E05;color-scheme:light}}
+:root[data-theme=light]{--primary:#8F5A12;--onPrimary:#FFF8EC;--primaryContainer:#FCEBCB;--onPrimaryContainer:#4A2E05;--secondaryContainer:#D8F2F2;--onSecondaryContainer:#063B3E;--tertiaryContainer:#FBDCE8;--onTertiaryContainer:#5C1530;--error:#B3261E;--onError:#fff;--errorContainer:#FFDAD6;--onErrorContainer:#410002;--surface:#F7F5F2;--onSurface:#1C1B19;--onSurfaceVariant:#4E4B46;--outline:#7A766D;--outlineVariant:#D8D3C8;--scLow:#EFEDE8;--sc:#E8E5DE;--scHigh:#DEDAD1;--okC:#D7F0DD;--onOkC:#0B3B1D;--ok:#1E7A42;--onOk:#fff;--warnC:#FBE6C6;--onWarnC:#4A2E05;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--onSurface);font:400 14px/20px var(--font-ui);letter-spacing:.25px}
+.appbar{padding:20px 16px 8px}h1{font:400 24px/32px var(--font-ui);margin:0;letter-spacing:0}
+.appbar p{margin:2px 0 0;color:var(--onSurfaceVariant)}h2{font:500 16px/24px var(--font-ui);letter-spacing:.15px;margin:0}h3{font:500 14px/20px var(--font-ui);letter-spacing:.1px;margin:0 0 8px;color:var(--onSurfaceVariant)}
+.shell{display:flex;gap:24px;padding:0 16px 48px}.wrap{flex:1;min-width:0}
+.rail{display:none;width:232px;flex:none;position:sticky;top:16px;align-self:flex-start;padding-top:8px}
+@media(min-width:840px){.rail{display:flex;flex-direction:column;gap:4px}}
+.rail.collapsed{width:56px}
+.rail.collapsed a{padding:8px;justify-content:center}
+.rail.collapsed .t,.rail.collapsed small{display:none}
+.railToggle{display:none;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--r-full);border:1px solid var(--outline);background:transparent;color:var(--onSurfaceVariant);cursor:pointer;margin-bottom:4px;flex:none}
+.railToggle:hover{background:color-mix(in srgb,var(--onSurface) 8%,transparent)}
+@media(min-width:840px){.railToggle{display:flex}}
+.rail a{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:var(--r-sm);color:var(--onSurfaceVariant);text-decoration:none;font:500 14px/20px var(--font-ui);min-height:48px}
+.rail a:hover{background:color-mix(in srgb,var(--onSurface) 8%,transparent)}.rail a[aria-current=step]{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.rail span.t{flex:1}.rail small{display:block;font:400 12px/16px var(--font-ui);color:var(--onSurfaceVariant)}.rail .rs.ok{color:var(--onOkC);background:var(--okC);padding:0 6px;border-radius:var(--r-xs)}.rail .rs.bad{color:var(--onErrorContainer);background:var(--errorContainer);padding:0 6px;border-radius:var(--r-xs)}.rail .rs.wn{color:var(--onWarnC);background:var(--warnC);padding:0 6px;border-radius:var(--r-xs)}
+.num{width:28px;height:28px;flex:none;border-radius:var(--r-full);background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;font:500 14px/20px var(--font-ui)}
+.mu{color:var(--onSurfaceVariant)}.card{background:var(--scLow);border:1px solid var(--outlineVariant);border-radius:var(--r-lg);padding:16px;margin:0 0 16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 12px;margin:12px 0 16px}
+label.tf{position:relative;display:flex;flex-direction:column;font:400 14px/20px var(--font-ui)}
+label.tf>i{position:absolute;top:-8px;left:12px;padding:0 4px;background:var(--scLow);font:400 12px/16px var(--font-ui);font-style:normal;color:var(--onSurfaceVariant);z-index:1;border-radius:var(--r-xs)}
+label.tf:focus-within>i{color:var(--primary)}
+input,select{font:inherit;letter-spacing:inherit;min-height:48px;padding:8px 14px;border:1px solid var(--outline);border-radius:var(--r-xs);background:transparent;color:var(--onSurface);min-width:0}
+input:hover,select:hover{border-color:var(--onSurface)}input:focus,select:focus{outline:2px solid var(--primary);outline-offset:-2px;border-color:var(--primary)}
+select option{background:var(--surface);color:var(--onSurface)}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--primary)}
+input[type=file]{padding:6px 10px}input::file-selector-button{margin-right:10px;padding:6px 14px;border:0;border-radius:var(--r-sm);background:var(--secondaryContainer);color:var(--onSecondaryContainer);font:500 14px/20px var(--font-ui);cursor:pointer}
+.r3{display:flex;gap:8px}.r3 input{flex:1;width:0}
+button{position:relative;font:500 14px/20px var(--font-ui);letter-spacing:.1px;min-height:40px;padding:10px 24px;border:0;border-radius:var(--r-sm);background:var(--primary);color:var(--onPrimary);cursor:pointer;transition:box-shadow var(--d-fast) ease,transform var(--d-press) var(--ease-out),background-color var(--d-fast) ease,opacity var(--d-fast) ease,outline-color var(--d-fast) ease,outline-offset var(--d-fast) var(--ease-out);outline:3px solid transparent;outline-offset:0}
+button::before{content:"";position:absolute;inset:-4px 0}
+@media (hover:hover) and (pointer:fine){button:hover{box-shadow:inset 0 0 0 100px color-mix(in srgb,currentColor 8%,transparent)}}button:active{box-shadow:inset 0 0 0 100px color-mix(in srgb,currentColor 12%,transparent)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+button.tonal{background:var(--secondaryContainer);color:var(--onSecondaryContainer)}button.sec{background:transparent;color:var(--primary);border:1px solid var(--outline)}button.txt{background:transparent;color:var(--primary);padding:10px 12px}
+button.sm{min-height:32px;padding:6px 16px;font-size:13px}button.sm::before{inset:-8px 0}button.txt.sm{padding:6px 10px}button:disabled{opacity:.38;pointer-events:none}
+.bar,.sh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bar{margin-top:8px}.sh h2{flex:1;min-width:140px}
+.chip{display:inline-flex;align-items:center;gap:4px;font:500 12px/16px var(--font-ui);padding:6px 12px;border-radius:var(--r-sm);border:1px solid var(--outline);color:var(--onSurfaceVariant)}
+.chip.ok{background:var(--okC);color:var(--onOkC);border-color:transparent}.chip.wn{background:var(--warnC);color:var(--onWarnC);border-color:transparent}.chip.bad{background:var(--errorContainer);color:var(--onErrorContainer);border-color:transparent}
+.lp{height:4px;border-radius:var(--r-full);background:var(--secondaryContainer);overflow:hidden;margin:12px 0 0;position:relative}.lp::after{content:"";position:absolute;inset:0;width:35%;background:var(--primary);border-radius:var(--r-full);animation:ind 1.4s cubic-bezier(.4,0,.2,1) infinite;will-change:transform}
+@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(286%)}}
+.note{display:flex;gap:8px;font-size:13px;line-height:18px;padding:8px 12px;border-radius:var(--r-sm);margin-top:8px;overflow-wrap:anywhere;background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.note.warn{background:var(--warnC);color:var(--onWarnC)}.note.err{background:var(--errorContainer);color:var(--onErrorContainer)}.note.ok{background:var(--okC);color:var(--onOkC)}.note b{flex:none;width:16px;text-align:center}
+.empty{margin:12px 0 0;color:var(--onSurfaceVariant)}
+.file{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--outlineVariant)}.file b{flex:1;min-width:160px;overflow-wrap:anywhere;font-weight:500}.file:first-of-type{margin-top:8px}
+pre.pv{margin:8px 0;padding:12px;max-height:340px;overflow:auto;background:var(--sc);border-radius:var(--r-sm);font:12px/18px var(--font-mono);letter-spacing:0}
+.tw{overflow:auto;max-height:380px;margin-top:8px;border:1px solid var(--outlineVariant);border-radius:var(--r-sm)}table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--outlineVariant);padding:6px 12px;text-align:left;white-space:nowrap}th{color:var(--onSurfaceVariant);font-weight:500;position:sticky;top:0;background:var(--sc)}
+td input,td select{min-height:36px;padding:4px 8px;width:76px}td select{width:auto}tr.dup td{background:color-mix(in srgb,var(--errorContainer) 45%,transparent)}tr.jvSub td{background:color-mix(in srgb,var(--secondaryContainer) 25%,transparent);border-top:1px solid var(--outlineVariant)}tr.jvSub .dl{color:var(--onSecondaryContainer);font-weight:500}td.t{color:var(--onOkC);background:var(--okC);font-weight:500}td.f{color:var(--onErrorContainer);background:var(--errorContainer);font-weight:500}.dl{white-space:normal;max-width:220px;color:var(--onSurfaceVariant)}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.mg>div{border:1px solid var(--outlineVariant);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:16px}.mg>div>b{margin-bottom:-4px}
+.v{font:500 16px/24px var(--font-ui);padding:12px 16px;border-radius:var(--r-md);margin:12px 0 8px}.v.ok{background:var(--okC);color:var(--onOkC)}.v.no{background:var(--errorContainer);color:var(--onErrorContainer)}
+.k{display:flex;gap:4px 16px;flex-wrap:wrap;color:var(--onSurfaceVariant)}summary{cursor:pointer;font-weight:500;min-height:48px;display:flex;align-items:center}
+
+/* ===== v6: icon, trạng thái nút, motion (nguồn: NN/g, web.dev, Chrome motion guide, Material 3) ===== */
+body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,a,summary,input,select{touch-action:manipulation}
+h1,h2{text-wrap:balance}table{font-variant-numeric:tabular-nums}
+.ic{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip .ic,.rs .ic,.note .ic,td .ic{width:16px;height:16px;stroke-width:2.5}
+.il{display:inline-flex;align-items:center;gap:6px;vertical-align:bottom}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button .ic{width:18px;height:18px;margin-left:-4px}button.sm .ic{width:16px;height:16px;margin-left:-2px}button.txt .ic{margin-left:-2px}
+.railToggle .ic{margin:0}
+.ic-spin,.ic-ok{display:none}
+button.loading{cursor:progress;pointer-events:none}button.loading .ic-play{display:none}button.loading .ic-spin{display:block}
+button.done .ic-play{display:none}button.done .ic-ok{display:block}
+.ic-spin,.ic.sp{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.4}}
+body.busy [data-run]:not(.loading),body.busy #all:not(.loading),body.busy #clr{opacity:.38;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){button:active{transform:scale(.97)}}
+.chip,.rs,.num,.v,.note{transition:background-color var(--d-med) ease,color var(--d-med) ease,border-color var(--d-med) ease}
+.rs{display:inline-flex;align-items:center;gap:4px}.chip .ic{margin-left:-2px}
+.num{position:relative}.num .ic{display:none;width:18px;height:18px;stroke-width:2.5}
+.num.ok{background:var(--ok);color:var(--onOk)}.num.bad{background:var(--error);color:var(--onError)}.num.wn{background:var(--warnC);color:var(--onWarnC)}
+.num.ok .n,.num.bad .n,.num.wn .n{display:none}.num.ok .ck,.num.bad .xx,.num.wn .al{display:block}
+.note .ic{margin-top:1px}.note b{display:flex;justify-content:center}
+.v{display:flex;align-items:center;gap:8px}.v .ic{width:22px;height:22px;stroke-width:2.5}
+input,select{transition:border-color var(--d-fast) ease,outline-color var(--d-fast) ease;outline:2px solid transparent;outline-offset:-2px}
+label.tf>i{transition:color var(--d-fast) ease}
+input::file-selector-button{transition:background-color var(--d-fast) ease}
+@media (hover:hover) and (pointer:fine){
+ input::file-selector-button:hover{background:color-mix(in srgb,var(--secondaryContainer) 85%,var(--onSecondaryContainer))}
+ tr:not(.dup):hover td:not(.t):not(.f){background:color-mix(in srgb,var(--onSurface) 5%,transparent)}
+}
+@media (hover:none){.rail a:not([aria-current]):hover,.railToggle:hover{background:none}input:hover,select:hover{border-color:var(--outline)}}
+td{transition:background-color var(--d-fast) ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.enter .note,.enter .file{animation:rise var(--d-med) var(--ease-dec) both}
+.enter :is(.note,.file):nth-child(2){animation-delay:40ms}.enter :is(.note,.file):nth-child(3){animation-delay:80ms}
+.enter :is(.note,.file):nth-child(4){animation-delay:120ms}.enter :is(.note,.file):nth-child(5){animation-delay:160ms}
+.enter :is(.note,.file):nth-child(6){animation-delay:200ms}.enter :is(.note,.file):nth-child(n+7){animation-delay:240ms}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .lp::after{animation:pulse 1.4s ease-in-out infinite;width:100%}
+ .ic-spin,.ic.sp{animation:pulse 1.2s ease-in-out infinite}
+ .enter .note,.enter .file{animation:none}
+}
+
+/* ===== v7: bố cục mới, thuật ngữ chuẩn, bảng tiến trình tối ưu ===== */
+:root{--warn:#FFB020;--hero1:#16222A;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 20px rgba(0,0,0,.55)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--warn:#8A5A0E;--hero1:#E7E1D5;--shadow:0 1px 2px rgb(0 0 0/.06),0 2px 8px rgb(0 0 0/.05)}}
+:root[data-theme=light]{--warn:#8A5A0E;--hero1:#E7E1D5;--shadow:0 1px 2px rgb(0 0 0/.06),0 2px 8px rgb(0 0 0/.05)}
+.hero{position:relative;padding:24px 16px 18px;background:linear-gradient(180deg,color-mix(in srgb,var(--hero1) 55%,var(--surface)) 0%,var(--surface) 85%);border-bottom:1px solid var(--outlineVariant);margin-bottom:20px}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--primary) 0%,var(--onSecondaryContainer) 100%)}
+.hero-in{max-width:1240px;margin:0 auto}
+.machines{display:flex;gap:8px;margin:0 0 12px;list-style:none;padding:0}
+.machines li{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--outlineVariant);border-radius:var(--r-sm);font:600 11px/16px var(--font-mono);color:var(--onSurfaceVariant);letter-spacing:.3px}
+.machines li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--m-dot,var(--onSurfaceVariant))}
+.machines li.jv{--m-dot:var(--onPrimaryContainer)}.machines li.av{--m-dot:var(--onSecondaryContainer)}.machines li.rg{--m-dot:var(--onTertiaryContainer)}
+.hero h1{font:600 26px/34px var(--font-ui);letter-spacing:-.2px;margin:0}
+.hero .lead{margin:6px 0 0;max-width:72ch;color:var(--onSurfaceVariant);font-size:15px;line-height:22px}
+.flow{display:flex;gap:0;list-style:none;margin:20px 0 0;padding:2px 0 6px;overflow-x:auto;scrollbar-width:thin}
+.flow li{flex:none;display:flex;align-items:center}
+.flow li+li::before{content:"";width:28px;height:2px;margin:0 2px;background:linear-gradient(90deg,var(--outline),var(--outline));opacity:.5;position:relative}
+.flow a{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:var(--r-sm);border:1px solid var(--outlineVariant);background:var(--surface);color:var(--onSurface);text-decoration:none;box-shadow:var(--shadow);transition:transform var(--d-press) var(--ease-out),border-color var(--d-fast) ease,box-shadow var(--d-fast) ease}
+.flow a b{display:block;font:500 13px/16px var(--font-ui)}.flow a small{display:block;font:400 11px/14px var(--font-ui);color:var(--onSurfaceVariant)}
+@media (hover:hover) and (pointer:fine){.flow a:hover{border-color:var(--primary);transform:translateY(-1px)}}
+.flow a:active{transform:scale(.98)}
+.flow .num{width:30px;height:30px}
+.shell{max-width:1240px;margin:0 auto}
+.card{box-shadow:var(--shadow);padding:20px}
+.card.step{border-left:4px solid var(--outlineVariant);transition:border-color var(--d-med) ease}
+.card.step:has(.sh .chip.ok){border-left-color:var(--ok)}.card.step:has(.sh .chip.wn){border-left-color:var(--warn)}.card.step:has(.sh .chip.bad){border-left-color:var(--error)}
+.sh h2{font:500 18px/26px var(--font-ui);letter-spacing:0}
+.sd{margin:4px 0 0 36px;color:var(--onSurfaceVariant);font-size:13px;line-height:18px;max-width:80ch}
+@media(max-width:560px){.sd{margin-left:0}}
+.ci{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-md);background:var(--primaryContainer);color:var(--onPrimaryContainer);flex:none}
+.ci .ic{width:18px;height:18px}
+.grp{display:grid;grid-template-columns:1fr;gap:16px;margin:16px 0 8px}
+@media(min-width:760px){.grp{grid-template-columns:1fr 1fr}}
+fieldset.fs{margin:0;min-width:0;padding:14px 16px 4px;border:1px solid var(--outlineVariant);border-radius:var(--r-md);background:color-mix(in srgb,var(--surface) 60%,transparent)}
+fieldset.fs legend{display:flex;align-items:center;gap:8px;padding:0 8px;margin-left:-4px;font:500 13px/20px var(--font-ui);letter-spacing:.2px;color:var(--primary)}
+fieldset.fs legend .ic{width:16px;height:16px}
+fieldset.fs .g{margin:8px 0 12px}fieldset.fs p.mu{margin:0 0 14px;font-size:12px;line-height:16px}
+.file .ft{flex:none;min-width:44px;text-align:center;padding:2px 8px;border-radius:var(--r-xs);font:700 11px/16px var(--font-ui);letter-spacing:.6px;background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.file .ft.NC{background:var(--primaryContainer);color:var(--onPrimaryContainer)}.file .ft.PD{background:var(--tertiaryContainer);color:var(--onTertiaryContainer)}
+.file .ft.CSV{background:var(--okC);color:var(--onOkC)}
+.empty{display:flex;align-items:center;gap:8px;padding:14px 16px;border:1px dashed var(--outline);border-radius:var(--r-md);margin-top:12px}.empty .ic{width:18px;height:18px}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 12px;margin:16px 0 4px}
+.live{margin:12px 0 0;border:1px solid var(--outlineVariant);border-radius:var(--r-md);padding:8px 16px 12px;background:var(--sc)}
+.live .lh{display:flex;align-items:center;gap:8px;min-height:40px;font:500 13px/20px var(--font-ui)}.live .lh span{flex:1}
+.orow{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--outlineVariant)}
+.orow:first-of-type{border-top:0}
+.orow .mk{font:700 13px/20px var(--font-ui);color:var(--primary)}
+.obar{height:8px;border-radius:var(--r-full);background:var(--secondaryContainer);overflow:hidden}
+.obar i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),color-mix(in srgb,var(--primary) 60%,var(--ok)));transform:scaleX(0);transform-origin:left;transition:transform 350ms var(--ease-out);will-change:transform}
+.orow .pc{font:500 13px/20px var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ok);min-width:52px;text-align:right}
+.orow .ov{grid-column:2/4;font-size:12px;line-height:16px;color:var(--onSurfaceVariant);font-variant-numeric:tabular-nums}
+.hint{margin:8px 0 0;font-size:12px;line-height:16px;color:var(--onSurfaceVariant);max-width:90ch}
+@media (prefers-reduced-motion:reduce){.obar i{transition:none}.flow a{transition:none}}
+.sz{display:block;font:400 11px/16px var(--font-ui);margin-top:2px}.sz.ok{color:var(--onOkC)}.sz.no{color:var(--onWarnC)}
+/* size tab: new features */
+.sz-edit{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;border-top:1px solid var(--outlineVariant);padding-top:14px;margin-top:12px}
+.sz-edit label{display:flex;flex-direction:column;gap:3px;font:400 12px/16px var(--font-ui);color:var(--onSurfaceVariant)}
+.sz-edit input[type=text]{font:400 15px/20px var(--font-mono);color:var(--onSurface);background:transparent;border:1px solid var(--outline);border-radius:var(--r-xs);padding:7px 9px;width:96px}
+.sz-edit input.sz-note{width:200px;max-width:100%;font-family:var(--font-ui)}
+.sz-edit .sz-err{color:var(--onWarnC);font-size:13px;flex-basis:100%;margin:0}
+.sz-drawing{flex:0 0 auto;max-width:100%}
+.sz-numrow{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.sz-nums{display:grid;grid-template-columns:auto auto;gap:4px 20px;align-items:baseline}
+.sz-nums .sz-v{font:600 28px/32px var(--font-mono);font-variant-numeric:tabular-nums}
+.sz-nums .sz-u{color:var(--onSurfaceVariant);font-size:14px}
+.sz-nums .sz-k{color:var(--onSurfaceVariant);font-size:13px;grid-column:1/-1;margin-top:6px}
+.sz-badge{display:inline-block;font-size:12px;font-weight:500;padding:2px 8px;border-radius:var(--r-full);background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
+.sz-badge.manual{background:var(--primary);color:var(--onPrimary)}
+.sz-badge.warn{background:var(--warnC);color:var(--onWarnC)}
+.sz-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sz-notice{background:var(--warnC);color:var(--onWarnC);border-radius:var(--r-sm);padding:10px 14px;font-size:14px;margin:8px 0}
+.sz-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sz-tools input[type=search]{font:400 15px/20px var(--font-mono);padding:8px 12px;flex:1;min-width:180px;border:1px solid var(--outline);border-radius:var(--r-xs);background:transparent;color:var(--onSurface)}
+td input.sz-inline{min-height:32px;padding:4px 8px;width:76px;font:400 14px/20px var(--font-mono)}
+.sz-dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.sz-dlg .card{width:100%;max-width:420px;gap:14px}
+.sz-dlg input[type=text]{width:100%;font:400 16px/24px var(--font-mono);color:var(--onSurface);background:transparent;border:1px solid var(--outline);border-radius:var(--r-xs);padding:9px 11px}
+.sz-bk{border-top:1px solid var(--outlineVariant);padding-top:14px;display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.sz-bk textarea{min-height:70px;font:400 12px/18px var(--font-mono);width:100%;resize:vertical;padding:10px 14px;border:1px solid var(--outline);border-radius:var(--r-xs);background:transparent;color:var(--onSurface)}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--outlineVariant);margin:0 0 16px;overflow-x:auto}
+.tabs .tabb{background:transparent;color:var(--onSurfaceVariant);border:0;border-bottom:2px solid transparent;border-radius:0;padding:12px 16px;min-height:48px;font:500 14px/20px var(--font-ui);cursor:pointer;white-space:nowrap;box-shadow:none}
+.tabs .tabb:hover{background:color-mix(in srgb,var(--onSurface) 8%,transparent)}
+.tabs .tabb[aria-selected=true]{color:var(--primary);border-bottom-color:var(--primary)}
+textarea{font:inherit;letter-spacing:inherit;padding:10px 14px;border:1px solid var(--outline);border-radius:var(--r-xs);background:transparent;color:var(--onSurface);width:100%;resize:vertical}
+textarea:focus{outline:2px solid var(--primary);outline-offset:-2px;border-color:var(--primary)}
+.szBig{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin:12px 0}.szBig b{font:500 28px/32px var(--font-mono)}.szBig small{display:block;color:var(--onSurfaceVariant);font:400 12px/16px var(--font-ui)}
+.szSug{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.szMiss{color:var(--onWarnC)}
+
+/* tab Chọn file MES + PD */
+.szfBar{margin-top:14px;align-items:center}
+.szfBar label.tf{width:150px}
+.szfBar label.tf input{width:100%;min-width:0}
+#szfOut .tw{max-height:540px}
+#szfOut th.n,#szfOut td.n{text-align:right}
+#szfOut td.m{font-family:var(--font-mono);font-size:13px}
+#szfOut td.code{font-weight:600}
+#szfOut td.wide2{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+#szfOut .note{margin-top:10px}
+#szfOut details{margin-top:10px}
+#szfOut .szfBadge{margin-left:8px;padding:2px 8px;font-size:11px;line-height:16px}
+#szfOut .szfMx{font:500 12px/16px var(--font-ui);color:var(--onSurfaceVariant);margin:12px 0 4px;letter-spacing:.3px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+<symbol id="i-spin" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="m6.5 7 1 13h9l1-13"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/></symbol>
+<symbol id="i-chevr" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-chevl" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-origin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+<header class="hero"><div class="hero-in"><ul class="machines"><li class="jv">JV</li><li class="av">AV</li><li class="rg">RG</li></ul>
+<h1>Chuẩn bị dữ liệu máy cắm tự động</h1>
+<p class="lead">Chuyển BOM và tọa độ Gerber thành chương trình máy (NC, PD) và dữ liệu MES; tối ưu lộ trình gắn và kiểm chứng chéo trước khi nạp máy. Mỗi bước giữ file kết quả để Xem hoặc Tải trước khi chạy bước tiếp theo.</p>
+<ol class="flow" id="flow" aria-label="Sơ đồ luồng dữ liệu"></ol></div></header>
+<nav class="tabs" id="mainTabs" role="tablist" aria-label="Chức năng"><button class="tabb" role="tab" data-tab="flow" aria-selected="true">Quy trình 5 bước</button><button class="tabb" role="tab" data-tab="size" aria-selected="false">Tra kích thước linh kiện</button></nav>
+<div class="shell" id="mainShell"><div style="display:flex;flex-direction:column"><button class="railToggle" id="railToggle" aria-label="Thu gọn/mở rộng danh sách bước" title="Mở rộng"><svg class="ic " aria-hidden="true"><use href="#i-chevr"/></svg></button><nav class="rail collapsed" id="rail" aria-label="Các bước"></nav></div><main class="wrap">
+<section class="card" aria-labelledby="hIn"><div class="sh"><span class="ci"><svg class="ic " aria-hidden="true"><use href="#i-layers"/></svg></span><h2 id="hIn">Dữ liệu đầu vào và tham số</h2></div>
+<div class="grp">
+<fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-file"/></svg>Dữ liệu nguồn</legend><div class="g"><label class="tf"><i>File BOM (.xlsx)</i><input type="file" id="fBom" accept=".xlsx"></label>
+<label class="tf"><i>File Gerber / Placement</i><input type="file" id="fGer" accept=".dat,.txt,.csv,.xlsx"></label>
+<label class="tf"><i>Mã sản phẩm (đặt tên CSV, NC, PD)</i><input id="base"></label>
+<label class="tf"><i>Số máy của Line</i><select id="lineType"><option value="3" selected>3 máy (JV + AV + RG)</option><option value="2">2 máy (AV + RG — không có JV riêng)</option></select></label>
+<label class="tf"><i>File Pitch JV theo điểm gắn (tùy chọn)</i><input type="file" id="fJvPitch" accept=".dat,.txt,.csv,.xlsx"></label></div>
+<p class="mu" id="jvPitchInfo" style="margin:4px 0 0">Nếu cùng mã linh kiện JV có pitch khác nhau theo từng điểm gắn, chọn file jplist (.dat) hoặc bảng (.xlsx) chứa Pitch riêng từng điểm — tool sẽ ưu tiên dùng giá trị này thay cho Pitch cấu hình theo mã.</p>
+<p class="mu" id="lineTypeInfo" style="margin:4px 0 0">Line 2 máy: các mã thuộc máy JV sẽ gộp vào file AV, giữ nguyên toạ độ Gerber gốc (không dịch Pitch/2), và luôn được sắp mount trước toàn bộ mã AV gốc.</p></fieldset>
+<fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-origin"/></svg>Hiệu chỉnh gốc tọa độ Gerber (tùy chọn)</legend>
+<p class="mu">Nếu gốc Gerber của khách lệch so với gốc chuẩn, nhập độ lệch X/Y và chọn cộng hoặc trừ. Áp dụng cho toàn bộ điểm Gerber trước khi phân máy AV/JV/RG. Để 0 nếu không cần.</p>
+<div class="g"><label class="tf"><i>Gốc X khách (mm)</i><input id="gOx" type="number" step="any" value="0"></label>
+<label class="tf"><i>Gốc Y khách (mm)</i><input id="gOy" type="number" step="any" value="0"></label>
+<label class="tf"><i>Phép hiệu chỉnh</i><select id="gSign"><option value="-" selected>Trừ (X − Gốc X, Y − Gốc Y)</option><option value="+">Cộng (X + Gốc X, Y + Gốc Y)</option></select></label></div></fieldset>
+<fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-cpu"/></svg>Tham số MES</legend><div class="g"><label class="tf"><i>Tên line</i><input id="ln" value="AI08"></label>
+<label class="tf"><i>Ngày (yymmdd)</i><input id="dt" placeholder="theo BOM"></label>
+<label class="tf"><i>Mã máy MES: JV / AV / RG</i><span class="r3"><input id="mJV" value="1" aria-label="Mã máy JV"><input id="mAV" value="2" aria-label="Mã máy AV"><input id="mRG" value="3" aria-label="Mã máy RG"></span></label></div></fieldset>
+<fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg>Tham số PD</legend><div class="g"><label class="tf"><i>Số slot feeder: RG / AV / JV</i><span class="r3"><input id="slotRG" type="number" value="80" aria-label="Slot RG"><input id="slotAV" type="number" value="121" aria-label="Slot AV"><input id="slotJV" type="number" value="121" aria-label="Slot JV"></span></label></div>
+<p class="mu">Tham số tối ưu lộ trình nằm ở Bước 2.</p></fieldset>
+</div>
+<div class="bar"><button id="all"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Chạy tất cả (1→5)</button><button class="sec" id="dlall"><svg class="ic " aria-hidden="true"><use href="#i-download"/></svg>Tải mọi file</button><button class="txt" id="clr"><svg class="ic " aria-hidden="true"><use href="#i-trash"/></svg>Xóa kết quả</button><span id="top" class="mu" role="status"></span></div></section>
+<div id="stages"></div></main></div>
+<section id="sizeTab" style="padding:0 16px 48px" hidden aria-label="Tra kích thước linh kiện">
+<div class="tabs" id="szSub" role="tablist" style="padding:0">
+<button class="tabb" role="tab" data-p="one" aria-selected="true">Một mã</button>
+<button class="tabb" role="tab" data-p="many" aria-selected="false">Nhiều mã</button>
+<button class="tabb" role="tab" data-p="man" aria-selected="false">Nhập tay <span class="chip" id="szOvN">0</span></button>
+<button class="tabb" role="tab" data-p="file" aria-selected="false">Chọn file</button>
+<button class="tabb" role="tab" data-p="todo" aria-selected="false">Chưa có size <span class="chip wn" id="szTodoN">0</span></button>
+<button class="tabb" role="tab" data-p="xls" aria-selected="false">Xuất Excel</button></div>
+<div class="card" id="szOne"><label class="tf"><i>Mã linh kiện</i><input id="szQ" autocomplete="off" placeholder="VD 102E 34410 hoặc VE4-0260-221"></label>
+<div class="szSug" id="szSug"></div><div id="szRes"><p class="mu">Gõ mã (không cần đúng dấu cách hoặc gạch nối) rồi chọn từ gợi ý. Mã trong BOM đã nạp cũng được gợi ý.</p></div></div>
+<div class="card" id="szMany" hidden><label class="tf"><i>Dán danh sách mã (mỗi dòng một mã)</i><textarea id="szList" rows="6"></textarea></label>
+<div class="bar"><button id="szRun">Tra danh sách</button><button class="sec" id="szFromBom">Lấy mã từ BOM đã nạp</button><button class="sec" id="szCopy">Sao chép bảng</button><span id="szManyMsg" class="mu" role="status"></span></div>
+<div class="tw" id="szOut"></div></div>
+<div class="card" id="szMan" hidden><p class="mu" style="margin:0 0 8px">Nhập hoặc sửa size cho mã chưa có (hoặc size trong bảng chưa đúng). Giá trị nhập tay được ưu tiên hơn bảng tra và dùng luôn cho Bước 1. Nhập theo mm, ví dụ 1.60 hoặc 1,60.</p>
+<div class="g"><label class="tf"><i>Mã linh kiện</i><input id="mCode"></label><label class="tf"><i>B rộng (mm)</i><input id="mB" inputmode="decimal"></label><label class="tf"><i>L dài (mm)</i><input id="mL" inputmode="decimal"></label><label class="tf"><i>Ghi chú (tùy chọn)</i><input id="mNote"></label></div>
+<div class="bar"><button id="mSave">Lưu</button><span id="mMsg" class="mu" role="status"></span></div>
+<h3 style="margin-top:16px">Các mã đã nhập tay</h3><div class="tw" id="mList"></div></div>
+<div class="card" id="szFile" hidden>
+<div class="sh"><h3 style="margin:0">Cập nhật mã mới từ file MES và PD</h3></div>
+<p class="mu" style="margin:4px 0 0">Chọn file MES, PD máy AV (chia 100) và PD máy RG (chia 10), bấm Đọc file, tick các mã muốn cập nhật. Có thể chọn thêm NC máy AV và NC máy RG: tool ghép Slot trong MES với Z trong NC để lấy Pitch theo mã linh kiện (NC máy AV: W chia 100; NC máy RG: suy từ V, V1 = 2.5, V0 = 5, V2 = 7.5, V3 = 10).</p>
+<div class="g"><label class="tf"><i>File MES (.xls, .xlsx, .csv)</i><input type="file" id="szfMes" multiple accept=".xls,.xlsx,.csv,.txt"></label>
+<label class="tf"><i>PD máy AV (chia 100)</i><input type="file" id="szfPdAV" multiple></label>
+<label class="tf"><i>PD máy RG (chia 10)</i><input type="file" id="szfPdRG" multiple></label>
+<label class="tf"><i>NC máy AV (lấy Pitch, tùy chọn)</i><input type="file" id="szfNcAV" multiple accept=".nc,.NC,.txt"></label>
+<label class="tf"><i>NC máy RG (lấy Pitch, tùy chọn)</i><input type="file" id="szfNcRG" multiple accept=".nc,.NC,.txt"></label></div>
+<div class="bar szfBar"><label class="tf"><i>Máy RG trong MES</i><input id="szfMcRG" type="text" inputmode="numeric" placeholder="Tự động"></label>
+<label class="tf"><i>Máy AV trong MES</i><input id="szfMcAV" type="text" inputmode="numeric" placeholder="Tự động"></label>
+<button id="szfRun">Đọc file</button><button class="sec" id="szfAll" hidden>Tích tất cả</button><button class="tonal" id="szfApply" hidden>Cập nhật vào danh sách</button></div>
+<p class="mu" id="szfMsg" role="status" style="margin:10px 0 0"></p>
+<div id="szfOut"></div></div>
+<div class="card" id="szTodo" hidden>
+<div class="sz-tools"><input id="szTodoQ" type="search" placeholder="Lọc mã…" aria-label="Lọc mã chưa có size" autocomplete="off"></div>
+<p class="mu" style="margin:0 0 10px">Nhập B và L theo mm (VD 1.60 hoặc 1,60) rồi bấm Lưu. Mã đã lưu sẽ rời khỏi danh sách này.</p>
+<div class="tw" id="szTodoOut"></div></div>
+<div class="card" id="szXls" hidden>
+<div class="sh"><h3 style="margin:0">Xuất file Excel</h3></div>
+<p class="mu" id="szXSum" style="margin:4px 0 0"></p>
+<div class="g" style="gap:8px"><label class="mu" style="display:flex;align-items:center;gap:8px"><input type="radio" name="szXScope" value="all" checked> Tất cả mã đã tổng hợp</label>
+<label class="mu" style="display:flex;align-items:center;gap:8px"><input type="radio" name="szXScope" value="manual"> Chỉ mã nhập tay hoặc cập nhật từ file</label>
+<label class="mu" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="szXNoSize" checked> Gồm cả mã chưa có size</label>
+<label class="mu" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="szXVar" checked> Thêm sheet các biến thể size</label></div>
+<div class="bar"><button id="szXGo">Tải file Excel (.xlsx)</button><span id="szXMsg" class="mu" role="status"></span></div></div>
+<details class="sz-bk" open><summary style="cursor:pointer;font-weight:500;color:var(--onSurfaceVariant)">Sao lưu / khôi phục dữ liệu nhập tay (<span id="szBkN">0</span> mã)</summary>
+<p class="mu">Size nhập tay, Pitch và Board/Máy chỉ lưu trong trình duyệt này (localStorage). Hãy tải file sao lưu để giữ hoặc chuyển sang máy khác. Khi nhập, dữ liệu được gộp vào bảng hiện có, mã trùng sẽ bị ghi đè.</p>
+<div class="bar"><button class="sm" id="szBkDl">Tải file sao lưu (.json)</button><button class="sm tonal" id="szBkFileBtn">Nhập từ file sao lưu</button><input type="file" id="szBkFile" accept=".json,application/json" hidden><button class="sec sm" id="szBkCopy">Sao chép bản sao lưu</button><button class="sec sm" id="szBkImport">Khôi phục từ ô bên dưới</button></div>
+<textarea id="szBkText" spellcheck="false" placeholder="Dán bản sao lưu JSON vào đây để khôi phục"></textarea>
+<p class="mu" id="szBkMsg"></p></details>
+<div class="sz-dlg" id="szDlg" hidden>
+<div class="card" style="max-width:420px"><p class="mu" id="szDlgTitle" style="font-weight:600;margin:0"></p>
+<div id="szDlgBody"></div>
+<p class="mu sz-err" id="szDlgErr" hidden style="color:var(--onWarnC)"></p>
+<div class="bar"><button class="sm" id="szDlgOk">Lưu</button><button class="sm sec" id="szDlgCancel">Hủy</button></div></div></div>
+</section>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isNum=t=>/^[+-]?\d+(\.\d+)?$/.test(String(t).trim());
+const fmt=v=>{if(v===''||v==null)return'';const n=Number(v);return isNaN(n)?String(v):n%1===0?String(n):String(parseFloat(n.toFixed(6)))};
+function natCmp(a,b){const re=/(\d+|\D+)/g,pa=String(a).match(re)||[],pb=String(b).match(re)||[];for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||'',y=pb[i]||'',nx=parseFloat(x),ny=parseFloat(y);if(!isNaN(nx)&&!isNaN(ny)&&nx!==ny)return nx-ny;if(x!==y)return x<y?-1:1}return 0}
+const p2=n=>String(n).padStart(2,'0'),ymd=(y,m,d)=>String(y).slice(2)+p2(m)+p2(d),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sheetAoa=(ab,pick)=>{const wb=XLSX.read(ab,{type:'array'});const sn=pick?pick(wb.SheetNames):wb.SheetNames[0];return XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''})};
+const baseName=()=>$('#base').value.trim()||'output';
+
+/* ===== BƯỚC 1: BOM + Gerber → CSV (tool Bom_geber_csv) ===== */
+const MD={av:{name:'AV',label:'A'},jv:{name:'JV',label:'J'},rg:{name:'RG',label:'R'}};
+const MS0=()=>({av:{label:'A',xOff:0,px:-200,py:-250,tact:3,ins:3,pt:'P1',mo:'Auto'},jv:{label:'J',xOff:0,px:-200,py:-250,tact:3,ins:3,pt:'P1',mo:'Auto'},rg:{label:'R',xOff:0,px:-200,py:-250,tact:3,ins:3,pt:'P1',mo:'Auto'}});
+let ms=MS0();
+const PREFIX_RULES=[{p:['VR5-','VR8-2440-','VR8-3100-'],m:'av',pitch:5,thick:.5,lead:.5},{p:['KE1-'],m:'jv',pitch:10,thick:.5,lead:.5},{p:['VR8-2990-'],m:'rg',pitch:5,thick:0,lead:0}];
+const DEFAULT_ZNO={'KE1-7022-099A':121,'KE1-8036-099A':121,'VR8-2440-102':1,'VR5-3680-102':1,'VR8-3100-102':1,'VR8-2990-303':17,'VR8-2990-202':18};
+/* Bảng part→máy rút từ MES thật (121 part, 0 xung đột). Ưu tiên hơn luật tiền tố. Part lạ: chọn tay rồi bổ sung vào đây. */
+const PART_MACHINE={"102E 34410":"rg","102E 34900":"rg","102E 36510":"rg","102E 37870":"rg","102E 37970":"rg","102E 37990A":"rg","102E 38010":"rg","102E 38680":"rg","102E 39200":"rg","102E 39230":"rg","102E 39730":"rg","102E 39740":"rg","102E 39750":"rg","102ES38700":"rg","103E 43220":"av","103E 46520":"av","103E 48950":"av","103E 48990B":"rg","103E 49110":"av","103E 50980":"rg","103E 51710":"rg","103E 51760":"av","103E 52570":"av","103E 52580":"av","103E 52590":"av","103E 52600":"av","103E 52610":"av","103E 52620":"av","103E 52630":"av","103E 53140":"rg","103E 53150":"rg","107E 32300":"av","107E 33740":"av","108E 08240":"rg","137E 35950":"rg","142E 05510":"rg","1N4005S-E-N-GW-R":"av","6A4578001":"av","902W 28238":"rg","902W 28281":"rg","A62126001":"av","A62249001A":"jv","A62276001":"av","CK45-R3AD471K-VR-R":"rg","CK45-R3DD221K-VR-R":"rg","D00SD9001":"jv","D01RZF001":"av","D023GR001":"av","FXH-OJW00002":"jv","HER108-E-N-GW-R":"av","HF70BTS3.5X6B-R":"av","KE1-7022-099A":"jv","KTA1281-Y-AT-P-R":"rg","MSTRB2R5AR-T-R":"rg","MSTRB4AR-T-R":"rg","MSTRB6R3AR-T-R":"rg","NIC-OJW00001":"jv","P6KE170A-A5-GA-R":"av","RFZP50ST5A101J-R":"av","RK2-3669-000":"rg","RSM01WST5A820J-R":"av","RWF02WST5AR22J-R":"av","UC4160000":"jv","UG3614000B":"av","UHD1V151MPD1TA-R":"rg","UHV1A152MPD1TD-R":"rg","UHV1V102MHD1TO-R":"rg","UPJ1H100MDD1TA-R":"rg","UPJ1V220MDD1TD-R":"rg","VC9-6010-000":"rg","VC9-6353-000":"rg","VC9-6434-000":"rg","VC9-6581-000":"rg","VE3-3760-477":"rg","VE3-8170-476":"rg","VE4-0260-221":"rg","VE4-1480-472":"rg","VE4-1490-331":"rg","VE4-1720-222":"rg","VE4-4560-128":"rg","VE4-8280-222":"rg","VE4-8280-332":"rg","VE4-8550-102":"rg","VE4-8610-102":"rg","VE4-8610-332":"rg","VE4-9270-222":"rg","VE4-9640-151":"rg","VE4-9640-221":"rg","VE5-0010-101":"rg","VE5-2340-102":"rg","VE5-4290-470":"rg","VE5-7480-477":"rg","VE5-7840-476":"rg","VR8-2530-205":"av","VR8-3190-155":"av","VR8-7350-689":"av","VX1-0170-188":"av","VX1-2030-102":"av","VX1-2380-560":"av","VX1-2380-689":"av","VX1-2390-100":"av","VX1-2390-470":"av","VX1-5090-118":"av","VX1-5090-138":"av","WA1-1435-000":"av","WA1-1619-000":"av","WA1-1789-000":"av","WA1-7112-000":"av","WA1-7555-000":"av","WA1-7752-000":"av","WA1-8087-000":"av","WA1-8316-000":"av","WD8-5259-000D":"rg","WD8-5260-000D":"rg","WD9-5147-000":"rg","WD9-5191-000":"rg","WD9-5216-000":"rg","WE8-7684-000":"rg","Y01501611":"jv","Y44711591A":"av","YC1011001B":"av"};
+const MACH_PARAM={"av":{"pitch":5,"thick":0.5,"lead":0.5},"jv":{"pitch":10,"thick":0.5,"lead":0.5},"rg":{"pitch":5,"thick":0,"lead":0}};
+/* Du phong theo tien to ky tu cua Ten diem gan (designator) khi KHONG tra duoc may theo ma linh kien.
+   Thu tu dai->ngan de uu tien dung (vd. "RJ" phai khop truoc "R", "JPW"/"JP" truoc "J"). Nguon: xac nhan thuc te cua nguoi dung. */
+const DESIG_PREFIX=[['JPW','jv'],['ZNR','rg'],['RJ','jv'],['JP','jv'],['CR','av'],['AL','av'],['TH','rg'],['FG','rg'],['VZ','rg'],['FH','rg'],['FU','rg'],['SA','rg'],['VR','rg'],['PT','rg'],['NF','rg'],['J','jv'],['D','av'],['R','av'],['L','av'],['X','av'],['C','rg'],['F','rg'],['Q','rg']];
+function desigMachine(comp){const ds=compDesig[comp]||[];for(const d of ds){const m=String(d).match(/^[A-Za-z]+/);if(!m)continue;const letters=m[0].toUpperCase();for(const[p,mach]of DESIG_PREFIX)if(letters.startsWith(p))return mach}return''}
+function autoAssign(comp){const cu=comp.toUpperCase();{const k=cu.replace(/:.*$/,'').trim(),m=PART_MACHINE[k];if(m){const q=MACH_PARAM[m];return{machine:m,pitch:q.pitch,thick:q.thick,maxHeight:'',lead:q.lead,pushHeight:0,yOffset:0}}}for(const r of PREFIX_RULES)for(const p of r.p)if(cu.startsWith(p.toUpperCase()))return{machine:r.m,pitch:r.pitch,thick:r.thick,maxHeight:'',lead:r.lead,pushHeight:0,yOffset:0};const dm=desigMachine(comp);if(dm){const q=MACH_PARAM[dm];return{machine:dm,pitch:q.pitch,thick:q.thick,maxHeight:'',lead:q.lead,pushHeight:0,yOffset:0}}return{machine:'',pitch:5,thick:.5,maxHeight:'',lead:.5,pushHeight:0,yOffset:0}}
+let znoSeq={av:1,rg:17},USED_ZNO_BY_MACH={av:new Set(),jv:new Set(),rg:new Set()};
+/* Bat dau AV tu 1, RG tu 17. Chi bo qua ZNo cua cac part co san trong DEFAULT_ZNO NEU part do co trong BOM hien tai. */
+function defaultZno(comp){const cu=comp.toUpperCase().replace(/:.*$/,'').trim();for(const[k,v]of Object.entries(DEFAULT_ZNO))if(cu===k.toUpperCase())return v;for(const k of Object.keys(DEFAULT_ZNO).sort((a,b)=>b.length-a.length))if(cu.startsWith(k.toUpperCase()))return DEFAULT_ZNO[k];return null}
+function resetZnoSeq(){znoSeq={av:1,rg:17};USED_ZNO_BY_MACH={av:new Set(),jv:new Set(),rg:new Set()};(compOrder||[]).forEach(c=>{const m=autoAssign(c).machine,z=defaultZno(c);if(z!=null&&USED_ZNO_BY_MACH[m])USED_ZNO_BY_MACH[m].add(z)})}
+/* Tap ZNo da bi chiem theo tung may, suy ra tu DEFAULT_ZNO, de day so tu dong khong de trung voi cac gia tri da xac nhan that */
+function nextZno(machine){const used=USED_ZNO_BY_MACH[machine]||new Set();let n=znoSeq[machine];while(used.has(n))n++;znoSeq[machine]=n+1;return n}
+function autoZno(comp,machine){const cu=comp.toUpperCase().replace(/:.*$/,'').trim();for(const[k,v]of Object.entries(DEFAULT_ZNO))if(cu===k.toUpperCase())return v;for(const k of Object.keys(DEFAULT_ZNO).sort((a,b)=>b.length-a.length))if(cu.startsWith(k.toUpperCase()))return DEFAULT_ZNO[k];if(machine==='jv')return 121;if(machine==='av'||machine==='rg')return nextZno(machine);return 0}
+function jvShift(x,y,rot,pitch){const r=Math.round((((Number(rot)||0)%360)+360)%360*1e4)/1e4%360,p=Number(pitch)||0,half=p/2,f=v=>String(parseFloat(Number(v).toFixed(6)));
+ if(!(p>0))return{x,y,calc:'Pitch ≤ 0 → không dịch',warn:'Pitch ≤ 0'};
+ if(r===0||r===180){const nx=parseFloat((x-half).toFixed(6));return{x:nx,y,calc:`X: ${f(x)} − ${f(p)}/2 = ${f(nx)}`}}
+ if(r===90||r===270){const ny=parseFloat((y-half).toFixed(6));return{x,y:ny,calc:`Y: ${f(y)} − ${f(p)}/2 = ${f(ny)}`}}
+ return{x,y,calc:`Rotation ${f(rot)}° lạ → không dịch`,warn:`Rotation ${f(rot)}°`}}
+let partMap={},compDesig={},compOrder=[],cfg={};
+function parseBOM1(ab){const wb=XLSX.read(ab,{type:'array'});
+ for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true});
+  for(let r=0;r<Math.min(rows.length,5);r++){const h=rows[r]||[],ip=h.findIndex(c=>/installation\s*point/i.test(String(c||'')));if(ip<0)continue;
+   const cc=h.findIndex(c=>/^component$/i.test(String(c||'').trim())),pc=h.findIndex(c=>/^priority$/i.test(String(c||'').trim())),mgc=h.findIndex(c=>/^material group$/i.test(String(c||'').trim()));
+   const pm={},cd={},order=[],seen=new Set();
+   for(let i=r+1;i<rows.length;i++){const row=rows[i]||[],v=row[ip];if(!v)continue;if(mgc>=0&&['PCB','SEMI-PRO'].includes(String(row[mgc]||'').trim().toUpperCase()))continue;
+    const comp=cc>=0?String(row[cc]||'').replace(/:[^:]*$/,''):'',pr=pc>=0?String(row[pc]||''):'',prim=['01','1','','1.0'].includes(pr);
+    String(v).split(',').forEach(d=>{d=d.trim();if(!d||d.startsWith('#'))return;if(!seen.has(d)){seen.add(d);order.push(d)}
+     if(comp&&(!pm[d]||prim))pm[d]=comp;if(comp){(cd[comp]=cd[comp]||[]);if(!cd[comp].includes(d))cd[comp].push(d)}})}
+   if(order.length)return{order,pm,cd}}}
+ return{order:[],pm:{},cd:{}}}
+function last3(c){const ix=[];for(let i=0;i<c.length;i++)if(isNum(c[i]))ix.push(i);if(ix.length<3)return null;const l=ix.slice(-3);return{x:parseFloat(c[l[0]]),y:parseFloat(c[l[1]]),rot:parseFloat(c[l[2]]),fi:l[0]}}
+function gerberText(text){const map={};text.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line||/^(FILE_TYPE|END|\*)/i.test(line))return;const t=line.split(/\s+/);if(t.length<4)return;const d=t[0];if(!/^[A-Za-z]/.test(d))return;const z=last3(t);if(!z)return;let part='';if(z.fi>1){const c=t.slice(1,z.fi).join(' ');if(/[A-Za-z]/.test(c))part=c}(map[d]=map[d]||[]).push({x:z.x,y:z.y,rot:z.rot,part})});return map}
+function gerberXlsx(ab){const rows=sheetAoa(ab),map={};let hr=-1,cr=-1,cx=-1,cy=-1,ca=-1;
+ for(let r=0;r<Math.min(rows.length,15);r++){const row=rows[r]||[],i=row.findIndex(c=>/リファレンス|reference|ref\.?$/i.test(String(c||'')));
+  if(i!==-1){hr=r;cr=i;cx=row.findIndex(c=>/X座標|x.coord|^x$/i.test(String(c||'')));cy=row.findIndex(c=>/Y座標|y.coord|^y$/i.test(String(c||'')));ca=row.findIndex(c=>/角度|angle|rotation|rot/i.test(String(c||'')));break}}
+ if(hr!==-1&&cx!==-1&&cy!==-1){const cp=(rows[hr]||[]).findIndex(c=>/パート名|part.*name|part$/i.test(String(c||'')));
+  for(let r=hr+1;r<rows.length;r++){const row=rows[r];if(!row||!row.length)continue;const d=String(row[cr]||'').trim();if(!d||!/^[A-Za-z]/.test(d))continue;const x=parseFloat(row[cx]),y=parseFloat(row[cy]),rot=ca!==-1?parseFloat(row[ca]||0):0;if(isNaN(x)||isNaN(y))continue;(map[d]=map[d]||[]).push({x,y,rot:isNaN(rot)?0:rot,part:cp!==-1?String(row[cp]||'').trim():''})}}
+ else rows.forEach(row=>{if(!row||!row.length)return;const d=row[0];if(typeof d!=='string'||!/^[A-Za-z]/.test(d))return;const c=row.map(v=>v==null?'':v),z=last3(c);if(!z)return;let part='';for(let i=1;i<z.fi;i++){const v=String(c[i]||'').trim();if(v&&/[A-Za-z]/.test(v)){part=v;break}}(map[d]=map[d]||[]).push({x:z.x,y:z.y,rot:z.rot,part})});
+ return map}
+/* ===== Pitch JV riêng theo từng điểm gắn (designator), đọc từ file jplist (.dat) hoặc bảng (.xlsx) ===== */
+let jvPitchMap={};
+function jvPitchText(text){const map={};let n=0;text.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line||/^(FILE_TYPE|END|\*)/i.test(line))return;const t=line.split(/\s+/);if(t.length<3)return;const d=t[0];if(!/^[A-Za-z]/.test(d))return;
+  const pIx=t.findIndex((tok,i)=>i>0&&/^\d{3}$/.test(tok));if(pIx<0)return;const pitch=parseInt(t[pIx],10)/10;if(isNaN(pitch))return;
+  map[d.toUpperCase()]=pitch;n++});return{map,count:n}}
+function jvPitchXlsx(ab){const rows=sheetAoa(ab),map={};let n=0,hr=-1,cd=-1,cp=-1;
+ for(let r=0;r<Math.min(rows.length,15);r++){const row=rows[r]||[];
+  const di=row.findIndex(c=>/designator|reference|リファレンス|ref\.?$|điểm\s*gắn|ten\s*diem\s*gan/i.test(String(c||'')));
+  const pi=row.findIndex(c=>/pitch/i.test(String(c||'')));
+  if(di!==-1&&pi!==-1){hr=r;cd=di;cp=pi;break}}
+ if(hr===-1)return{map,count:0};
+ for(let r=hr+1;r<rows.length;r++){const row=rows[r];if(!row||!row.length)continue;const d=String(row[cd]||'').trim();if(!d||!/^[A-Za-z]/.test(d))continue;
+  const pitch=parseFloat(row[cp]);if(isNaN(pitch))continue;map[d.toUpperCase()]=pitch;n++}
+ return{map,count:n}}
+async function parseJvPitchFile(f){if(!f)return{map:{},count:0};
+ return f.name.toLowerCase().endsWith('.xlsx')?jvPitchXlsx(await f.arrayBuffer()):jvPitchText(await f.text())}
+/* ===== Tự điền kích thước từ bảng "Tra kích thước linh kiện" (B×L, mm) =====
+   AV: THICK = B, LEAD = L.  RG: MAX H = B, PUSH H = L.  JV giữ nguyên.  Tick "Đảo B↔L" để đổi chiều. */
+let SIZE_DB={"102E34410":[2.3,1.3,2],"102E34900":[2.1,1.4,1],"102E34960A":[2.0,1.2,1],"102E36330":[3.5,2.8,2],"102E36510":[1.1,0.5,3],"102E37980":[1.7,0.9,2],"102E37990":[1.8,1.4,3],"102E37990A":[1.7,1.0,1],"102E38000":[1.7,1.0,2],"102E38000A":[1.9,0.9,2],"102E38020":[1.8,1.1,3],"102ES39290A":[1.6,0.9,1],"103E46520":[3.0,0.5,1],"103E48990B":[2.8,1.8,1],"103E49000B":[2.8,1.8,2],"103E49160":[2.2,0.45,1],"103E50980":[1.8,1.4,2],"103E52900":[4.2,0.75,1],"107E33740":[2.7,0.55,1],"107E34820":[1.7,0.9,1],"108E08240":[1.7,0.9,1],"108E08430":[1.7,0.8,1],"116E93120":[2.0,1.2,1],"130E20100":[2.8,2.1,1],"137E35950":[1.4,0.7,2],"137E42730":[1.4,1.0,3],"142E97360A":[1.4,0.6,1],"1F5GA2GAR":[2.2,0.5,2],"1H6GA2GAR":[2.0,0.5,2],"1K4A2GAR":[2.0,0.45,1],"1N4005SA2LGAR":[2.3,0.55,1],"1N4005SA5LGAR":[2.5,0.55,3],"3D210LT3CR":[2.3,1.5,3],"5D210LT3CR":[2.3,1.6,2],"8X7R102K102S54ER":[2.0,0.8,3],"8Y5P101K602R76ER":[2.0,1.5,4],"8Y5P151K302S77ER":[1.6,0.7,2],"8Y5P221K102S56ER":[1.4,0.7,2],"8Y5P331K302S76ER":[1.8,0.9,2],"8Y5P472K102M76ER":[2.2,1.2,3],"902W28215A":[2.2,1.4,1],"902W28277":[2.0,1.4,3],"9RL681K102M54E":[1.8,1.4,3],"A51332001B":[2.2,0.45,8],"A51493001":[2.4,0.55,2],"BL02RN1R2P1A1R":[1.5,0.5,2],"CC45SL3AD221JYVNR":[1.4,0.8,2],"CK45R3AD102KVRR":[1.9,1.1,3],"CK45R3AD221KVRR":[1.5,0.8,2],"CK45R3AD471KVRR":[1.5,0.8,3],"CK45R3DD101KVRR":[1.6,0.9,1],"CK45R3DD221KVRR":[1.8,1.0,1],"CS75ZU2GA152MYVKAR":[1.8,0.8,1],"ECO3A101J08FR5R":[1.8,1.1,2],"EKR2H222K12FR5R":[2.2,1.3,3],"EKR3A101K06FR5R":[1.7,0.8,1],"EKR3A102K09FR5R":[1.9,1.1,2],"EKR3A221K06FR5R":[1.7,1.1,3],"EKR3A471K07FR5R":[1.8,1.0,2],"EKR3D101K06FR5R":[1.7,1.2,5],"EM518D1YJR":[2.8,0.65,1],"EPC10B2SQ820":[1.8,0.9,2],"EPC3237DR101":[2.1,1.5,2],"EPC3250DR151":[2.0,1.2,1],"EPC3250DR330":[2.1,1.4,2],"EPC3250DR471":[3.0,2.0,1],"EPC3250DR560":[2.0,1.2,2],"EPD2051AQ002":[2.0,0.4,1],"EPD2316AA001":[2.2,0.45,2],"EPD2316AA002":[2.4,0.4,1],"EPD7127AR001A":[3.0,2.2,3],"EPD8118AR001A":[2.9,2.1,3],"EPK2052PQ008":[2.2,1.5,4],"EPK7060AQ1R5":[2.0,0.4,1],"EPL5051AQ002":[1.2,0.6,3],"HER108GD1YJR":[2.5,0.5,3],"HGN100M150E11TK50R":[2.1,1.4,1],"IWDF000163":[2.3,1.6,1],"IWDF000166":[1.5,0.6,1],"IWDF000201":[1.7,0.9,1],"JSC226M050T4GCC11E":[2.1,1.1,3],"K5BRH35X6X08PTR":[1.4,0.7,1],"K5BRH35X6X08T52":[3.0,0.5,2],"K5BT35X3X08T52R":[3.0,0.5,1],"KTA1281YATPR":[1.8,1.0,1],"KTC3202YATPR":[1.4,0.7,1],"MGRP50ST5A333JRRY":[4.3,0.7,1],"MGRP50ST5A682JRRY":[4.3,0.7,1],"MSTRB0R25ARTR":[1.6,0.7,2],"MSTRB2R5ARTR":[1.6,0.7,2],"MSTRB3R15ARTR":[1.6,0.7,2],"MSTRB4ARTR":[1.7,0.7,1],"MSTRB6R3ARTR":[1.7,0.8,1],"NVGF6TLTAB103R":[1.9,1.3,1],"NVGF6TLTAB202R":[1.9,0.7,2],"NVGF6TLTAB503R":[1.9,0.9,2],"P6KE350AA5GAR":[3.0,0.7,5],"RFZP16ST2A100JR":[2.0,0.4,1],"RFZP16ST2A101JR":[1.4,0.4,2],"RFZP16ST2A220JR":[2.0,0.5,2],"RFZP50ST5A121JR":[2.6,0.55,1],"RGC02WFTR33JR":[2.3,1.5,1],"RK23669000":[1.8,1.1,3],"RK27562000":[1.5,1.0,1],"RL205A5LGAR":[3.0,0.65,2],"RSM01WST5A100JR":[3.4,0.7,2],"RSM01WST5A121JR":[2.6,0.55,1],"RSM02WST5A560JR":[4.0,0.75,2],"RSS02WLTAA473JR":[2.5,1.7,2],"RSS02WLTAAR33GR":[2.1,1.8,3],"RUEF1102R":[2.0,1.4,2],"RWF01WST5AR12JR":[2.8,0.6,4],"S14K350E2G10AS3K1R":[3.0,0.6,2],"SCTRB5ART3RHK":[1.7,0.8,1],"SGN050M100D11TK50R":[2.0,1.4,1],"SGN050M100D11TKKKP":[2.2,1.2,2],"SGN050M4R7D11TKKKP":[2.1,1.1,4],"SR240D1YJR":[2.5,0.5,3],"UHD1V151MPD1TAR":[2.3,1.5,1],"UHV1A152MPD1TDR":[2.6,1.6,1],"UHV1A332MHD1TOR":[3.0,2.0,3],"UHV1V102MHD1TOR":[3.0,2.0,2],"UHW1V681MPD1TDR":[3.5,2.5,1],"UPJ1H100MDD1TAR":[2.1,1.2,2],"UPJ1V220MDD1TDR":[2.1,1.35,1],"UPJ2A220MPD1TAR":[2.2,1.5,1],"UPS2A220MPD1TAR":[2.2,1.6,1],"UVK1V222MHD1TNR":[3.0,2.5,3],"VC96032000":[2.9,2.1,1],"VC96246000":[2.9,2.0,1],"VC96312000":[2.5,1.5,1],"VC96353000":[3.0,2.0,1],"VC96581000":[2.3,1.4,2],"VD74884001":[1.7,0.8,1],"VE26900337":[2.5,1.5,2],"VE27900128":[3.7,2.5,5],"VE33580476":[2.2,1.4,2],"VE37540228":[3.4,2.5,2],"VE40130476":[2.1,1.2,8],"VE40260151":[1.4,0.7,1],"VE40430101":[1.8,1.0,1],"VE40430331":[1.8,1.1,3],"VE40430471":[2.2,1.5,1],"VE41090107":[2.3,1.7,1],"VE41130337":[2.1,1.55,2],"VE41430228":[3.0,2.2,3],"VE42200222":[2.2,1.35,3],"VE43890331":[1.9,1.0,2],"VE43920476":[2.1,1.5,2],"VE44550221":[1.6,0.7,3],"VE47340330":[1.8,1.1,1],"VE47920102":[1.6,1.2,2],"VE47920222":[1.8,1.0,1],"VE48610102":[1.6,0.9,1],"VE49640331":[1.6,0.9,1],"VE49640471":[1.6,0.9,2],"VE50500221":[1.6,0.7,2],"VE50500331":[1.6,0.8,1],"VE52100332":[1.7,1.0,5],"VE52290331":[1.7,1.1,2],"VE52330331":[1.7,1.1,1],"VE52340102":[1.6,1.2,3],"VE52490472":[2.4,1.6,2],"VE52820331":[1.4,0.9,3],"VR71690100":[4.0,0.8,2],"VR71690272":[4.0,0.8,2],"VR82410501":[1.6,0.7,1],"VR83110151":[2.5,0.45,2],"VR83190306":[3.5,0.7,2],"VR87700156":[2.2,0.45,3],"VR88480393":[4.0,0.8,3],"VR88540106":[2.8,0.55,3],"VR88540335":[2.6,0.6,2],"VR89060156":[2.7,0.5,1],"VR89280188":[2.5,0.45,3],"VX10170108":[2.9,0.4,1],"VX10170128":[2.6,0.6,2],"VX10170278":[2.0,0.45,3],"VX10390107":[2.8,0.5,2],"VX10500106":[3.5,0.6,2],"VX10500406":[3.8,0.7,3],"VX10510206":[3.5,0.6,2],"VX10520257":[2.5,0.5,3],"VX10520306":[2.5,0.5,1],"VX12010102":[2.2,0.4,1],"VX12020829":[2.2,0.5,1],"VX12030102":[2.3,0.4,1],"VX12090181":[3.7,0.7,4],"VX12090829":[3.4,0.7,1],"VX12150204":[2.2,0.5,2],"VX12280102":[2.0,0.4,2],"VX12280221":[1.9,0.4,2],"VX12290100":[1.8,0.45,1],"VX12380100":[1.8,0.45,4],"VX12380151":[1.9,0.4,2],"VX12380821":[1.9,0.4,1],"VX12390100":[2.2,0.45,3],"VX12390821":[1.8,0.4,1],"WA11619000":[2.5,0.55,1],"WA17112000":[2.5,0.55,4],"WA17181000":[2.2,0.5,2],"WA17182000":[2.2,0.6,2],"WA17424000":[2.6,0.6,1],"WA17456000":[3.2,0.5,2],"WA18315000":[2.2,0.5,4],"WA18316000":[2.2,0.5,4],"WA18467000":[2.5,0.5,2],"WA18468000":[2.2,0.5,3],"WA18807000":[3.5,0.75,4],"WA22674000":[1.7,1.1,1],"WD85259000D":[2.8,2.0,3],"WD85260000D":[2.7,1.9,3],"WD95147000":[1.6,0.7,4],"WE86722000":[1.5,0.5,2]};
+let SIZE_VAR={"102E34410":[[2.3,1.3,19],[2.3,1.2,2]],"102E34900":[[2.1,1.4,13]],"102E34960A":[[2.0,1.2,2]],"102E36330":[[3.5,2.8,11],[3.6,2.6,8]],"102E36510":[[1.1,0.5,10],[1.2,0.5,8],[1.2,0.6,3]],"102E37980":[[1.7,0.9,11],[1.7,1.0,2]],"102E37990":[[1.8,1.4,6],[1.8,1.1,1],[1.8,1.0,1]],"102E37990A":[[1.7,1.0,13]],"102E38000":[[1.7,1.0,6],[1.8,1.3,2]],"102E38000A":[[1.9,0.9,11],[1.7,1.0,2]],"102E38020":[[1.8,1.1,11],[1.7,1.1,8],[1.7,0.9,2]],"102ES39290A":[[1.6,0.9,3]],"103E46520":[[3.0,0.5,1]],"103E48990B":[[2.8,1.8,8]],"103E49000B":[[2.8,1.8,10],[2.8,2.2,1]],"103E49160":[[2.2,0.45,1]],"103E50980":[[1.8,1.4,10],[1.9,1.2,1]],"103E52900":[[4.2,0.75,1]],"107E33740":[[2.7,0.55,1]],"107E34820":[[1.7,0.9,2]],"108E08240":[[1.7,0.9,11]],"108E08430":[[1.7,0.8,4]],"116E93120":[[2.0,1.2,2]],"130E20100":[[2.8,2.1,10]],"137E35950":[[1.4,0.7,20],[1.4,0.8,1]],"137E42730":[[1.4,1.0,7],[1.5,0.8,2],[1.4,0.8,1]],"142E97360A":[[1.4,0.6,2]],"1F5GA2GAR":[[2.2,0.5,5],[2.1,0.55,1]],"1H6GA2GAR":[[2.0,0.5,4],[2.2,0.5,2]],"1K4A2GAR":[[2.0,0.45,4]],"1N4005SA2LGAR":[[2.3,0.55,3]],"1N4005SA5LGAR":[[2.5,0.55,2],[2.2,0.5,1],[2.0,0.45,1]],"3D210LT3CR":[[2.3,1.5,15],[2.3,1.8,2],[2.2,1.7,1]],"5D210LT3CR":[[2.3,1.6,4],[2.2,1.8,1]],"8X7R102K102S54ER":[[2.0,0.8,7],[2.0,1.1,1],[2.0,1.2,1]],"8Y5P101K602R76ER":[[2.0,1.5,1],[1.6,1.1,1],[1.9,1.2,1],[1.5,1.0,1]],"8Y5P151K302S77ER":[[1.6,0.7,2],[1.8,0.7,2]],"8Y5P221K102S56ER":[[1.4,0.7,8],[1.6,0.7,1]],"8Y5P331K302S76ER":[[1.8,0.9,3],[1.7,0.9,1]],"8Y5P472K102M76ER":[[2.2,1.2,2],[2.0,1.2,1],[2.1,1.2,1]],"902W28215A":[[2.2,1.4,2]],"902W28277":[[2.0,1.4,6],[2.0,1.2,1],[1.9,1.2,1]],"9RL681K102M54E":[[1.8,1.4,6],[1.7,0.9,1],[1.7,1.2,1]],"A51332001B":[[2.2,0.45,8],[2.5,0.5,2],[2.3,0.4,2],[2.3,0.5,2],[2.4,0.5,1],[2.2,0.55,1],[2.5,0.45,1],[2.4,0.45,1]],"A51493001":[[2.4,0.55,4],[2.2,0.5,2]],"BL02RN1R2P1A1R":[[1.5,0.5,7],[1.4,0.6,1]],"CC45SL3AD221JYVNR":[[1.4,0.8,7],[1.7,1.1,1]],"CK45R3AD102KVRR":[[1.9,1.1,8],[1.5,0.9,8],[1.8,1.2,1]],"CK45R3AD221KVRR":[[1.5,0.8,8],[1.6,0.7,1]],"CK45R3AD471KVRR":[[1.5,0.8,9],[1.7,0.9,2],[1.6,0.8,1]],"CK45R3DD101KVRR":[[1.6,0.9,9]],"CK45R3DD221KVRR":[[1.8,1.0,2]],"CS75ZU2GA152MYVKAR":[[1.8,0.8,5]],"ECO3A101J08FR5R":[[1.8,1.1,4],[1.9,1.3,1]],"EKR2H222K12FR5R":[[2.2,1.3,3],[2.3,1.4,1],[2.3,1.5,1]],"EKR3A101K06FR5R":[[1.7,0.8,1]],"EKR3A102K09FR5R":[[1.9,1.1,4],[1.9,1.3,1]],"EKR3A221K06FR5R":[[1.7,1.1,4],[1.6,0.9,3],[1.7,1.0,1]],"EKR3A471K07FR5R":[[1.8,1.0,7],[1.7,1.0,1]],"EKR3D101K06FR5R":[[1.7,1.2,3],[1.7,1.1,2],[1.9,1.1,1],[1.8,1.1,1],[1.8,1.2,1]],"EM518D1YJR":[[2.8,0.65,3]],"EPC10B2SQ820":[[1.8,0.9,3],[1.6,0.8,1]],"EPC3237DR101":[[2.1,1.5,3],[1.9,1.1,1]],"EPC3250DR151":[[2.0,1.2,8]],"EPC3250DR330":[[2.1,1.4,8],[2.0,1.3,1]],"EPC3250DR471":[[3.0,2.0,1]],"EPC3250DR560":[[2.0,1.2,3],[1.9,1.2,1]],"EPD2051AQ002":[[2.0,0.4,1]],"EPD2316AA001":[[2.2,0.45,2],[2.4,0.5,1]],"EPD2316AA002":[[2.4,0.4,1]],"EPD7127AR001A":[[3.0,2.2,7],[3.2,2.3,1],[2.9,2.1,1]],"EPD8118AR001A":[[2.9,2.1,6],[2.8,2.0,1],[2.6,2.0,1]],"EPK2052PQ008":[[2.2,1.5,1],[2.1,1.5,1],[2.1,1.6,1],[2.3,1.7,1]],"EPK7060AQ1R5":[[2.0,0.4,3]],"EPL5051AQ002":[[1.2,0.6,7],[1.3,0.6,1],[1.4,0.6,1]],"HER108GD1YJR":[[2.5,0.5,5],[2.3,0.5,3],[2.5,0.6,3]],"HGN100M150E11TK50R":[[2.1,1.4,8]],"IWDF000163":[[2.3,1.6,4]],"IWDF000166":[[1.5,0.6,2]],"IWDF000201":[[1.7,0.9,2]],"JSC226M050T4GCC11E":[[2.1,1.1,3],[2.0,1.2,1],[2.1,1.0,1]],"K5BRH35X6X08PTR":[[1.4,0.7,1]],"K5BRH35X6X08T52":[[3.0,0.5,4],[3.5,0.45,3]],"K5BT35X3X08T52R":[[3.0,0.5,3]],"KTA1281YATPR":[[1.8,1.0,2]],"KTC3202YATPR":[[1.4,0.7,5]],"MGRP50ST5A333JRRY":[[4.3,0.7,1]],"MGRP50ST5A682JRRY":[[4.3,0.7,1]],"MSTRB0R25ARTR":[[1.6,0.7,16],[1.6,0.9,1]],"MSTRB2R5ARTR":[[1.6,0.7,9],[1.7,0.8,2]],"MSTRB3R15ARTR":[[1.6,0.7,9],[1.7,0.7,5]],"MSTRB4ARTR":[[1.7,0.7,2]],"MSTRB6R3ARTR":[[1.7,0.8,2]],"NVGF6TLTAB103R":[[1.9,1.3,2]],"NVGF6TLTAB202R":[[1.9,0.7,3],[1.7,0.9,1]],"NVGF6TLTAB503R":[[1.9,0.9,3],[1.7,0.9,1]],"P6KE350AA5GAR":[[3.0,0.7,8],[2.8,0.6,5],[2.6,0.6,3],[2.6,0.5,2],[2.6,0.45,1]],"RFZP16ST2A100JR":[[2.0,0.4,10]],"RFZP16ST2A101JR":[[1.4,0.4,8],[2.1,0.5,3]],"RFZP16ST2A220JR":[[2.0,0.5,4],[2.2,0.45,2]],"RFZP50ST5A121JR":[[2.6,0.55,3]],"RGC02WFTR33JR":[[2.3,1.5,17]],"RK23669000":[[1.8,1.1,11],[1.8,1.0,7],[1.8,1.2,1]],"RK27562000":[[1.5,1.0,3]],"RL205A5LGAR":[[3.0,0.65,6],[2.7,0.5,1]],"RSM01WST5A100JR":[[3.4,0.7,8],[2.6,0.55,3]],"RSM01WST5A121JR":[[2.6,0.55,3]],"RSM02WST5A560JR":[[4.0,0.75,8],[3.0,0.65,3]],"RSS02WLTAA473JR":[[2.5,1.7,7],[2.5,1.8,1]],"RSS02WLTAAR33GR":[[2.1,1.8,6],[2.5,1.8,1],[2.5,1.7,1]],"RUEF1102R":[[2.0,1.4,9],[1.9,1.4,8]],"RWF01WST5AR12JR":[[2.8,0.6,3],[3.0,0.55,1],[3.5,0.7,1],[3.0,0.7,1]],"S14K350E2G10AS3K1R":[[3.0,0.6,6],[2.7,2.0,5]],"SCTRB5ART3RHK":[[1.7,0.8,9]],"SGN050M100D11TK50R":[[2.0,1.4,9]],"SGN050M100D11TKKKP":[[2.2,1.2,7],[2.0,0.9,1]],"SGN050M4R7D11TKKKP":[[2.1,1.1,8],[2.2,1.2,7],[2.0,0.9,1],[2.1,1.4,1]],"SR240D1YJR":[[2.5,0.5,3],[3.0,0.5,2],[2.2,0.5,1]],"UHD1V151MPD1TAR":[[2.3,1.5,2]],"UHV1A152MPD1TDR":[[2.6,1.6,2]],"UHV1A332MHD1TOR":[[3.0,2.0,10],[2.9,2.2,4],[2.8,2.2,3]],"UHV1V102MHD1TOR":[[3.0,2.0,18],[2.9,2.1,1]],"UHW1V681MPD1TDR":[[3.5,2.5,5]],"UPJ1H100MDD1TAR":[[2.1,1.2,1],[2.1,1.3,1]],"UPJ1V220MDD1TDR":[[2.1,1.35,2]],"UPJ2A220MPD1TAR":[[2.2,1.5,9]],"UPS2A220MPD1TAR":[[2.2,1.6,8]],"UVK1V222MHD1TNR":[[3.0,2.5,3],[3.2,2.5,1],[3.3,2.5,1]],"VC96032000":[[2.9,2.1,2]],"VC96246000":[[2.9,2.0,9]],"VC96312000":[[2.5,1.5,9]],"VC96353000":[[3.0,2.0,8]],"VC96581000":[[2.3,1.4,9],[2.1,1.6,8]],"VD74884001":[[1.7,0.8,10]],"VE26900337":[[2.5,1.5,6],[2.2,1.4,1]],"VE27900128":[[3.7,2.5,8],[3.5,2.5,5],[3.2,2.5,1],[3.3,2.5,1],[3.5,2.3,1]],"VE33580476":[[2.2,1.4,6],[2.2,1.7,1]],"VE37540228":[[3.4,2.5,6],[3.2,2.4,1]],"VE40130476":[[2.1,1.2,16],[2.0,1.45,7],[2.0,1.4,7],[2.1,1.13,6],[2.1,1.1,2],[2.0,1.1,1],[2.0,1.2,1],[2.1,1.3,1]],"VE40260151":[[1.4,0.7,9]],"VE40430101":[[1.8,1.0,7]],"VE40430331":[[1.8,1.1,7],[1.6,1.1,1],[1.7,1.1,1]],"VE40430471":[[2.2,1.5,7]],"VE41090107":[[2.3,1.7,2]],"VE41130337":[[2.1,1.55,3],[2.1,1.5,3]],"VE41430228":[[3.0,2.2,5],[2.8,2.1,1],[3.0,2.0,1]],"VE42200222":[[2.2,1.35,7],[2.0,1.4,1],[2.0,1.2,1]],"VE43890331":[[1.9,1.0,8],[1.9,0.9,2]],"VE43920476":[[2.1,1.5,8],[2.1,1.4,2]],"VE44550221":[[1.6,0.7,4],[1.6,0.9,2],[1.4,0.8,2]],"VE47340330":[[1.8,1.1,2]],"VE47920102":[[1.6,1.2,6],[1.5,0.9,1]],"VE47920222":[[1.8,1.0,7]],"VE48610102":[[1.6,0.9,2]],"VE49640331":[[1.6,0.9,2]],"VE49640471":[[1.6,0.9,1],[1.6,0.8,1]],"VE50500221":[[1.6,0.7,8],[1.5,0.7,1]],"VE50500331":[[1.6,0.8,9]],"VE52100332":[[1.7,1.0,8],[1.9,1.0,7],[1.9,1.2,2],[2.0,1.0,1],[1.9,1.3,1]],"VE52290331":[[1.7,1.1,8],[1.6,0.8,2]],"VE52330331":[[1.7,1.1,3]],"VE52340102":[[1.6,1.2,5],[1.6,1.1,3],[1.6,0.9,2]],"VE52490472":[[2.4,1.6,8],[2.3,1.5,2]],"VE52820331":[[1.4,0.9,3],[1.3,0.8,2],[1.5,0.9,1]],"VR71690100":[[4.0,0.8,5],[4.2,0.7,3]],"VR71690272":[[4.0,0.8,7],[4.3,0.8,1]],"VR82410501":[[1.6,0.7,7]],"VR83110151":[[2.5,0.45,5],[2.9,0.45,1]],"VR83190306":[[3.5,0.7,4],[3.8,0.7,2]],"VR87700156":[[2.2,0.45,5],[2.4,0.5,4],[3.0,0.45,1]],"VR88480393":[[4.0,0.8,6],[3.0,0.8,1],[4.0,0.6,1]],"VR88540106":[[2.8,0.55,2],[2.6,0.55,2],[2.5,0.65,2]],"VR88540335":[[2.6,0.6,9],[2.8,0.5,2]],"VR89060156":[[2.7,0.5,2]],"VR89280188":[[2.5,0.45,5],[2.0,0.45,4],[2.8,0.45,1]],"VX10170108":[[2.9,0.4,6]],"VX10170128":[[2.6,0.6,7],[2.2,0.5,1]],"VX10170278":[[2.0,0.45,8],[2.2,0.5,3],[2.4,0.5,1]],"VX10390107":[[2.8,0.5,5],[3.2,0.5,1]],"VX10500106":[[3.5,0.6,3],[4.2,0.5,1]],"VX10500406":[[3.8,0.7,2],[3.5,0.7,2],[3.5,0.65,2]],"VX10510206":[[3.5,0.6,3],[4.2,0.7,1]],"VX10520257":[[2.5,0.5,3],[2.8,0.5,2],[2.6,0.5,1]],"VX10520306":[[2.5,0.5,4]],"VX12010102":[[2.2,0.4,1]],"VX12020829":[[2.2,0.5,3]],"VX12030102":[[2.3,0.4,3]],"VX12090181":[[3.7,0.7,4],[3.8,0.7,4],[3.5,0.7,1],[4.0,0.7,1]],"VX12090829":[[3.4,0.7,1]],"VX12150204":[[2.2,0.5,3],[2.0,0.4,1]],"VX12280102":[[2.0,0.4,7],[2.0,0.5,1]],"VX12280221":[[1.9,0.4,7],[2.0,0.5,1]],"VX12290100":[[1.8,0.45,3]],"VX12380100":[[1.8,0.45,3],[1.8,0.4,3],[2.2,0.4,2],[2.3,0.4,1]],"VX12380151":[[1.9,0.4,3],[1.8,0.4,1]],"VX12380821":[[1.9,0.4,3]],"VX12390100":[[2.2,0.45,5],[1.8,0.4,4],[2.2,0.4,1]],"VX12390821":[[1.8,0.4,1]],"WA11619000":[[2.5,0.55,8]],"WA17112000":[[2.5,0.55,8],[3.2,0.5,5],[2.4,0.5,4],[2.5,0.5,1]],"WA17181000":[[2.2,0.5,3],[2.4,0.5,1]],"WA17182000":[[2.2,0.6,3],[2.4,0.5,1]],"WA17424000":[[2.6,0.6,8]],"WA17456000":[[3.2,0.5,5],[2.5,0.5,1]],"WA18315000":[[2.2,0.5,3],[2.3,0.45,2],[2.3,0.5,2],[2.2,0.45,2]],"WA18316000":[[2.2,0.5,3],[2.4,0.45,2],[2.3,0.5,2],[2.2,0.45,2]],"WA18467000":[[2.5,0.5,6],[2.2,0.5,3]],"WA18468000":[[2.2,0.5,3],[2.3,0.5,1],[2.4,0.4,1]],"WA18807000":[[3.5,0.75,4],[2.8,0.7,4],[3.0,0.6,1],[3.2,0.7,1]],"WA22674000":[[1.7,1.1,2]],"WD85259000D":[[2.8,2.0,6],[2.6,2.0,2],[2.5,2.0,1]],"WD85260000D":[[2.7,1.9,7],[2.8,1.8,1],[2.7,2.0,1]],"WD95147000":[[1.6,0.7,13],[1.5,0.9,6],[1.6,0.8,5],[1.7,0.9,2]],"WE86722000":[[1.5,0.5,8],[1.5,0.7,1]]};
+let SIZE_NAME={"102E34410":"102E 34410","102E34900":"102E 34900","102E34960A":"102E 34960A","102E36330":"102E 36330","102E36510":"102E 36510","102E37980":"102E 37980","102E37990":"102E 37990","102E37990A":"102E 37990A","102E38000":"102E 38000","102E38000A":"102E 38000A","102E38020":"102E 38020","102ES39290A":"102ES39290A","103E46510":"103E 46510","103E46520":"103E 46520","103E48950":"103E 48950","103E48990B":"103E 48990B","103E49000B":"103E 49000B","103E49160":"103E 49160","103E49210":"103E 49210","103E50980":"103E 50980","103E51760":"103E 51760","103E51920":"103E 51920","103E52900":"103E 52900","107E33740":"107E 33740","107E34820":"107E 34820","107E34990":"107E 34990","108E08240":"108E 08240","108E08430":"108E 08430","116E93120":"116E 93120","130E20100":"130E 20100","137E35950":"137E 35950","137E42730":"137E 42730","142E97360A":"142E 97360A","1F5GA2GAR":"1F5G-A2-GA-R","1H6GA2GAR":"1H6G-A2-GA-R","1K4A2GAR":"1K4-A2-GA-R","1N4005SA2LGAR":"1N4005S-A2-L-GA-R","1N4005SA5LGAR":"1N4005S-A5-L-GA-R","1N4005SENGWR":"1N4005S-E-N-GW-R","1N4007SGA2GAR":"1N4007SG-A2-GA-R","3D210LT3CR":"3D2-10LT3C-R","5D210LT3CR":"5D2-10LT3C-R","7YW05001H01":"7YW05001++++H01","8SL221J202M56ER":"8SL221J202M56E-R","8X7R102K102S54ER":"8X7R102K102S54E-R","8Y5P101K602R76ER":"8Y5P101K602R76E-R","8Y5P102K102S56ER":"8Y5P102K102S56E-R","8Y5P102K202S56ER":"8Y5P102K202S56E-R","8Y5P151K302S77ER":"8Y5P151K302S77E-R","8Y5P221K102S56ER":"8Y5P221K102S56E-R","8Y5P331K302M76ER":"8Y5P331K302M76E-R","8Y5P331K302S76ER":"8Y5P331K302S76E-R","8Y5P472K102M76ER":"8Y5P472K102M76E-R","902W28215A":"902W 28215A","902W28277":"902W 28277","9RL681K102M54E":"9RL681K102M54E","A51332001B":"A51332001B","A51333001":"A51333001","A51334001B":"A51334001B","A51335001B":"A51335001B","A51493001":"A51493001","A51568001":"A51568001","A51569001":"A51569001","A63319001":"A63319001","BIVOJW00002":"BIV-OJW00002","BL02RN1R2P1A1R":"BL02RN1R2P1A-1-R","CC45SL3AD221JYVNR":"CC45SL3AD221JYVN-R","CK45R3AD102KVRR":"CK45-R3AD102K-VR-R","CK45R3AD221KVRR":"CK45-R3AD221K-VR-R","CK45R3AD471KVRR":"CK45-R3AD471K-VR-R","CK45R3DD101KVRR":"CK45-R3DD101K-VR-R","CK45R3DD221KVRR":"CK45-R3DD221K-VR-R","CS75ZU2GA152MYVKAR":"CS75ZU2GA152MYVKAR","DEBB33D472KN7AM75R":"DEBB33D472KN7AM75R","ECO3A101J08FR5R":"ECO3A101J08FR5-R","EKB3A471K06FR5R":"EKB3A471K06FR5-R","EKB3D331K06FR5R":"EKB3D331K06FR5-R","EKR2H222K12FR5R":"EKR2H222K12FR5-R","EKR3A101K06FR5R":"EKR3A101K06FR5-R","EKR3A102K09FR5R":"EKR3A102K09FR5-R","EKR3A221K06FR5R":"EKR3A221K06FR5-R","EKR3A471K07FR5R":"EKR3A471K07FR5-R","EKR3D101K06FR5R":"EKR3D101K06FR5-R","EM518D1YJR":"EM518-D1-YJ-R","EPC10A9RQ221":"EPC10A9RQ221","EPC10A9RQ471":"EPC10A9RQ471","EPC10B2SQ470":"EPC10B2SQ470","EPC10B2SQ820":"EPC10B2SQ820","EPC3120DR102":"EPC3120DR102","EPC3120GR101":"EPC3120GR101","EPC3236DR101":"EPC3236DR101","EPC3237DR101":"EPC3237DR101","EPC3250DR151":"EPC3250DR151","EPC3250DR330":"EPC3250DR330","EPC3250DR471":"EPC3250DR471","EPC3250DR560":"EPC3250DR560","EPD1165AA001":"EPD1165AA001","EPD2051AQ002":"EPD2051AQ002","EPD2316AA001":"EPD2316AA001","EPD2316AA002":"EPD2316AA002","EPD2325AA001":"EPD2325AA001","EPD2331AA001":"EPD2331AA001","EPD2344AA003":"EPD2344AA003","EPD4174AA001":"EPD4174AA001","EPD7127AR001A":"EPD7127AR001A","EPD7145AR001":"EPD7145AR001","EPD8118AR001A":"EPD8118AR001A","EPK2052PQ008":"EPK2052PQ008","EPK7060AQ1R5":"EPK7060AQ1R5","EPK7060AQ1R6":"EPK7060AQ1R6","EPL5051AQ002":"EPL5051AQ002","EPR1063AQ151":"EPR1063AQ151","EPR1063AQ330":"EPR1063AQ330","EPR3075DQR15":"EPR3075DQR15","EPR4052DQ184":"EPR4052DQ184","EPW0070AZ001UMC":"EPW0070AZ001UMC","FXHOJW00002":"FXH-OJW00002","HER108ENGWR":"HER108-E-N-GW-R","HER108GD1YJR":"HER108G-D1-YJ-R","HF70BTS35X6BR":"HF70BTS3.5X6B-R","HGN100M150E11TK50R":"HGN100M150E11TK50R","IWDF000061":"IWD-F000061","IWDF000079":"IWD-F000079","IWDF000085":"IWD-F000085","IWDF000131":"IWD-F000131","IWDF000135":"IWD-F000135","IWDF000137":"IWD-F000137","IWDF000149":"IWD-F000149","IWDF000152":"IWD-F000152","IWDF000153":"IWD-F000153","IWDF000159":"IWD-F000159","IWDF000162":"IWD-F000162","IWDF000163":"IWD-F000163","IWDF000164":"IWD-F000164","IWDF000166":"IWD-F000166","IWDF000167":"IWD-F000167","IWDF000173":"IWD-F000173","IWDF000174":"IWD-F000174","IWDF000175":"IWD-F000175","IWDF000193":"IWD-F000193","IWDF000201":"IWD-F000201","IWDF000214":"IWD-F000214","IWDF000217":"IWD-F000217","IWDF000251":"IWD-F000251","IWDF000252":"IWD-F000252","IWDF000254":"IWD-F000254","IWDF000257":"IWD-F000257","IWDF000260":"IWD-F000260","IWDF000272":"IWD-F000272","IWDF000274":"IWD-F000274","IWDF000275":"IWD-F000275","IWDF000276":"IWD-F000276","IWDF000277":"IWD-F000277","IWDF000309":"IWD-F000309","JSC226M050T4GCC11E":"JSC226M050T4GCC11E","K5BRH35X6X08DTR":"K5BRH3.5X6X0.8-DTR","K5BRH35X6X08PTR":"K5BRH3.5X6X0.8-PTR","K5BRH35X6X08T52":"K5BRH3.5X6X0.8-T52","K5BRH35X6X08T26R":"K5BRH3.5X6X0.8T26R","K5BT35X3X08T52R":"K5BT3.5X3X0.8-T52R","KE17022099A":"KE1-7022-099A","KE17033099A":"KE1-7033-099A","KTA1281YATPR":"KTA1281-Y-AT-P-R","KTC3202YATPR":"KTC3202-Y-AT-P-R","MGRP50ST5A333JRRY":"MGRP50ST5A333J-RRY","MGRP50ST5A334JRRY":"MGRP50ST5A334J-R-RY","MGRP50ST5A682JRRY":"MGRP50ST5A682J-RRY","MSTRB0R25ARTR":"MSTRB0R25AR-T-R","MSTRB2R5ARTR":"MSTRB2R5AR-T-R","MSTRB3R15ARTR":"MSTRB3R15AR-T-R","MSTRB4ARTR":"MSTRB4AR-T-R","MSTRB6R3ARTR":"MSTRB6R3AR-T-R","NICOJW00001":"NIC-OJW00001","NVGF6TLTAB103R":"NVGF6TLTAB103-R","NVGF6TLTAB104R":"NVGF6TLTAB104-R","NVGF6TLTAB202R":"NVGF6TLTAB202-R","NVGF6TLTAB203R":"NVGF6TLTAB203-R","NVGF6TLTAB302R":"NVGF6TLTAB302-R","NVGF6TLTAB503R":"NVGF6TLTAB503-R","P6KE170AA5GAR":"P6KE170A-A5-GA-R","P6KE350AA5GAR":"P6KE350A-A5-GA-R","RFZP16ST2A100JR":"RFZP16ST2A100J-R","RFZP16ST2A101JR":"RFZP16ST2A101J-R","RFZP16ST2A220JR":"RFZP16ST2A220J-R","RFZP16ST2A221JR":"RFZP16ST2A221J-R","RFZP16ST2A470JR":"RFZP16ST2A470J-R","RFZP50ST5A101JR":"RFZP50ST5A101J-R","RFZP50ST5A121JR":"RFZP50ST5A121J-R","RGC02WFTR33JR":"RGC02WFTR33J-R","RK23669000":"RK2-3669-000","RK27562000":"RK2-7562-000","RL205A5LGAR":"RL205-A5-L-GA-R","RL205GA5GAR":"RL205G-A5-GA-R","RSM01WST5A100JR":"RSM01WST5A100J-R","RSM01WST5A121JR":"RSM01WST5A121J-R","RSM01WST5A820JR":"RSM01WST5A820J-R","RSM02WST5A273JR":"RSM02WST5A273J-R","RSM02WST5A560JR":"RSM02WST5A560J-R","RSS02WLTAA473JR":"RSS02WLTAA473J-R","RSS02WLTAAR33GR":"RSS02WLTAAR33G-R","RSS02WST5A223JR":"RSS02WST5A223J-R","RSS02WST5AR22JR":"RSS02WST5AR22J-R","RUEF1102R":"RUEF110-2-R","RWF01WST5AR12JR":"RWF01WST5AR12J-R","RWF02WST5AR22JR":"RWF02WST5AR22J-R","S14K350E2G10AS3K1R":"S14K350E2G10AS3K1R","SCTRB5ART3RHK":"SCTRB5AR-T-3-RHK","SCTXARB4ART3R":"SCTXARB4AR-T-3-R","SG035M560E11TKKKP5":"SG035M560E11TKKKP5","SGN050M100D11TK50R":"SGN050M100D11TK50R","SGN050M100D11TKKKP":"SGN050M100D11TKKKP","SGN050M4R7D11TKKKP":"SGN050M4R7D11TKKKP","SR240D1YJR":"SR240-D1-YJ-R","TP0037021R":"TP00370-21-R","UF4007LF23R":"UF4007-LF23-R","UHD1V151MPD1TAR":"UHD1V151MPD1TA-R","UHV1A152MPD1TDR":"UHV1A152MPD1TD-R","UHV1A332MHD1TOR":"UHV1A332MHD1TO-R","UHV1V102MHD1TOR":"UHV1V102MHD1TO-R","UHW1V681MPD1TDR":"UHW1V681MPD1TD-R","UPJ1H100MDD1TAR":"UPJ1H100MDD1TA-R","UPJ1V220MDD1TDR":"UPJ1V220MDD1TD-R","UPJ2A220MPD1TAR":"UPJ2A220MPD1TA-R","UPS2A220MPD1TAR":"UPS2A220MPD1TA-R","UVK1V222MHD1TNR":"UVK1V222MHD1TN-R","VC96032000":"VC9-6032-000","VC96246000":"VC9-6246-000","VC96312000":"VC9-6312-000","VC96353000":"VC9-6353-000","VC96581000":"VC9-6581-000","VD74884001":"VD7-4884-001","VE26900337":"VE2-6900-337","VE27900128":"VE2-7900-128","VE33580476":"VE3-3580-476","VE37540228":"VE3-7540-228","VE40130476":"VE4-0130-476","VE40260151":"VE4-0260-151","VE40430101":"VE4-0430-101","VE40430331":"VE4-0430-331","VE40430471":"VE4-0430-471","VE41090107":"VE4-1090-107","VE41130337":"VE4-1130-337","VE41430228":"VE4-1430-228","VE42200222":"VE4-2200-222","VE43890331":"VE4-3890-331","VE43920476":"VE4-3920-476","VE44550221":"VE4-4550-221","VE45850331":"VE4-5850-331","VE47340330":"VE4-7340-330","VE47920102":"VE4-7920-102","VE47920222":"VE4-7920-222","VE48610102":"VE4-8610-102","VE49640331":"VE4-9640-331","VE49640471":"VE4-9640-471","VE50500221":"VE5-0500-221","VE50500331":"VE5-0500-331","VE52100332":"VE5-2100-332","VE52290331":"VE5-2290-331","VE52330331":"VE5-2330-331","VE52340102":"VE5-2340-102","VE52490472":"VE5-2490-472","VE52820331":"VE5-2820-331","VR71690100":"VR7-1690-100","VR71690272":"VR7-1690-272","VR82410501":"VR8-2410-501","VR83110151":"VR8-3110-151","VR83190306":"VR8-3190-306","VR87700156":"VR8-7700-156","VR87960108":"VR8-7960-108","VR88480393":"VR8-8480-393","VR88540106":"VR8-8540-106","VR88540335":"VR8-8540-335","VR89060156":"VR8-9060-156","VR89280188":"VR8-9280-188","VX10170108":"VX1-0170-108","VX10170128":"VX1-0170-128","VX10170278":"VX1-0170-278","VX10170338":"VX1-0170-338","VX10390107":"VX1-0390-107","VX10500106":"VX1-0500-106","VX10500406":"VX1-0500-406","VX10510206":"VX1-0510-206","VX10520257":"VX1-0520-257","VX10520306":"VX1-0520-306","VX12010102":"VX1-2010-102","VX12020829":"VX1-2020-829","VX12030102":"VX1-2030-102","VX12090181":"VX1-2090-181","VX12090829":"VX1-2090-829","VX12150204":"VX1-2150-204","VX12280102":"VX1-2280-102","VX12280221":"VX1-2280-221","VX12290100":"VX1-2290-100","VX12380100":"VX1-2380-100","VX12380151":"VX1-2380-151","VX12380821":"VX1-2380-821","VX12390100":"VX1-2390-100","VX12390821":"VX1-2390-821","WA11619000":"WA1-1619-000","WA17112000":"WA1-7112-000","WA17181000":"WA1-7181-000","WA17182000":"WA1-7182-000","WA17424000":"WA1-7424-000","WA17456000":"WA1-7456-000","WA18315000":"WA1-8315-000","WA18316000":"WA1-8316-000","WA18467000":"WA1-8467-000","WA18468000":"WA1-8468-000","WA18806000":"WA1-8806-000","WA18807000":"WA1-8807-000","WA22674000":"WA2-2674-000","WC25752000":"WC2-5752-000","WC25949000":"WC2-5949-000","WC25981000":"WC2-5981-000","WD85259000D":"WD8-5259-000D","WD85260000D":"WD8-5260-000D","WD95147000":"WD9-5147-000","WE86722000":"WE8-6722-000","Y02J3010":"Y02J3010","Y41014591C":"Y41014591C"};
+function parseSizeData(arr){const db={},vr={},nm={};arr.forEach(r=>{const k=sizeKey(r.p);if(!nm[k])nm[k]=r.p;if(r.s&&r.s.length&&!db[k]){db[k]=[r.s[0].b/100,r.s[0].l/100,r.s.length];vr[k]=r.s.map(x=>[x.b/100,x.l/100,x.n||0])}});SIZE_DB=db;SIZE_VAR=vr;SIZE_NAME=nm}
+let SIZE_OV={},SIZE_PITCH={},SIZE_META={};
+const sizeKey=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function loadSizeOv(){try{const v=localStorage.getItem('sizeOverrides_v1');SIZE_OV=v?JSON.parse(v)||{}:{}}catch(_){SIZE_OV={}}try{const v=localStorage.getItem('sizePitch_v1');SIZE_PITCH=v?JSON.parse(v)||{}:{}}catch(_){SIZE_PITCH={}}try{const v=localStorage.getItem('sizeMeta_v1');SIZE_META=v?JSON.parse(v)||{}:{}}catch(_){SIZE_META={}}}
+function sizeOf(c){const k=sizeKey(c),o=SIZE_OV[k];if(o&&o.b>0&&o.l>0)return{b:o.b/100,l:o.l/100,n:1,src:'nhập tay',chuck:o.chuck};const r=SIZE_DB[k];return r?{b:r[0],l:r[1],n:r[2],src:'bảng tra'}:null}
+function applySize(c,o){if(!o||(o.machine!=='av'&&o.machine!=='rg'))return false;const s=sizeOf(c),pt=SIZE_PITCH[sizeKey(c)];if(pt&&pt.pitch>0)o.pitch=pt.pitch;if(!s)return!!(pt&&pt.pitch>0);const sw=$('#swapBL')&&$('#swapBL').checked,b=sw?s.l:s.b,l=sw?s.b:s.l;
+ if(o.machine==='av'){o.thick=b;o.lead=l;if(s.chuck!=null)o.chuck=s.chuck}else{o.maxHeight=fmt(b);o.pushHeight=l}return true}
+/* Bước 1: mã chưa có trong bảng tra mà người dùng nhập tay THICK/LEAD (AV) hoặc MAX H/PUSH H (RG) → tự lưu vào tab Tra kích thước */
+function stepSizeSave(t){const m=String(t.className||'').match(/\bi_(thick|lead|maxHeight|pushHeight)\b/);if(!m)return;const tr=t.closest('tr[data-comp]');if(!tr)return;
+ const c=tr.dataset.comp,o=cfg[c],k=sizeKey(c);if(!k||!o||(o.machine!=='av'&&o.machine!=='rg')||SIZE_DB[k])return;
+ const sw=$('#swapBL')&&$('#swapBL').checked;let x,y;if(o.machine==='av'){x=o.thick;y=o.lead}else{x=parseFloat(o.maxHeight);y=o.pushHeight}
+ const b=Math.round((sw?y:x)*100),l=Math.round((sw?x:y)*100),cur=SIZE_OV[k],NOTE='Nhập ở Bước 1';
+ if(b>0&&l>0&&b<10000&&l<10000){const ov={p:cur&&cur.p||c,b,l,note:cur&&cur.note||NOTE};if(o.machine==='av'&&o.chuck!=null)ov.chuck=o.chuck;else if(cur&&cur.chuck!=null)ov.chuck=cur.chuck;SIZE_OV[k]=ov}
+ else if(cur&&cur.note===NOTE)delete SIZE_OV[k];else return;
+ try{localStorage.setItem('sizeOverrides_v1',JSON.stringify(SIZE_OV))}catch(_){}
+ const td=tr.firstElementChild,old=td.querySelector('.sz');if(old)old.remove();td.insertAdjacentHTML('beforeend',sizeBadge(c,o));
+ if(typeof szOvList==='function')szOvList();else updateSizeInfo()}
+function applyAllSizes(){compOrder.forEach(c=>applySize(c,cfgOf(c)))}
+/* Quét toàn bộ bảng cấu hình, lưu/ghi đè Thick/Lead (AV) hoặc MaxH/PushH (RG) của mọi mã đang hợp lệ vào bảng tra size (kể cả mã đã có sẵn trong SIZE_DB) */
+function saveAllSizes(){const sw=$('#swapBL')&&$('#swapBL').checked;let n=0,skip=0;
+ compOrder.forEach(c=>{const o=cfg[c];if(!o||(o.machine!=='av'&&o.machine!=='rg'))return;const k=sizeKey(c);if(!k)return;
+  let x,y;if(o.machine==='av'){x=o.thick;y=o.lead}else{x=parseFloat(o.maxHeight);y=o.pushHeight}
+  const b=Math.round((sw?y:x)*100),l=Math.round((sw?x:y)*100);
+  if(!(b>0&&l>0&&b<10000&&l<10000)){skip++;return}
+  const cur=SIZE_OV[k],ov={p:cur&&cur.p||c,b,l,note:cur&&cur.note||'Lưu từ Bước 1'};if(o.machine==='av'&&o.chuck!=null)ov.chuck=o.chuck;else if(cur&&cur.chuck!=null)ov.chuck=cur.chuck;SIZE_OV[k]=ov;n++});
+ try{localStorage.setItem('sizeOverrides_v1',JSON.stringify(SIZE_OV))}catch(_){}
+ renderCfg();updateSizeInfo();if(typeof szOvList==='function')szOvList();
+ return{n,skip}}
+function sizeBadge(c,g){if(g.machine!=='av'&&g.machine!=='rg')return'';const s=sizeOf(c);const ck=(g.machine==='av'&&s&&s.chuck!=null)?' · CHUCK '+s.chuck:'',pt=SIZE_PITCH[sizeKey(c)],ptT=(pt&&pt.pitch>0)?' · Pitch '+fmt(pt.pitch):'';
+ return s?`<small class="sz ok" title="Nguồn: ${s.src}${s.n>1?'. Mã có '+s.n+' biến thể size, đang dùng biến thể phổ biến nhất':''}">Tra size: B ${fmt(s.b)} × L ${fmt(s.l)}${s.n>1?' · '+s.n+' biến thể':''}${ck}${ptT}</small>`:`<small class="sz no">Chưa có trong bảng tra size${ptT}</small>`}
+function sizeMissing(){return compOrder.filter(c=>{const o=cfg[c];return o&&(o.machine==='av'||o.machine==='rg')&&!sizeOf(c)})}
+function sizeSummary(){let tot=0;compOrder.forEach(c=>{const o=cfg[c];if(o&&(o.machine==='av'||o.machine==='rg'))tot++});if(!tot)return'';const no=sizeMissing();
+ return` · Tự điền size ${tot-no.length}/${tot} mã AV/RG`+(no.length?`, chưa có: ${no.slice(0,5).join(', ')}${no.length>5?' …':''}`:'')}
+function updateSizeInfo(){const el=$('#sizeInfo');if(el)el.textContent=`Bảng tra size đang dùng: ${Object.keys(SIZE_DB).length} mã${Object.keys(SIZE_OV).length?` (+${Object.keys(SIZE_OV).length} mã nhập tay)`:''}. Mã BOM trùng sẽ tự điền: AV → THICK = B, LEAD = L; RG → MAX H = B, PUSH H = L (mm). Chọn file tra size mới (.html) nếu bảng nhúng đã cũ.`+(compOrder.length?sizeSummary():'')}
+loadSizeOv();updateSizeInfo();
+const cfgOf=c=>cfg[c]||(()=>{const a=autoAssign(c),o={...a,zno:autoZno(c,a.machine)};cfg[c]=o;applySize(c,o);return o})();
+function zDups(){const g={};for(const[c,v]of Object.entries(cfg)){if(!v.machine||v.machine==='jv')continue;(g[v.machine+'|'+v.zno]=g[v.machine+'|'+v.zno]||[]).push(c)}const o={};for(const[k,l]of Object.entries(g))if(l.length>1)o[k]=l;return o}
+const CK=['zno','pitch','thick','maxHeight','lead','pushHeight','chuck'];
+let cfgPitchByDesig={};
+function pitchForDesig(c,d){const v=cfgPitchByDesig[d];return v!=null?v:(jvPitchMap[String(d).toUpperCase()]!=null?jvPitchMap[String(d).toUpperCase()]:cfgOf(c).pitch)}
+function renderCfg(){const dups=zDups(),dc=new Set(Object.values(dups).flat());
+ $('#cfgBody').innerHTML=compOrder.map(c=>{const g=cfgOf(c),dup=dc.has(c)&&g.machine,ds=compDesig[c]||[],isJv=g.machine==='jv';
+  const mainRow=`<tr data-comp="${esc(c)}"${dup?' class="dup"':''}><td><b>${esc(c)}</b>${sizeBadge(c,g)}</td><td class="dl">${isJv?'(xem từng điểm gắn bên dưới)':esc(ds.join(', '))}</td><td><select>${['','av','jv','rg'].map(v=>`<option value="${v}"${g.machine===v?' selected':''}>${v?v.toUpperCase():'(Bỏ qua)'}</option>`).join('')}</select></td>`+CK.map(k=>{
+   if(k==='chuck'){if(g.machine!=='av')return'<td class="mu">—</td>';
+    return`<td><select class="i_chuck">${['0','1','2','3'].map(v=>`<option value="${v}"${String(g.chuck||0)===v?' selected':''}>${v}</option>`).join('')}</select></td>`}
+   if(isJv&&k==='pitch')return'<td class="mu">theo điểm gắn ↓</td>';
+   return`<td><input class="i_${k}" value="${esc(g[k])}"${k==='maxHeight'?'':' type="number" step="any"'}></td>`}).join('')+'</tr>';
+  if(!isJv)return mainRow;
+  const subRows=ds.map(d=>`<tr data-desig-of="${esc(c)}" data-desig="${esc(d)}" class="jvSub"><td></td><td class="dl">↳ ${esc(d)}</td><td></td><td></td><td><input class="i_dpitch" value="${esc(pitchForDesig(c,d))}" type="number" step="any"></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
+  return mainRow+subRows}).join('');
+ $('#cfgN').textContent=compOrder.length;updateSizeInfo()}
+function readCfg(){document.querySelectorAll('#cfgBody tr[data-comp]').forEach(tr=>{const c=tr.dataset.comp,el=k=>tr.querySelector('.i_'+k),q=k=>{const e=el(k);return e?e.value:''},oldPitch=cfg[c]?cfg[c].pitch:0;
+ cfg[c]={machine:tr.querySelector('select').value,zno:parseInt(q('zno'))||0,pitch:el('pitch')?(parseFloat(q('pitch'))||0):oldPitch,thick:parseFloat(q('thick'))||0,maxHeight:q('maxHeight').trim(),lead:parseFloat(q('lead'))||0,pushHeight:parseFloat(q('pushHeight'))||0,chuck:el('chuck')?(parseInt(q('chuck'))||0):((cfg[c]&&cfg[c].chuck)||0),yOffset:autoAssign(c).yOffset}});
+ document.querySelectorAll('#cfgBody tr.jvSub').forEach(tr=>{const d=tr.dataset.desig,inp=tr.querySelector('.i_dpitch');if(!inp)return;const v=parseFloat(inp.value);if(!isNaN(v))cfgPitchByDesig[d]=v})}
+const MF=[['xOff','X Offset'],['px','Prog Offset X'],['py','Prog Offset Y'],['tact','Tact'],['ins','INS LEVEL'],['pt','Pattern Type'],['mo','Mount Order']];
+function buildMs(){$('#machGrid').innerHTML=['av','jv','rg'].map(k=>`<div><b>${MD[k].name}</b>`+MF.map(([f,l])=>`<label class="tf"><i>${l}</i><input id="m_${k}_${f}" value="${ms[k][f]}"></label>`).join('')+'</div>').join('')}
+function readMs(){['av','jv','rg'].forEach(k=>{const v=f=>$(`#m_${k}_${f}`).value,m=ms[k];m.xOff=parseFloat(v('xOff'))||0;m.px=parseFloat(v('px'))||0;m.py=parseFloat(v('py'))||0;m.tact=parseFloat(v('tact'))||3;m.ins=parseFloat(v('ins'))||3;m.pt=v('pt')||'P1';m.mo=v('mo')||'Auto'})}
+async function loadBom(f){const r=parseBOM1(await f.arrayBuffer());partMap=r.pm;compDesig=r.cd;const seen=new Set();compOrder=[];r.order.forEach(d=>{const c=partMap[d];if(c&&!seen.has(c)){seen.add(c);compOrder.push(c)}});cfg={};resetZnoSeq();compOrder.forEach(c=>cfgOf(c));$('#cfgBox').hidden=false;renderCfg();return r}
+const CSV_HEADER=['Designator','X','Y','Rotation','Library','Part','Shape','Type','Circuit','Mount Order','Pitch','Pattern Type','XLabel','YLabel','Pattern Group','Part Type','Comment','Machine Name','ZNo','Tact','THICK','MAX HEIGHT','LEAD','PUSH HEIGHT','INS LEVEL','CHUCK','FEEDER','NO. OF LEAD','LARGE PARTS','V-CUT','PARTS WIDTH','PARTS LENGTH','SKIP STEP'];
+function buildCsvRows(k,rows){const m=ms[k],L=m.label,all=[];
+ all.push(['','0','0','0','','','','Multi origin','','','','','','','',L,'','','0','','','','','','','','','','','','','','']);
+ all.push(['',String(m.px),String(m.py),'0','','','','Program offset','','','','','','','',L,'','','','','','','','','','','','','','','','','']);
+ rows.forEach(r=>all.push([r.desig,fmt(r.x),fmt(r.y),fmt(r.rot),'',r.part||'','','Placement','',m.mo,fmt(r.pitch),m.pt,'','','',L,'','',String(r.zno),String(m.tact),fmt(r.thick),String(r.maxHeight||''),fmt(r.lead),fmt(r.pushHeight||0),String(m.ins),String(r.chuck||0),'','0','0','0','0','0','0']));
+ return all}
+const rowsToCsv=d=>[CSV_HEADER,...d].map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
+async function run1(){const fb=$('#fBom').files[0],fg=$('#fGer').files[0];if(!fb||!fg)throw new Error('Chọn đủ 2 file: BOM và Gerber.');
+ if(!compOrder.length)await loadBom(fb);readMs();readCfg();renderCfg();
+ const gm=fg.name.toLowerCase().endsWith('.xlsx')?gerberXlsx(await fg.arrayBuffer()):gerberText(await fg.text());
+ const fJp=$('#fJvPitch').files[0];let jpInfo=null;if(fJp){const r=await parseJvPitchFile(fJp);jvPitchMap=r.map;jpInfo={count:r.count}}
+ const gOx=parseFloat($('#gOx').value)||0,gOy=parseFloat($('#gOy').value)||0,gSign=$('#gSign').value==='+'?1:-1;
+ if(gOx||gOy)Object.values(gm).forEach(hits=>hits.forEach(h=>{h.x=+(h.x+gSign*gOx).toFixed(6);h.y=+(h.y+gSign*gOy).toFixed(6)}));
+ const lineType=$('#lineType').value,is2m=lineType==='2';
+ const A=[],J=[],R=[],miss=[],jw=[],jvFromFile=[],jvFromCfg=[],jvMergedDesigs=[],oddPitch=new Set(),dbg=[['Designator','X gốc','Y gốc','Rot','Pitch','Nguồn Pitch','Cách tính','X xuất','Y xuất']],done=new Set(),base=baseName();
+ Object.keys(partMap).sort(natCmp).forEach(d=>{if(done.has(d))return;done.add(d);const comp=partMap[d]||'',c=cfg[comp];
+  if(!c||!c.machine){miss.push(`${d}: mã ${comp||'?'} chưa phân máy`);return}
+  const hits=gm[d];if(!hits||!hits.length){miss.push(d+': không có toạ độ trong Gerber');return}
+  const isJvOrigin=c.machine==='jv',mergeJv=isJvOrigin&&is2m;
+  if(!isJvOrigin&&c.pitch!==MACH_PARAM[c.machine].pitch)oddPitch.add(`${comp} (Pitch=${fmt(c.pitch)}, mặc định ${MACH_PARAM[c.machine].pitch})`);
+  let pitch=c.pitch,pitchSrc='cấu hình theo mã';
+  if(isJvOrigin&&!mergeJv){const dp=cfgPitchByDesig[d],fp=jvPitchMap[d.toUpperCase()];
+   if(dp!=null){pitch=dp;pitchSrc='bảng cấu hình (điểm gắn)';jvFromFile.push(d)}
+   else if(fp!=null){pitch=fp;pitchSrc='file Pitch JV';jvFromFile.push(d)}
+   else jvFromCfg.push(d)}
+  const outMachine=mergeJv?'av':c.machine;
+  hits.forEach(h=>{let bx=+(h.x+(ms[outMachine].xOff||0)).toFixed(6),by=+(h.y+(c.yOffset||0)).toFixed(6);const ox=bx,oy=by;
+   if(isJvOrigin&&!mergeJv){const s=jvShift(bx,by,h.rot,pitch);bx=s.x;by=s.y;if(s.warn)jw.push(`${d} (${s.warn})`);dbg.push([d,ox,oy,h.rot,pitch,pitchSrc,s.calc,bx,by])}
+   if(mergeJv)jvMergedDesigs.push(d);
+   ({av:A,jv:J,rg:R})[outMachine].push({desig:d,x:bx,y:by,rot:h.rot,part:comp,zno:c.zno,pitch,thick:c.thick,maxHeight:c.maxHeight||'',lead:c.lead,pushHeight:c.pushHeight||0,chuck:outMachine==='av'?(c.chuck||0):0})})});
+ const s=ST[1];[A,J,R].forEach(a=>a.sort((p,q)=>natCmp(p.desig,q.desig)));
+ [['av',A],['jv',J],['rg',R]].forEach(([k,a])=>{if(a.length){const f={name:`${base}-${k.toUpperCase()}.csv`,text:rowsToCsv(buildCsvRows(k,a)),enc:'bom',kind:'csv',k:k.toUpperCase(),info:a.length+' dòng'};if(k==='av'&&is2m&&jvMergedDesigs.length)f.jvMergedDesigs=jvMergedDesigs.slice();s.files.push(f)}});
+ if(J.length)s.files.push({name:`${base}-JV_cach_tinh.csv`,text:dbg.map(r=>r.join(',')).join('\r\n'),enc:'bom',kind:'dbg',info:'đối chiếu dịch Pitch/2'});
+ if(is2m&&jvMergedDesigs.length)s.notes.push(['info',`Line 2 máy: đã gộp ${jvMergedDesigs.length} điểm gắn thuộc máy JV vào file AV (giữ nguyên toạ độ Gerber gốc, không dịch Pitch/2). Khi tối ưu đường đi (Bước 2), các điểm này sẽ luôn được mount trước toàn bộ điểm AV gốc.`]);
+ if(jpInfo)s.notes.push(['info',`File Pitch JV: đọc được ${jpInfo.count} điểm gắn. Khớp dùng pitch từ file: ${jvFromFile.length}; không khớp (dùng pitch cấu hình theo mã): ${jvFromCfg.length}${jvFromCfg.length?' — '+jvFromCfg.slice(0,10).join(', ')+(jvFromCfg.length>10?' …':''):''}`]);
+ const dups=zDups();
+ if(gOx||gOy)s.notes.push(['info',`Đã ${gSign>0?'cộng':'trừ'} gốc tọa độ khách: X${gSign>0?'+':'−'}${gOx}, Y${gSign>0?'+':'−'}${gOy} cho toàn bộ điểm Gerber trước khi phân máy`]);
+ {const ns=sizeMissing();s.notes.push(['info',`Tự điền size từ bảng tra: AV/RG ${compOrder.filter(c=>cfg[c]&&(cfg[c].machine==='av'||cfg[c].machine==='rg')).length-ns.length} mã có size${ns.length?'; chưa có size (dùng giá trị trong bảng cấu hình): '+ns.join(', '):''}`])}
+ s.notes.push(['info',`Tổng ${A.length+J.length+R.length} dòng (AV:${A.length}, JV:${J.length}, RG:${R.length})`]);
+ if(oddPitch.size)s.notes.push(['warn',`${oddPitch.size} mã AV/RG có Pitch khác mặc định của máy (kiểm tra lại nếu không chủ ý, có thể do giá trị cũ còn sót từ phiên trước — bấm "Tự điền lại (reset toàn bộ cấu hình)" nếu muốn đưa về mặc định): ${[...oddPitch].slice(0,10).join(', ')}${oddPitch.size>10?' …':''}`]);
+ if(miss.length)s.notes.push(['warn',`${miss.length} designator có vấn đề: ${miss.slice(0,12).join(' | ')}${miss.length>12?' …':''}`]);
+ if(Object.keys(dups).length)s.notes.push(['warn','ZNo trùng: '+Object.entries(dups).map(([k,l])=>`${k.replace('|',' ZNo ')}→${l.join(',')}`).join(' | ')]);
+ if(jw.length)s.notes.push(['warn',`JV không dịch được Pitch/2 (${jw.length}): ${jw.slice(0,10).join(', ')}`])}
+
+/* ===== BƯỚC 2: Tối ưu hóa lộ trình gắn (TSP hở, khoảng cách Chebyshev) ===== */
+function parseCsvOpt(text){const nl=text.includes('\r\n')?'\r\n':'\n',lines=text.split(/\r\n|\n/).filter(l=>l.length>0),cols=lines[0].replace(/^\uFEFF/,'').split(',').map(c=>c.trim().toLowerCase());
+ const xi=cols.indexOf('x'),yi=cols.indexOf('y'),ri=cols.indexOf('rotation');if(xi<0||yi<0)throw new Error('không tìm thấy cột X/Y ở dòng tiêu đề');
+ const fixed=[],data=[],pts=[];
+ for(let i=1;i<lines.length;i++){const f=lines[i].split(',');if(!(f[0]||'').trim()){fixed.push(lines[i]);continue}
+  const x=parseFloat(f[xi]),y=parseFloat(f[yi]);if(isNaN(x)||isNaN(y))throw new Error('dòng '+(i+1)+' có tọa độ không hợp lệ');
+  const r=ri>=0?parseFloat(f[ri]):0;data.push(lines[i]);pts.push({g:isNaN(r)?String((f[ri]||'').trim()):String(((r%360)+360)%360),x,y})}
+ return{nl,header:lines[0],fixed,data,pts}}
+/* ===== BỘ TỐI ƯU THỨ TỰ GẮN (v7) =====
+   Mô hình: đường đi hở bắt đầu từ gốc máy S=(0,0), khoảng cách Chebyshev max(|dx|,|dy|) (hai trục chạy đồng thời).
+   - AV / RG: một nhóm, điểm cuối tự do.
+   - JV: các nhóm góc xoay phải liền nhau; nhóm đầu (góc nhỏ nhất) cố định đứng đầu, thứ tự các nhóm còn lại được tối ưu.
+   Giải thuật: toàn bộ đường đi là MỘT bài toán duy nhất; thứ hạng nhóm chỉ dùng để loại các nước đi làm hỏng thứ tự/tính liền nhóm.
+   <=12 điểm: quy hoạch động chính xác. Lớn hơn: 2-opt + Or-opt có danh sách láng giềng + ILS (double-bridge cục bộ,
+   "cú đá" tại điểm nối nhóm, có hoàn tác). Dừng theo HỘI TỤ (số lần thử không cải thiện liên tiếp), không theo giây,
+   nên kết quả giống nhau trên mọi máy. Có thể giới hạn thời gian (cfg.sec>0) hoặc dừng tay (cfg.shouldStop).
+   Hàm này tự chứa, không dùng biến ngoài, để chép nguyên vào Web Worker. */
+function OPT_FACTORY() {
+  'use strict';
+  const EPS = 1e-9, KS = 16, KX = 4; let EXACT_N = 12; const TOLS = [0.3, 0.1, 0.6, 1.0, 0.2, 0.45, 0.8, 0.15];
+  let seed = 20240611;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const now = () => performance.now();
+  const tick = () => new Promise(r => setTimeout(r, 0));
+
+  const makeD = (xs, ys) => {
+    const E = xs.length - 1;
+    return (u, v) => (u === E || v === E) ? 0 : Math.max(Math.abs(xs[u] - xs[v]), Math.abs(ys[u] - ys[v]));
+  };
+
+  /* Held-Karp, n <= 12. rk[i] = thứ hạng nhóm của nút i; nhóm phải đi liền nhau theo thứ hạng tăng dần, bắt đầu từ hạng 0. */
+  function exactPath(D, n, m, rk) {
+    const E = m - 1, N = 1 << n, f = new Float64Array(N * n).fill(Infinity), par = new Int8Array(N * n).fill(-1);
+    let G = 0; for (let i = 1; i <= n; i++) if (rk[i] + 1 > G) G = rk[i] + 1;
+    const gm = new Int32Array(G); for (let i = 1; i <= n; i++) gm[rk[i]] |= 1 << (i - 1);
+    for (let i = 0; i < n; i++) if (rk[i + 1] === 0) f[(1 << i) * n + i] = D(0, i + 1);
+    for (let mask = 1; mask < N; mask++) for (let i = 0; i < n; i++) {
+      const v = f[mask * n + i]; if (v === Infinity || !((mask >> i) & 1)) continue; const ri = rk[i + 1], done = (mask & gm[ri]) === gm[ri];
+      for (let j = 0; j < n; j++) { if ((mask >> j) & 1) continue; const rj = rk[j + 1]; if (rj !== ri && !(rj === ri + 1 && done)) continue;
+        const nm = mask | (1 << j), nv = v + D(i + 1, j + 1); if (nv < f[nm * n + j]) { f[nm * n + j] = nv; par[nm * n + j] = i; } }
+    }
+    let best = Infinity, bi = -1; const full = N - 1;
+    for (let i = 0; i < n; i++) { const v = f[full * n + i] + D(i + 1, E); if (v < best) { best = v; bi = i; } }
+    if (bi < 0) return null;
+    const ord = []; let mask = full, i = bi;
+    while (i >= 0) { ord.push(i + 1); const p = par[mask * n + i]; mask ^= (1 << i); i = p; }
+    ord.reverse(); return { order: ord, len: best };
+  }
+
+  /* Nút 0 = gốc S (cố định), nút m-1 = nút ảo (cuối tự do, nối nút nào cũng tốn 0), nút 1..m-2 sắp xếp.
+     rk[i]: thứ hạng nhóm; blocks: [[lo,hi],...] vị trí cố định của từng nhóm trong đường đi (các nhóm liền nhau, đúng thứ tự). */
+  async function solvePath(xs, ys, rk, blocks, init, ctx, stallLimit, rounds) {
+    const m = xs.length, n = m - 2, E = m - 1, D = makeD(xs, ys);
+    if (n <= 0) return { order: [], len: 0 };
+    if (n === 1) return { order: [1], len: D(0, 1) };
+    if (n <= EXACT_N) { const r = exactPath(D, n, m, rk); if (r) return r; }
+
+    const t = new Int32Array(m), pos = new Int32Array(m);
+    t[0] = 0; t[E] = E; for (let i = 0; i < n; i++) t[i + 1] = init[i]; for (let i = 0; i < m; i++) pos[t[i]] = i;
+    const R = new Int32Array(m); for (let i = 1; i <= n; i++) R[i] = rk[i]; R[0] = 0; R[E] = 1 << 20;
+    const G = blocks.length, blkOf = new Int32Array(m); blocks.forEach(([lo, hi], b) => { for (let p = lo; p <= hi; p++) blkOf[p] = b; });
+
+    // láng giềng: KS gần nhất cùng nhóm + KX gần nhất ở mỗi nhóm kề (để đổi điểm nối nhóm); sắp tăng dần theo khoảng cách
+    const KT = KS + 2 * KX, nb = new Int32Array(m * KT).fill(-1);
+    const ins = (L, cap, d, u) => { if (L.length < cap) L.push([d, u]); else if (d < L[L.length - 1][0]) L[cap - 1] = [d, u]; else return; let k = L.length - 1; while (k > 0 && L[k - 1][0] > L[k][0]) { const tmp = L[k]; L[k] = L[k - 1]; L[k - 1] = tmp; k--; } };
+    for (let v = 1; v <= n; v++) {
+      const lS = [], lP = [], lN = [];
+      for (let u = 1; u <= n; u++) {
+        if (u === v) continue; const dr = R[u] - R[v]; if (dr < -1 || dr > 1) continue;
+        const d = Math.max(Math.abs(xs[u] - xs[v]), Math.abs(ys[u] - ys[v]));
+        if (dr === 0) ins(lS, KS, d, u); else if (dr === -1) ins(lP, KX, d, u); else ins(lN, KX, d, u);
+      }
+      const all = lS.concat(lP, lN).sort((a, b) => a[0] - b[0]); for (let k = 0; k < all.length; k++) nb[v * KT + k] = all[k][1];
+    }
+
+    let journal = null;
+    const writeRange = (r0, arr) => { if (journal) journal.push(r0, t.slice(r0, r0 + arr.length)); for (let k = 0; k < arr.length; k++) { t[r0 + k] = arr[k]; pos[arr[k]] = r0 + k; } };
+    const reverseRange = (i, j) => { if (journal) journal.push(i, t.slice(i, j + 1)); for (let l = i, r = j; l < r; l++, r--) { const a = t[l], b = t[r]; t[l] = b; pos[b] = l; t[r] = a; pos[a] = r; } };
+    const undo = () => { for (let k = journal.length - 2; k >= 0; k -= 2) { const r0 = journal[k], old = journal[k + 1]; for (let x = 0; x < old.length; x++) { t[r0 + x] = old[x]; pos[old[x]] = r0 + x; } } journal.length = 0; };
+    const stk = [], inq = new Uint8Array(m);
+    const push = v => { if (v > 0 && v < E && !inq[v]) { inq[v] = 1; stk.push(v); } };
+    const plen = () => { let s = 0; for (let i = 0; i < m - 1; i++) s += D(t[i], t[i + 1]); return s; };
+
+    // thử cải thiện quanh nút a; trả về mức giảm (>0) nếu đã áp dụng một nước đi hợp lệ (giữ nhóm liền nhau, đúng thứ tự)
+    function tryNode(a) {
+      const pa = pos[a], sa = t[pa + 1], pr = t[pa - 1], dS = D(a, sa), dP = D(pr, a), base = a * KT, mx = dS > dP ? dS : dP;
+      for (let q = 0; q < KT; q++) {
+        const c = nb[base + q]; if (c < 0) break; const dac = D(a, c); if (dac >= mx) break; const pc = pos[c];
+        if (dac < dS) {                                   // 2-opt: bỏ (a,succ a),(c,succ c)
+          const i = pa < pc ? pa : pc, j = pa < pc ? pc : pa;
+          if (j <= m - 2 && R[t[i + 1]] === R[t[j]]) { const g = D(t[i], t[i + 1]) + D(t[j], t[j + 1]) - D(t[i], t[j]) - D(t[i + 1], t[j + 1]);
+            if (g > EPS) { const w = t[i], x = t[i + 1], y = t[j], z = t[j + 1]; reverseRange(i + 1, j); push(w); push(x); push(y); push(z); return g; } }
+        }
+        if (dac < dP) {                                   // 2-opt: bỏ (pred a,a),(pred c,c)
+          const mn = pa < pc ? pa : pc, mxp = pa < pc ? pc : pa;
+          if (mn >= 1 && R[t[mn]] === R[t[mxp - 1]]) { const i = mn - 1, j = mxp - 1;
+            const g = D(t[i], t[i + 1]) + D(t[j], t[j + 1]) - D(t[i], t[j]) - D(t[i + 1], t[j + 1]);
+            if (g > EPS) { const w = t[i], x = t[i + 1], y = t[j], z = t[j + 1]; reverseRange(i + 1, j); push(w); push(x); push(y); push(z); return g; } }
+        }
+      }
+      for (let dir = 1; dir >= -1; dir -= 2) for (let L = 1; L <= 3; L++) {     // Or-opt: dời đoạn dài 1..3 có đầu là a
+        const lo = dir === 1 ? pa : pa - L + 1, hi = dir === 1 ? pa + L - 1 : pa; if (lo < 1 || hi > m - 2) continue;
+        const rs = R[t[lo]]; if (R[t[hi]] !== rs) continue;
+        const p = t[lo - 1], q2 = t[hi + 1], e2 = dir === 1 ? t[hi] : t[lo], gRem = D(p, t[lo]) + D(t[hi], q2) - D(p, q2);
+        if (gRem <= EPS) continue;
+        for (let q = 0; q < KT; q++) {
+          const c = nb[base + q]; if (c < 0) break; const dac = D(a, c); if (dac >= gRem) break;
+          const pc = pos[c]; if (pc >= lo && pc <= hi) continue;
+          for (let side = 0; side < 2; side++) {
+            let d; const isSucc = side === 0;
+            if (isSucc) { if (pc + 1 === lo) d = q2; else if (pc + 1 <= m - 1) d = t[pc + 1]; else continue; }
+            else { if (pc - 1 === hi) d = p; else if (pc >= 1) d = t[pc - 1]; else continue; }
+            const ru = isSucc ? R[c] : R[d], rw = isSucc ? R[d] : R[c]; if (ru > rs || rs > rw) continue;
+            const g = gRem - (dac + D(e2, d) - D(c, d));
+            if (g > EPS) {
+              const u = isSucc ? c : d, ku = pos[u], seg = t.slice(lo, hi + 1);
+              if (isSucc ? dir === -1 : dir === 1) seg.reverse();
+              let r0, arr;
+              if (ku > hi) { r0 = lo; arr = Array.from(t.subarray(hi + 1, ku + 1)).concat(Array.from(seg)); }
+              else { r0 = ku + 1; arr = Array.from(seg).concat(Array.from(t.subarray(ku + 1, lo))); }
+              const s1 = t[lo], s2 = t[hi];
+              writeRange(r0, arr); push(p); push(q2); push(s1); push(s2); push(c); push(d); return g;
+            }
+          }
+        }
+      }
+      return 0;
+    }
+    const descend = () => { let tot = 0; while (stk.length) { const a = stk.pop(); inq[a] = 0; let g; while ((g = tryNode(a)) > 0) tot += g; } return tot; };
+    const span = (i0, i1) => { let s = 0; for (let i = i0; i < i1; i++) s += D(t[i], t[i + 1]); return s; };
+
+    for (let v = 1; v <= n; v++) push(v);
+    let cur = plen(); cur -= descend();
+    journal = [];
+    let bestLen = cur; const bestT = Int32Array.from(t), bigBlocks = blocks.filter(([lo, hi]) => hi - lo + 1 >= 3); let lastY = now();
+    // mỗi vòng (round) chạy lại ILS từ nghiệm tốt nhất với dung sai và chuỗi ngẫu nhiên khác nhau; "Tối đa" = nhiều vòng
+    for (let round = 0; round < Math.max(1, rounds | 0) && !ctx.halted; round++) {
+    if (round > 0) { t.set(bestT); for (let i = 0; i < m; i++) pos[t[i]] = i; cur = bestLen; }
+    const tol = TOLS[round % TOLS.length] * bestLen / Math.max(1, n); let stall = 0;
+    while (stall < stallLimit) {
+      for (let c = 0; c < 64 && stall < stallLimit; c++) {
+        journal.length = 0; let delta = 0, ok = true;
+        if (G > 1 && rnd() < 0.2) {                       // cú đá tại điểm nối: đảo đuôi nhóm b và đầu nhóm b+1 cùng lúc
+          const b = Math.floor(rnd() * (G - 1)), loB = blocks[b][0], hiB = blocks[b][1], loN = blocks[b + 1][0], hiN = blocks[b + 1][1];
+          const aL = 1 + Math.floor(rnd() * Math.min(30, hiB - loB + 1)), hL = 1 + Math.floor(rnd() * Math.min(30, hiN - loN + 1));
+          const i0 = hiB - aL, i1 = loN + hL; const before = span(i0, i1 + 1);
+          reverseRange(hiB - aL + 1, hiB); reverseRange(loN, loN + hL - 1); delta = span(i0, i1 + 1) - before;
+          push(t[i0]); push(t[i0 + 1]); push(t[hiB]); push(t[loN]); push(t[i1]); push(t[i1 + 1]);
+        } else if (bigBlocks.length) {                    // double-bridge cục bộ trong một nhóm
+          let blk = bigBlocks[0]; if (bigBlocks.length > 1) { const p0 = 1 + Math.floor(rnd() * n); blk = blocks[blkOf[p0]]; if (blk[1] - blk[0] + 1 < 3) blk = bigBlocks[Math.floor(rnd() * bigBlocks.length)]; }
+          const lo = blk[0], hi = blk[1], nbk = hi - lo + 1, Lm = Math.max(1, Math.min(600, Math.floor(nbk / 3))), lg = Math.log(Lm + 1);
+          const lb = Math.min(Lm, 1 + Math.floor(Math.exp(rnd() * lg) - 1)), lc = Math.min(Lm, 1 + Math.floor(Math.exp(rnd() * lg) - 1));   // độ dài đoạn phân bố log-đều: vừa kick nhỏ vừa đổi thứ tự cả cụm
+          const b0 = lo + Math.floor(rnd() * Math.max(1, nbk - lb - lc + 1)), c0 = b0 + lb, d0 = c0 + lc;
+          if (d0 > hi + 1) { stall++; ctx.iters++; continue; }
+          const p = t[b0 - 1], b1 = t[b0], b2 = t[c0 - 1], c1 = t[c0], c2 = t[d0 - 1], q = t[d0];
+          delta = D(p, c1) + D(c2, b1) + D(b2, q) - D(p, b1) - D(b2, c1) - D(c2, q);
+          writeRange(b0, Array.from(t.subarray(c0, d0)).concat(Array.from(t.subarray(b0, c0)))); push(p); push(b1); push(b2); push(c1); push(c2); push(q);
+        } else ok = false;
+        if (ok) { const g = descend(), nl = cur + delta - g;
+          if (nl < bestLen - 1e-9) { cur = bestLen = nl; bestT.set(t); stall = 0; }
+          else if (nl < bestLen + tol && nl !== cur) { cur = nl; stall++; }        // chấp nhận nghiệm kém hơn một chút (trong dải dung sai quanh nghiệm tốt nhất) để thoát bẫy cục bộ
+          else { undo(); stall++; } }
+        else stall++;
+        ctx.iters++;
+      }
+      if (now() - lastY > 60) {
+        ctx.progress(cur); await tick(); lastY = now();
+        if (ctx.stop() || ctx.expired()) { ctx.halted = true; break; }
+      }
+    }
+    }
+    journal = null; t.set(bestT);
+    return { order: Array.from(t.subarray(1, m - 1)), len: plen() };
+  }
+
+  function* perms(a) { if (a.length <= 1) { yield a; return; } for (let i = 0; i < a.length; i++) { const r = a.slice(0, i).concat(a.slice(i + 1)); for (const p of perms(r)) yield [a[i], ...p]; } }
+
+  /* P = {pts:[{g,x,y}]}; machine 'JV' | 'AV' | 'RG'; cfg = {sec, effort, onProgress, shouldStop} */
+  async function optimize(P, machine, cfg) {
+    cfg = cfg || {}; seed = 20240611; EXACT_N = cfg.exactN != null ? cfg.exactN : 12;
+    const N = P.pts.length; if (!N) throw new Error('không có điểm gắn để tối ưu');
+    const X = new Float64Array(N + 1), Y = new Float64Array(N + 1); P.pts.forEach((p, i) => { X[i] = p.x; Y[i] = p.y; });
+    const S = N, dd = (a, b) => Math.max(Math.abs(X[a] - X[b]), Math.abs(Y[a] - Y[b]));
+    const plenOf = (s, from) => { let t = 0, c = from; for (let i = 0; i < s.length; i++) { t += dd(c, s[i]); c = s[i]; } return t; };
+    const mov = P.pts.map((_, i) => i), origLen = plenOf(mov, S), t0 = now(), deadline = cfg.sec > 0 ? t0 + cfg.sec * 1000 : Infinity, rounds = cfg.effort > 0 ? Math.round(cfg.effort) : 1;
+    let lastReport = 0;
+    const ctx = { iters: 0, halted: false, stop: () => !!(cfg.shouldStop && cfg.shouldStop()), expired: () => now() >= deadline,
+      progress: cl => { const t = now(); if (cfg.onProgress && t - lastReport > 150) { lastReport = t; cfg.onProgress({ len: cl, orig: origLen, iters: ctx.iters, ms: Math.round(t - t0) }); } } };
+    const limitFor = n => Math.min(600000, Math.max(8000, 250 * n));
+    const nnPath = (list, from) => { const a = list.slice(), out = []; let cur = from; while (a.length) { let bi = 0, bd = Infinity; for (let k = 0; k < a.length; k++) { const v = dd(cur, a[k]); if (v < bd) { bd = v; bi = k; } } cur = a[bi]; out.push(cur); a[bi] = a[a.length - 1]; a.pop(); } return out; };
+
+    // giải một đường đi đã xếp sẵn theo nhóm: s = thứ tự điểm toàn cục (các nhóm liền nhau), sizes = cỡ từng nhóm theo thứ tự
+    const solveSeq = async (s, sizes, limit, rnds) => {
+      const m = s.length + 2, xs = new Float64Array(m), ys = new Float64Array(m), rk = new Int32Array(m), blocks = [];
+      xs[0] = X[S]; ys[0] = Y[S]; let p = 1; sizes.forEach((sz, b) => { blocks.push([p, p + sz - 1]); for (let k = 0; k < sz; k++, p++) { rk[p] = b; } });
+      s.forEach((v, i) => { xs[i + 1] = X[v]; ys[i + 1] = Y[v]; });
+      const r = await solvePath(xs, ys, rk, blocks, s.map((_, i) => i + 1), ctx, limit, rnds);
+      return { s: r.order.map(i => s[i - 1]), len: r.len };
+    };
+
+    let seq;
+    if (machine !== 'JV') seq = (await solveSeq(mov, [N], limitFor(N), rounds)).s;
+    else {
+      const groups = {}; mov.forEach(i => (groups[P.pts[i].g] = groups[P.pts[i].g] || []).push(i));
+      const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), z = keys[0], rest = keys.slice(1);
+      const buildSeq = ord => { const s = []; let cur = S; for (const k of ord) { const p = nnPath(groups[k], cur); for (const v of p) s.push(v); cur = p[p.length - 1]; } return s; };
+      const estimate = ord => plenOf(buildSeq(ord), S);
+      let cands;
+      if (!rest.length) cands = [[z]];
+      else {
+        const all = [], work = Object.values(groups).reduce((a, g) => a + g.length * g.length, 0);
+        if (rest.length <= 6 && work * 720 < 4e8) { for (const r of perms(rest)) { const o = [z, ...r]; all.push([estimate(o), o]); } }
+        else {                                            // quá nhiều nhóm hoặc quá lớn: tham lam theo tâm nhóm rồi hoán đổi cặp theo ước lượng
+          const C = {}; keys.forEach(k => { let a = 0, b = 0; for (const i of groups[k]) { a += X[i]; b += Y[i]; } C[k] = [a / groups[k].length, b / groups[k].length]; });
+          let cur = C[z]; const left = rest.slice(), ord = [z]; while (left.length) { let bi = 0, bd = Infinity; left.forEach((k, j) => { const v = Math.hypot(C[k][0] - cur[0], C[k][1] - cur[1]); if (v < bd) { bd = v; bi = j; } }); cur = C[left[bi]]; ord.push(left.splice(bi, 1)[0]); }
+          let bestO = ord, bestV = estimate(ord), imp = true;
+          while (imp) { imp = false; for (let i = 1; i < bestO.length; i++) for (let j = i + 1; j < bestO.length; j++) { const o = bestO.slice(); [o[i], o[j]] = [o[j], o[i]]; const v = estimate(o); if (v < bestV - 1e-9) { bestV = v; bestO = o; imp = true; } } }
+          all.push([bestV, bestO]);
+        }
+        all.sort((a, b) => a[0] - b[0]); cands = all.slice(0, 24).map(x => x[1]);
+      }
+      let best = null;                                    // vòng nhanh cho từng thứ tự nhóm ứng viên
+      for (const ord of cands) {
+        if (best && (ctx.halted || ctx.expired())) break;
+        const sizes = ord.map(k => groups[k].length), r = await solveSeq(buildSeq(ord), sizes, Math.max(500, Math.round(limitFor(N) / 8)));
+        if (!best || r.len < best.len) best = { s: r.s, len: r.len, sizes };
+      }
+      if (!ctx.halted) { const r = await solveSeq(best.s, best.sizes, limitFor(N), rounds); if (r.len <= best.len + 1e-9) best = { s: r.s, len: r.len, sizes: best.sizes }; }
+      seq = best.s;
+    }
+    let optLen = plenOf(seq, S);
+    if (machine !== 'JV' && optLen > origLen) { seq = mov.slice(); optLen = origLen; }
+    const chk = seq.slice().sort((a, b) => a - b);
+    if (chk.length !== mov.length || chk.some((v, i) => v !== mov[i])) throw new Error('kết quả tối ưu bị lệch số điểm, đã chặn xuất file');
+    if (machine === 'JV') {                           // kiểm tra ràng buộc JV: các nhóm góc xoay liền nhau, nhóm nhỏ nhất đứng đầu
+      const gk = P.pts.map(p => p.g), first = gk.slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))[0], seen = new Set(); let prev = null;
+      seq.forEach((v, i) => { const g = gk[v]; if (i === 0 && g !== first) throw new Error('JV: nhóm đầu tiên bị đổi, đã chặn xuất file'); if (g !== prev) { if (seen.has(g)) throw new Error('JV: một nhóm góc xoay bị tách rời, đã chặn xuất file'); seen.add(g); prev = g; } });
+    }
+    return { ordered: seq, origLen, optLen, n: N, ms: Math.round(now() - t0), iters: ctx.iters, converged: !ctx.halted, stopped: ctx.halted };
+  }
+  return { optimize };
+}
+
+const packOpt=(P,r)=>({out:[P.header,...P.fixed,...r.ordered.map(i=>P.data[i])].join(P.nl)+P.nl,n:r.n,origLen:r.origLen,optLen:r.optLen,ms:r.ms,iters:r.iters,converged:r.converged,stopped:r.stopped});
+const OPT_SRC=()=>[OPT_FACTORY,'const OPT=OPT_FACTORY();',parseCsvOpt,'const packOpt='+packOpt].map(String).join('\n')+`
+let stopF=false;
+self.onmessage=async e=>{const d=e.data;if(d.stop){stopF=true;return}
+ try{const P=parseCsvOpt(d.text),r=await OPT.optimize(P,d.k,{sec:d.sec,effort:d.effort,shouldStop:()=>stopF,onProgress:p=>self.postMessage({prog:p})});
+  self.postMessage(Object.assign({ok:1},packOpt(P,r)))}catch(err){self.postMessage({ok:0,err:err.message})}}`;
+/* Chạy một file CSV trong Web Worker (hoặc ngay trên luồng chính nếu không tạo được Worker). Trả về {promise, stop}. */
+function optRun(f,sec,effort,onP){let stop=false,w=null,url=null;
+ const promise=new Promise((res,rej)=>{
+  const sync=async()=>{try{const P=parseCsvOpt(f.text),r=await OPT_FACTORY().optimize(P,f.k,{sec,effort,shouldStop:()=>stop,onProgress:onP});res(packOpt(P,r))}catch(e){rej(e)}};
+  try{url=URL.createObjectURL(new Blob([OPT_SRC()],{type:'text/javascript'}));w=new Worker(url)}catch(e){if(url)URL.revokeObjectURL(url);w=null;return sync()}
+  const done=()=>{w.terminate();URL.revokeObjectURL(url)};
+  w.onmessage=e=>{const d=e.data;if(d.prog){onP(d.prog);return}done();d.ok?res(d):rej(new Error(d.err))};
+  w.onerror=()=>{done();w=null;sync()};
+  w.postMessage({text:f.text,k:f.k,sec,effort})});
+ return{promise,stop:()=>{stop=true;if(w)w.postMessage({stop:1})}}}
+let OPT_STOP=null;
+const vn=(v,d=1)=>Number(v).toFixed(d),grp=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function optRow(k){return `<div class="orow" id="or_${k}"><span class="mk">${k}</span><div class="obar" aria-hidden="true"><i></i></div><span class="pc">0,0%</span><span class="ov">Đang khởi tạo…</span></div>`}
+function optUpd(k,p){const r=document.getElementById('or_'+k);if(!r)return;const g=p.orig>0?Math.max(0,Math.min(1,1-p.len/p.orig)):0;
+ r.querySelector('.obar i').style.transform='scaleX('+g+')';r.querySelector('.pc').textContent='−'+vn(g*100)+'%';
+ r.querySelector('.ov').textContent=vn(p.orig)+' → '+vn(p.len)+' mm · '+grp(p.iters)+' vòng thử · '+vn(p.ms/1000)+' s'}
+/* Tách text CSV (đúng format buildCsvRows) thành 2 CSV con theo tập designator cho trước: inSet=true giữ lại, false loại ra. Giữ nguyên header + 2 dòng metadata (fixed) ở cả 2 file con. */
+function splitCsvByDesig(text,desigSet){const lines=text.split(/\r\n|\n/).filter(l=>l.length>0);
+ const header=lines[0],inL=[header],outL=[header];
+ for(let i=1;i<lines.length;i++){const line=lines[i],f=line.split(',');
+  if(!(f[0]||'').trim()){inL.push(line);outL.push(line);continue} // dòng metadata (Multi origin / Program offset) giữ ở cả 2
+  (desigSet.has(f[0])?inL:outL).push(line)}
+ return{inText:inL.join('\r\n'),outText:outL.join('\r\n')}}
+async function run2(){const src=ST[1].files.filter(f=>f.kind==='csv');if(!src.length)throw new Error('Chưa có CSV từ bước 1.');
+ const sec=Math.max(0,parseFloat($('#sec').value)||0),effort=parseFloat($('#optMode').value)||1,s=ST[2];
+ /* Mở rộng danh sách chạy: file AV có jvMergedDesigs được tách thành 2 lượt tối ưu riêng (JV-gộc trước, AV-gốc sau), rồi ghép lại. */
+ const runList=[];src.forEach(f=>{
+  if(f.k==='AV'&&f.jvMergedDesigs&&f.jvMergedDesigs.length){const set=new Set(f.jvMergedDesigs);const{inText,outText}=splitCsvByDesig(f.text,set);
+   runList.push({key:f.k+'·JV',displayK:f.k,text:inText,merge:{origFile:f,part:'jv'}});
+   runList.push({key:f.k+'·AV',displayK:f.k,text:outText,merge:{origFile:f,part:'av'}})}
+  else runList.push({key:f.k,displayK:f.k,text:f.text,merge:null})});
+ const dispKs=[...new Set(runList.map(r=>r.displayK))];
+ chip(2,'wn',`Đang tối ưu ${runList.length} phần song song…`);
+ const live=$('#optLive');live.hidden=false;$('#optRows').innerHTML=dispKs.map(k=>optRow(k)).join('');$('#optStop').disabled=false;
+ await sleep(30);
+ const runs=runList.map(r=>optRun({text:r.text,k:r.merge?r.merge.part==='jv'?'JV':'AV':r.key},sec,effort,p=>optUpd(r.displayK,p)));
+ OPT_STOP=()=>{runs.forEach(r=>r.stop());$('#optStop').disabled=true};
+ let rs;try{rs=await Promise.allSettled(runs.map(r=>r.promise))}finally{OPT_STOP=null;$('#optStop').disabled=true;live.hidden=true}
+ const merged={};// key=origFile.k -> {jv:v, av:v}
+ rs.forEach((r,i)=>{const run=runList[i];if(r.status==='rejected'){s.notes.push(['err',`${run.displayK}: ${r.reason.message}`]);return}
+  const v=r.value;
+  if(run.merge){(merged[run.merge.origFile.k]=merged[run.merge.origFile.k]||{})[run.merge.part]=v;return}
+  s.files.push({name:run.key.replace(/\.csv$/i,'')+'_optimized.csv',text:v.out,enc:'bom',kind:'csv',k:run.key,info:`${v.n} điểm`});
+  s.notes.push([v.stopped?'warn':'ok',`${run.key}: ${v.n} điểm, ${v.origLen.toFixed(1)} → ${v.optLen.toFixed(1)} mm (giảm ${(v.origLen>0?(1-v.optLen/v.origLen)*100:0).toFixed(1)}%), ${v.ms} ms, đủ ${v.n}/${v.n} điểm; ${v.stopped?'đã dừng sớm, dùng kết quả tốt nhất hiện có':v.iters?'đã hội tụ sau '+grp(v.iters)+' vòng thử':'giải chính xác (quy hoạch động)'}`])});
+ Object.entries(merged).forEach(([k,m])=>{if(!m.jv||!m.av){s.notes.push(['err',`${k}: ghép JV+AV thất bại (thiếu 1 phần kết quả)`]);return}
+  const jvLines=m.jv.out.split(/\r\n|\n/).filter(l=>l.length>0),avLines=m.av.out.split(/\r\n|\n/).filter(l=>l.length>0);
+  const header=avLines[0],fixedAv=avLines.slice(1).filter(l=>!(l.split(',')[0]||'').trim());
+  const jvData=jvLines.slice(1).filter(l=>(l.split(',')[0]||'').trim()),avData=avLines.slice(1).filter(l=>(l.split(',')[0]||'').trim());
+  const out=[header,...fixedAv,...jvData,...avData].join('\r\n')+'\r\n';
+  const n=jvData.length+avData.length,origLen=m.jv.origLen+m.av.origLen,optLen=m.jv.optLen+m.av.optLen;
+  s.files.push({name:`${k}_optimized.csv`,text:out,enc:'bom',kind:'csv',k,info:`${n} điểm`});
+  s.notes.push(['ok',`${k}: gộp JV(${jvData.length} điểm, mount trước) + AV(${avData.length} điểm) — tổng ${origLen.toFixed(1)} → ${optLen.toFixed(1)} mm`])})}
+
+/* ===== BƯỚC 3: CSV → NC + PD (tool CSV-to-NC-PD) ===== */
+function splitLine(line){const o=[];let c='',q=false;for(const ch of line){if(ch==='"'){q=!q;continue}if(ch===','&&!q){o.push(c);c='';continue}c+=ch}o.push(c);return o}
+function parseCsv3(text){const lines=text.split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return[];const h=lines[0].replace(/^\uFEFF/,'').split(',').map(x=>x.trim()),rows=[];
+ for(let i=1;i<lines.length;i++){const v=splitLine(lines[i]);if(v.length<2)continue;const r={};h.forEach((k,j)=>r[k]=(v[j]||'').trim());rows.push(r)}return rows}
+function calcTCode(rotation,tact,machine){const t0=Math.max(0,(parseInt(tact)||1)-1),deg=((parseFloat(rotation)||0)%360+360)%360,ix=Math.round(deg/90)%4;
+ if(machine==='AV'||machine==='JV')return'0'+['01','02','11','12'][ix];const ixRG=Math.round(((deg+90)%360)/90)%4;return`${t0}${['02','01','12','11'][ixRG]}`}
+function run3(){const F=['AV','JV','RG'].map(k=>[k,ST[2].files.find(f=>f.k===k)]).filter(x=>x[1]);if(!F.length)throw new Error('Chưa có CSV tối ưu từ bước 2.');
+ const base=baseName(),parts={},W=[],s=ST[3],data={},warn=m=>W.push(m);
+ F.forEach(([k,f])=>{data[k]=parseCsv3(f.text);data[k].forEach(r=>{const part=(r.Part||'').trim(),d=(r.Designator||'').trim();if(!part||!d)return;
+  if(!parts[part])parts[part]={zno:parseInt(r.ZNo||'0')||0,tact:parseInt(r.Tact||'0')||0,pitch:parseFloat(r.Pitch||'0')||0,lead:parseFloat(r.LEAD||'0')||0,thick:parseFloat(r.THICK||'0')||0,chuck:parseInt(r.CHUCK||'0')||0}})});
+ F.forEach(([key])=>{const rows=data[key].filter(r=>(r.Designator||'').trim()&&r.Part);if(!rows.length){warn(key+': không có dòng dữ liệu');return}
+  const tag=key,isP=key!=='RG';let slots=parseInt($('#slot'+key).value)||(isP?121:80);
+  const maxZ=Math.max(0,...rows.map(r=>{const c=parts[(r.Part||'').trim()]||{};return c.zno||parseInt(r.ZNo||'0')||0}));
+  if(maxZ>slots){warn(`${key}: ZNo lớn nhất ${maxZ} > số slot PD (${slots}) → nới lên ${maxZ}`);slots=maxZ}
+  const nc=['N0001/0G1M000T004X+000000Y+000000Z+00000V0W+00000LD'+' '.repeat(16)+'LC'+' '.repeat(16)+'C'+' '.repeat(8)+'+00000D'];let seq=2;
+  rows.forEach(r=>{const d=(r.Designator||'').trim(),part=(r.Part||'').trim(),x=parseFloat(r.X||'0')||0,y=parseFloat(r.Y||'0')||0,rot=(r.Rotation||'0').trim(),cf=parts[part]||{};
+   const zno=cf.zno||parseInt(r.ZNo||'0')||0,tact=parseInt(r.Tact||'0')||0||cf.tact||0,pitch=key==='JV'?(parseFloat(r.Pitch||'0')||cf.pitch||0):(cf.pitch||parseFloat(r.Pitch||'0')||0),lead=cf.lead!=null?cf.lead:(parseFloat(r.LEAD||'0')||0);
+   const xi=Math.round(x*100),yi=Math.round(y*100);
+   {const zm=`${key}: ${part} có ZNo=0 → không vào PD`;if(!zno&&!W.includes(zm))warn(zm)}
+   if((parseFloat(rot)||0)%90!==0)warn(`${d}: Rotation ${rot}° không phải bội số 90° → làm tròn`);
+   if(tact<1||tact>5)warn(`${d} (${part}): Tact=${tact} ngoài khoảng 1–5`);
+   const w=Math.round(pitch*100),vc=isP?0:pitch<=2.5?1:pitch<=5?0:pitch<=7.5?2:3;
+   if(key==='RG'&&![2.5,5,7.5,10].includes(pitch))warn(`${d} (${part}): Pitch=${pitch} không thuộc {2.5, 5, 7.5, 10} → V code có thể sai`);
+   if(d.length>8)warn(`${d}: dài hơn 8 ký tự, bị cắt`);
+   nc.push(`N${String(seq).padStart(4,'0')}/0G0M001T${calcTCode(rot,tact,key)}X${xi>=0?'+':'-'}${String(Math.abs(xi)).padStart(6,'0')}Y${yi>=0?'+':'-'}${String(Math.abs(yi)).padStart(6,'0')}Z+${String(zno).padStart(5,'0')}V${vc}W+${String(Math.abs(w)).padStart(5,'0')}L${'DD'.padEnd(17)}L${'CC'.padEnd(17)}C${d.slice(0,8).padEnd(8)}+00000D`);seq++});
+  nc.push('*');s.files.push({name:`${base}-${tag}.NC`,text:nc.join('\r\n')+'\r\n',enc:'',kind:'nc',k:key,info:(rows.length+1)+' dòng'});
+  const sm={};rows.forEach(r=>{const part=(r.Part||'').trim(),cf=parts[part]||{},zno=cf.zno||parseInt(r.ZNo||'0')||0;if(zno>0)sm[zno]={part,lead:cf.lead!=null?cf.lead:(parseFloat(r.LEAD||'0')||0),thick:cf.thick!=null?cf.thick:(parseFloat(r.THICK||'0')||0),chuck:cf.chuck!=null?cf.chuck:(parseInt(r.CHUCK||'0')||0)}});
+  const pd=[];for(let sl=1;sl<=slots;sl++){const i=sm[sl],ss=String(sl).padStart(3,'0'),ck=i?Math.min(3,Math.max(0,i.chuck||0)):0;
+   pd.push(i?`Z${ss}P${i.part.slice(0,6).padEnd(16)}B${String(Math.round(i.thick*100)).padStart(3,'0')}L${String(Math.round(i.lead*100)).padStart(3,'0')}I3F0V0C0${ck}S000X000Y000VC0PT0PP0PC0BM0LN${String(sl).padEnd(20)}`:`Z${ss}P${''.padEnd(16)}B000L000I3F0V0C00S000X000Y000VC0PT0PP0PC0BM0LN${''.padEnd(20)}`)}
+  pd.push('*');if(key!=='JV')s.files.push({name:`${base}-${tag}.PD`,text:pd.join('\r\n')+'\r\n',enc:'',kind:'pd',k:key,info:slots+' slot'})});
+ if(!s.files.length)throw new Error('Không có file nào được tạo.');
+ s.notes.push(['info',`Tạo ${s.files.length} file NC/PD`]);W.slice(0,15).forEach(m=>s.notes.push(['warn',m]));if(W.length>15)s.notes.push(['warn',`… và ${W.length-15} cảnh báo nữa`])}
+
+/* ===== BƯỚC 4: Tạo MES (tool Tạo MES, tab 1) ===== */
+function readBom4(ab,name){const rows=sheetAoa(ab);if(!rows.length)throw new Error('Sheet trống');const H={};rows[0].forEach((v,i)=>{H[String(v).trim().toLowerCase()]=i});
+ const miss=['component','installation position','installation point'].filter(n=>H[n]==null);if(miss.length)throw new Error('BOM thiếu cột: '+miss.join(', '));
+ const g=(r,n)=>H[n]!=null?String(r[H[n]]??'').trim():'',main=[];let vf='';
+ for(const r of rows.slice(1)){if(g(r,'installation position').toUpperCase()!=='AI')continue;
+  if(!vf){const d=g(r,'valid from date');if(/^\d+(\.\d+)?$/.test(d)){const t=new Date(Date.UTC(1899,11,30)+Math.floor(+d)*864e5);vf=ymd(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate())}else{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);if(m)vf=ymd(m[1],m[2],m[3])}}
+  const refs=g(r,'installation point').split(/[,;\s]+/).filter(Boolean),pr=g(r,'priority'),mg=g(r,'material group').toUpperCase();
+  if((pr&&+pr!==1)||mg==='PCB'||mg==='SEMI-PRO')continue;
+  const am=/^(\d+)(Main|Sub)$/i.exec(g(r,'alternative item group'));
+  for(const ref of refs){if(ref.toUpperCase()==='PWB')continue;main.push({ref,part:g(r,'component').replace(/:[A-Za-z0-9]+$/,''),alt:am?am[1]:'',order:main.length})}}
+ return{name,main,vf}}
+const NC_RX=/^N\d+\/(\d)G(\d)M\d+T\d+X[+-]\d+Y[+-]\d+Z([+-]?\d+)V\d+W[+-]\d+L/;
+function ncParse(ln){const m=NC_RX.exec(ln);if(!m)return null;const t=ln.slice(m[0].length);
+ if(t.length<44||t[35]!=='C')return{g:m[2],bad:1};
+ return{g:m[2],slot:parseInt(m[3],10),ref:t.slice(36,44).replace(/[+\s]+$/,'')}}
+function parseNc4(text){const pts=[];pts.bad=[];for(const ln of text.split(/\r?\n/)){const p=ncParse(ln);if(!p||p.g==='1')continue;
+ if(p.bad||!p.ref){pts.bad.push(ln.trim().slice(0,90));continue}pts.push({slot:p.slot,ref:p.ref})}return pts}
+function build4(bom,ncs){const notes=[],mach={JV:$('#mJV').value.trim(),AV:$('#mAV').value.trim(),RG:$('#mRG').value.trim()},ref2=new Map();
+ for(const m of bom.main){if(ref2.has(m.ref))notes.push(['warn','BOM: vị trí '+m.ref+' xuất hiện nhiều lần ở hàng chính, lấy dòng đầu']);else ref2.set(m.ref,m)}
+ const src={};ncs.forEach(n=>src[n.code]=n);const mine=Object.values(src);
+ if(mine.length)notes.push(['info','Nguồn điểm gắn: '+mine.map(n=>n.code+' ← '+n.file).join(', ')]);
+ for(const n of mine)if(n.pts.bad.length)notes.push(['err','Máy '+n.code+': '+n.pts.bad.length+' dòng NC không đọc được nên bị bỏ qua: '+n.pts.bad.slice(0,3).join(' | ')]);
+ const used=new Set(),groups=new Map(),missing=[],cnt=new Map();
+ for(const n of mine)for(const p of n.pts){const m=ref2.get(p.ref);if(!m){missing.push(n.code+':'+p.ref);continue}
+  cnt.set(p.ref,(cnt.get(p.ref)||0)+1);used.add(p.ref);const k=[mach[n.code],p.slot,m.part].join('|');
+  if(!groups.has(k))groups.set(k,{machine:mach[n.code],src:n.code,slot:p.slot,part:m.part,alt:m.alt,refs:[],pts:0});const gg=groups.get(k);if(!gg.refs.includes(m))gg.refs.push(m);gg.pts++}
+ const bl=Math.max(1,...cnt.values());
+ notes.push(['info',bl>1?'Phát hiện '+bl+' block (mỗi vị trí lặp '+bl+' lần): Location ghi mỗi vị trí một lần, Unit Qty tính theo 1 block':'Không có block (mỗi vị trí chỉ xuất hiện 1 lần)']);
+ const odd=[...cnt].filter(([r,c])=>c!==bl).map(([r,c])=>r+' ('+c+' lần)');if(odd.length)notes.push(['warn','Số lần lặp không đều, đủ phải là '+bl+': '+odd.join(', ')]);
+ const rows=[...groups.values()].map(g=>({...g,qty:g.refs.length,refs:g.refs.sort((a,b)=>a.order-b.order).map(x=>x.ref)}));
+ rows.sort((a,b)=>((+a.machine)-(+b.machine))||(a.slot-b.slot));
+ const seen={};rows.forEach(r=>{const k=r.machine+'|'+r.slot;seen[k]=(seen[k]||0)+1});
+ for(const[k,v]of Object.entries(seen))if(v>1)notes.push(['warn','Máy/slot '+k.replace('|','/')+' có '+v+' mã linh kiện khác nhau trong BOM']);
+ const have=new Set(mine.map(n=>n.code)),lack=['JV','AV','RG'].filter(c=>!have.has(c));if(lack.length)notes.push(['info','Chưa có NC cho máy: '+lack.join(', ')]);
+ if(missing.length)notes.push(['err','Có '+missing.length+' vị trí trong NC không tìm thấy trong BOM (AI, hàng chính): '+missing.join(', ')]);
+ const un=bom.main.filter(m=>!used.has(m.ref)).map(m=>m.ref);if(un.length)notes.push(['warn','BOM có '+un.length+' vị trí AI chưa có trong NC: '+un.join(', ')]);
+ const t=new Date(),d=$('#dt').value.trim()||bom.vf||ymd(t.getFullYear(),t.getMonth()+1,t.getDate()),file=[bom.name,$('#ln').value.trim(),d].filter(Boolean).join('-')+'.xls';
+ const L=['Machine\tSlot\tPart\tPart Desc\tUnit Qty\tLocation'];
+ rows.forEach(r=>{const locRefs=r.src==='JV'&&r.refs.length>200?r.refs.slice(0,200):r.refs;
+  const loc=locRefs.join(',');L.push([r.machine,r.slot,r.part,'',r.qty,loc.includes(',')?'"'+loc+'"':loc].join('\t'))});
+ return{rows,notes,file,text:L.join('\r\n')+'\r\n',total:used.size}}
+async function run4(){const fb=$('#fBom').files[0];if(!fb)throw new Error('Cần file BOM ở phần đầu vào.');
+ const ncf=ST[3].files.filter(f=>f.kind==='nc');if(!ncf.length)throw new Error('Chưa có NC từ bước 3.');
+ const bom=readBom4(await fb.arrayBuffer(),fb.name.replace(/\.[^.]+$/,'')),r=build4(bom,ncf.map(f=>({file:f.name,code:f.k,pts:parseNc4(f.text)}))),s=ST[4];
+ s.notes.push(...r.notes);s.files.push({name:r.file,text:r.text,enc:'u16',kind:'mes',info:`${r.rows.length} dòng, ${r.total} vị trí gắn`});
+ s.rows=r.rows}
+
+/* ===== BƯỚC 5: Kiểm tra BOM – MES – NC (tool Tạo MES, phần kiểm tra) ===== */
+const CD=[['Material','mat','b',0,22],['Item','item','b',0,7],['Component (BOM)','part','b',0,18],['Ref BOM','rb','b',0,10],['BOM = MES','ca','bm',1,11],['Slot MES','sm','m',0,10],['Ref MES','rm','m',0,10],['MES = NC','cb','mn',1,11],['Slot MES = Slot NC','cc','mn',1,14],['Slot NC','sn','n',0,9],['Ref NC','rn','n',0,10],['BOM = NC','ce','bn',1,11],['Part MES','pm','m',0,16],['Part BOM = MES','cd','bm',1,14],['File NC','file','n',0,22]];
+const okRow=r=>[r.ca,r.cb,r.cc,r.cd,r.ce].every(v=>v!==false);
+function readBom5(ab){const a=sheetAoa(ab,n=>n.includes('SAPUI5 Export')?'SAPUI5 Export':n[0]),out=[],iMg=(()=>{const i=(a[0]||[]).findIndex(c=>/^material group$/i.test(String(c).trim()));return i>=0?i:35})();
+ for(const r of a.slice(1)){const g=i=>String(r[i]??''),pos=g(22),alt=g(9),loc=g(25);if(!pos.startsWith('AI')||(alt&&!alt.includes('Main'))||!loc)continue;if(['PCB','SEMI-PRO'].includes(g(iMg).trim().toUpperCase()))continue;
+  for(let ref of loc.split(',')){ref=ref.trim();if(ref&&!ref.startsWith('#'))out.push({mat:g(0),item:g(4),part:g(6).split(':')[0],alt:g(8),ref})}}return out}
+function tsv(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c==='\t'){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}
+ if(f||r.length){r.push(f);rows.push(r)}return rows}
+function readMesText(txt){const t=tsv(txt),h=t[0].map(s=>s.trim().toLowerCase()),iS=h.indexOf('slot'),iP=h.indexOf('part'),iL=h.indexOf('location');
+ if(iS<0||iP<0||iL<0)throw new Error('File MES thiếu cột Slot / Part / Location ở dòng tiêu đề.');
+ const m={};for(const r of t.slice(1)){if(r.length<=iL||!(r[iP]||'').trim())continue;for(let ref of r[iL].split(',')){ref=ref.trim();if(ref)m[ref]={slot:+r[iS],part:r[iP].trim()}}}return m}
+function readNc5(txt,name,out,bad){for(const ln of txt.split(/\r?\n/)){const p=ncParse(ln);
+ if(!p){if(/^N\d+\/\dG0/.test(ln)&&ln.includes('M001'))bad.push(name+': '+ln);continue}
+ if(p.g==='1')continue;if(p.bad||!p.ref){bad.push(name+': '+ln);continue}out[p.ref]={slot:p.slot,file:name}}}
+function checkData(bomBuf,mesText,ncList,fbName){const HAVE={b:!!bomBuf,m:mesText!=null,n:ncList.length>0};
+ if([HAVE.b,HAVE.m,HAVE.n].filter(Boolean).length<2)throw new Error('Cần ít nhất 2 trong 3 loại file (BOM, MES, NC).');
+ const bom=bomBuf?readBom5(bomBuf):[],mes=mesText!=null?readMesText(mesText):{},nc={},bad=[];for(const f of ncList)readNc5(f.text,f.name,nc,bad);
+ const bd={};bom.forEach(x=>bd[x.ref]=x);const refs=[...new Set([...bom.map(x=>x.ref),...Object.keys(mes),...Object.keys(nc)])].sort(natCmp);
+ const ROWS=refs.map(ref=>{const b=bd[ref],m=mes[ref],n=nc[ref],o={mat:b?b.mat:'',item:b?b.item:'',part:b?b.part:'',rb:b?ref:'',sm:m?m.slot:'',rm:m?ref:'',sn:n?n.slot:'',rn:n?ref:'',pm:m?m.part:'',file:n?n.file:''};
+  o.ca=HAVE.b&&HAVE.m?o.rb===o.rm:null;o.cb=HAVE.m&&HAVE.n?o.rm===o.rn:null;o.cc=HAVE.m&&HAVE.n?o.sm===o.sn:null;o.cd=HAVE.b&&HAVE.m?o.part===o.pm:null;o.ce=HAVE.b&&HAVE.n?o.rb===o.rn:null;return o});
+ const COLS=CD.filter(c=>[...c[2]].every(l=>HAVE[l])),cnt={};for(const k in nc)cnt[nc[k].file]=(cnt[nc[k].file]||0)+1;
+ const sai=ROWS.filter(r=>!okRow(r)).length,so=[HAVE.b&&'BOM',HAVE.m&&'MES',HAVE.n&&'NC'].filter(Boolean).join(' – '),kl=sai||bad.length?'KHÔNG ĐẠT - xem sheet CHECK':'ĐẠT - đủ điểm gắn';
+ const SUM=[['KẾT QUẢ KIỂM TRA: '+so],[],['Chỉ tiêu','Số lượng']];
+ if(HAVE.b)SUM.push(['Số điểm gắn trong BOM',bom.length]);if(HAVE.m)SUM.push(['Số điểm gắn trong MES',Object.keys(mes).length]);if(HAVE.n)SUM.push(['Số điểm gắn trong các file NC',Object.keys(nc).length]);
+ for(const[lab,key,need]of[['BOM = MES (ĐÚNG)','ca','bm'],['MES = NC (ĐÚNG)','cb','mn'],['Slot MES = Slot NC (ĐÚNG)','cc','mn'],['BOM = NC (ĐÚNG)','ce','bn'],['Part BOM = Part MES (ĐÚNG)','cd','bm']])if([...need].every(l=>HAVE[l]))SUM.push([lab,ROWS.filter(r=>r[key]===true).length]);
+ SUM.push(['Số dòng SAI',sai],['KẾT LUẬN',kl]);if(HAVE.n){SUM.push([],['Số điểm gắn theo từng file NC']);Object.entries(cnt).sort().forEach(e=>SUM.push(e))}
+ if(bad.length)SUM.push([],['CẢNH BÁO: dòng NC không đọc được',bad.length]);
+ const kp=[HAVE.b&&`BOM: ${bom.length} điểm`,HAVE.m&&`MES: ${Object.keys(mes).length} điểm`,HAVE.n&&`NC: ${Object.keys(nc).length} điểm`].filter(Boolean).concat(HAVE.n?Object.entries(cnt).sort().map(([k,v])=>`${k}: ${v}`):[]);
+ return{HAVE,ROWS,COLS,SUM,sai,bad,so,ok:!(sai||bad.length),kp,fbName:fbName||''}}
+function chkHtml(r,onlyBad){const T=v=>`<td class="${v?'t':'f'}"><span class="il">${v?ico('check')+'TRUE':ico('x')+'FALSE'}</span></td>`;
+ let h='<tr>'+r.COLS.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';for(const row of r.ROWS){if(onlyBad&&okRow(row))continue;h+='<tr>'+r.COLS.map(c=>c[3]?T(row[c[1]]):`<td>${esc(row[c[1]])}</td>`).join('')+'</tr>'}
+ return`<div class="v ${r.ok?'ok':'no'}"><span class="il">${r.ok?ico('check')+'ĐẠT':ico('x')+'KHÔNG ĐẠT'}</span> – so sánh ${esc(r.so)}: ${r.sai} dòng sai${r.bad.length?', '+r.bad.length+' dòng NC lỗi':''}</div><div class="k">${r.kp.map(t=>`<div>${esc(t)}</div>`).join('')}</div>
+ <div class="bar"><label style="display:flex;align-items:center;gap:10px;min-height:48px"><input type="checkbox" id="ob5"${onlyBad?' checked':''}> Chỉ hiện dòng sai</label><button class="sm sec" id="x5">${ico('download')}Xuất Excel kết quả</button></div><div class="tw"><table>${h}</table></div>`}
+async function run5(){const fb=$('#fBom').files[0];if(!fb)throw new Error('Cần file BOM ở phần đầu vào.');const mes=ST[4].files[0],ncf=ST[3].files.filter(f=>f.kind==='nc');if(!mes)throw new Error('Chưa có MES từ bước 4.');
+ const r=checkData(await fb.arrayBuffer(),mes.text,ncf.map(f=>({name:f.name,text:f.text})),fb.name);ST[5].res=r;ST[5].onlyBad=!r.ok;return[r.ok?'ok':'bad',r.ok?'ĐẠT':'KHÔNG ĐẠT']}
+function exportChk(r){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r.SUM),'TỔNG HỢP');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([r.COLS.map(c=>c[0]),...r.ROWS.map(row=>r.COLS.map(c=>row[c[1]]))]),'CHECK');
+ dl({name:baseName()+'_KET_QUA.xlsx',blob:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}
+
+/* ===== Điều phối, xem / tải file trung gian ===== */
+const TITLES=['Hợp nhất dữ liệu: BOM + Gerber → CSV theo máy','Tối ưu hóa lộ trình gắn','Xuất chương trình máy: NC + PD','Xuất dữ liệu MES','Kiểm chứng chéo: BOM – MES – NC'],RUN={1:run1,2:run2,3:run3,4:run4,5:run5};
+const SHORT=['Hợp nhất dữ liệu','Tối ưu lộ trình','Sinh NC / PD','Xuất dữ liệu MES','Kiểm chứng'],OUTS=['CSV AV · JV · RG','CSV đã tối ưu','NC · PD','MES (TSV)','Báo cáo đối chiếu'];
+const DESC=['Phân loại linh kiện theo máy AV / JV / RG, áp dụng hiệu chỉnh gốc tọa độ và dịch Pitch/2 cho JV. Đầu vào: BOM, Gerber. Đầu ra: một CSV cho mỗi máy.',
+ 'Sắp xếp lại thứ tự gắn để quãng đường đầu gắn ngắn nhất (bài toán người bán hàng hở, khoảng cách Chebyshev từ gốc máy). Số điểm và dữ liệu từng điểm giữ nguyên; chỉ đổi thứ tự.',
+ 'Chuyển CSV đã tối ưu thành chương trình máy: NC (tọa độ, mã T, V, W) và PD (bảng slot feeder theo ZNo).',
+ 'Lập bảng MES theo line, ngày và mã máy từ BOM và NC. Unit Qty tính cho 1 block (NC nhiều block thì mỗi vị trí chỉ đếm và ghi một lần).',
+ 'Đối chiếu số lượng linh kiện giữa BOM, MES và NC; liệt kê chênh lệch để xử lý trước khi nạp máy.'];
+let ST={};const rst=n=>{for(let k=n;k<=5;k++)ST[k]={files:[],notes:[]}};rst(1);
+const ico=(n,c)=>`<svg class="ic ${c||''}" aria-hidden="true"><use href="#i-${n}"/></svg>`,RM=()=>typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion:reduce)').matches,
+CI={ok:'check',wn:'alert',bad:'x','':'circle'},NI={info:ico('info'),warn:ico('alert'),err:ico('x'),ok:ico('check')};
+const NUMH=i=>`<span class="num"><span class="n">${i}</span>${ico('check','ck')}${ico('x','xx')}${ico('alert','al')}</span>`;
+const pop=(el,from)=>{if(RM()||!el.animate)return;el.animate([{transform:`scale(${from})`,opacity:.6},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.23,1,.32,1)'})};
+const setNum=(n,c)=>{for(const el of document.querySelectorAll(`#ra${n} .num,#s${n} .num`)){const was=el.className;el.className='num'+(c==='ok'||c==='bad'||c==='wn'?' '+c:'');if(was!==el.className&&c)pop(el,.8)}};
+const chip=(n,c,t)=>{const run=/Đang/.test(t),e=$('#c'+n),r=$('#rs'+n),txt=t.replace(/\s*[✓⚠]$/,''),fill=el=>{el.innerHTML=ico(run?'spin':CI[c],run?'sp':'');const s=document.createElement('span');s.textContent=txt;el.appendChild(s)};
+ const prev=e.className;e.className='chip '+c;fill(e);$('#lp'+n).hidden=!run;r.className='rs '+c;fill(r);setNum(n,run?'':c);if(prev!==e.className)pop(e,.92)};
+$('#stages').innerHTML=TITLES.map((t,i)=>`<section class="card step" id="s${i+1}" aria-labelledby="h${i+1}"><div class="sh">${NUMH(i+1)}<h2 id="h${i+1}">${t}</h2><span class="chip" id="c${i+1}" role="status">${ico('circle')}<span>Chưa chạy</span></span><button class="tonal sm" data-run="${i+1}">${ico('play','ic-play')}${ico('spin','ic-spin')}${ico('check','ic-ok')}Chạy bước ${i+1}</button></div><p class="sd">${DESC[i]}</p><div class="lp" id="lp${i+1}" hidden role="progressbar" aria-label="Đang chạy bước ${i+1}"></div><div id="pre${i+1}"></div><div id="out${i+1}"></div></section>`).join('');
+$('#rail').innerHTML=TITLES.map((t,i)=>`<a href="#s${i+1}" id="ra${i+1}">${NUMH(i+1)}<span class="t">${SHORT[i]}<small class="rs" id="rs${i+1}">${ico('circle')}<span>Chưa chạy</span></small></span></a>`).join('');
+$('#flow').innerHTML=SHORT.map((t,i)=>`<li><a href="#s${i+1}">${NUMH(i+1)}<span><b>${t}</b><small>${OUTS[i]}</small></span></a></li>`).join('');
+$('#rail').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;document.querySelectorAll('#rail a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','step')});
+$('#railToggle').addEventListener('click',()=>{const r=$('#rail'),c=r.classList.toggle('collapsed');$('#railToggle').innerHTML=ico(c?'chevr':'chevl');$('#railToggle').title=c?'Mở rộng':'Thu gọn'});
+$('#pre1').innerHTML=`<div id="cfgBox" hidden><div class="sh" style="margin-top:12px"><h3 style="margin:0">Cấu hình linh kiện</h3><span class="chip" id="cfgN"></span><span style="flex:1"></span><label class="mu" style="display:flex;align-items:center;gap:6px" title="Mặc định: B → THICK / MAX H, L → LEAD / PUSH H"><input type="checkbox" id="swapBL" style="min-height:0;width:auto">Đảo B↔L</label><button class="sm sec" id="autoFill" title="Xoá mọi Pitch/THICK/LEAD/MAX H/PUSH H đã sửa tay, điền lại từ mặc định theo máy + bảng tra size">${ico('refresh')}Tự điền lại (reset toàn bộ cấu hình)</button><button class="sm tonal" id="saveSizes">${ico('download')}Lưu size vào bảng tra</button></div>
+<div class="g" style="margin:12px 0 8px"><label class="tf"><i>File tra kích thước linh kiện (tùy chọn)</i><input type="file" id="fSize" accept=".html,.htm"></label></div>
+<p class="mu" id="sizeInfo" style="margin:0 0 12px"></p>
+<div class="tw"><table><thead><tr><th>Mã linh kiện</th><th>Điểm gắn</th><th>Máy</th><th>ZNo</th><th>Pitch</th><th>THICK</th><th>MAX H</th><th>LEAD</th><th>PUSH H</th><th>CHUCK</th></tr></thead><tbody id="cfgBody"></tbody></table></div></div>
+<details><summary>Thông số chung từng máy và cách tính toạ độ JV</summary><div id="machGrid" class="mg"></div><button class="sm sec" id="rstMs">Reset mặc định</button>
+<p class="mu">JV: Rotation 0° hoặc 180° → X − Pitch/2; Rotation 90° hoặc 270° → Y − Pitch/2; Rotation khác hoặc Pitch ≤ 0 → không dịch và báo cảnh báo. AV và RG giữ toạ độ Gerber (cộng X Offset).</p></details>`;
+buildMs();
+$('#pre2').innerHTML=`<div class="opt"><label class="tf"><i>Chế độ tối ưu</i><select id="optMode"><option value="4" selected>Tối đa: 4 vòng tìm kiếm, chạy đến hội tụ (khuyến nghị)</option><option value="1">Chuẩn: 1 vòng, hội tụ nhanh hơn</option></select></label>
+<label class="tf"><i>Giới hạn thời gian mỗi file (giây; 0 = không giới hạn)</i><input id="sec" type="number" min="0" step="1" value="0"></label></div>
+<p class="hint">Mặc định chạy đến khi không còn cải thiện được nữa (hội tụ); kết quả không phụ thuộc tốc độ máy. File ≤ 12 điểm được giải chính xác. Có thể bấm “Dừng và dùng kết quả hiện tại” bất cứ lúc nào.</p>
+<div class="live" id="optLive" hidden><div class="lh">${ico('route')}<span>Tiến trình tối ưu (mức giảm quãng đường so với thứ tự gốc)</span><button class="sm sec" id="optStop">${ico('stop')}Dừng và dùng kết quả hiện tại</button></div><div id="optRows"></div></div>`;
+$('#optStop').onclick=()=>{if(OPT_STOP)OPT_STOP()};
+function renderOut(n){const s=ST[n];$('#out'+n).innerHTML=(s.notes.length||s.files.length||(n===5&&s.res)?'':`<p class="empty">${ico('info')}Chưa có kết quả. Bấm “Chạy bước ${n}” để tạo file.</p>`)+s.notes.map(([c,m])=>`<div class="note ${c}" role="${c==='err'?'alert':'status'}"><b aria-hidden="true">${NI[c]}</b><span>${esc(m)}</span></div>`).join('')
+ +s.files.map((f,i)=>`<div class="file"><span class="ft ${esc((f.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toUpperCase())}">${esc((f.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toUpperCase())}</span><b>${esc(f.name)}</b><span class="mu">${esc(f.info||'')}</span><button class="sm txt" data-v="${n}.${i}">${ico('eye')}Xem</button><button class="sm tonal" data-d="${n}.${i}">${ico('download')}Tải</button></div><pre class="pv" id="pv${n}_${i}" hidden></pre>`).join('')+(n===5&&s.res?chkHtml(s.res,s.onlyBad):'')}
+function dl(f){let b;if(f.blob)b=f.blob;else if(f.enc==='u16'){const u=new Uint16Array(f.text.length+1);u[0]=0xFEFF;for(let i=0;i<f.text.length;i++)u[i+1]=f.text.charCodeAt(i);b=new Blob([u],{type:'application/vnd.ms-excel'})}else b=new Blob([f.enc==='bom'?'\uFEFF'+f.text:f.text],{type:'text/plain'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function runStage0(n){rst(n);for(let k=n;k<=5;k++){renderOut(k);if(k>n)chip(k,'','Chưa chạy')}chip(n,'wn','Đang chạy…');await sleep(30);let ok=true;
+ try{const r=await RUN[n]();const bad=ST[n].notes.some(x=>x[0]==='err'),w=ST[n].notes.some(x=>x[0]==='warn');
+  if(r)chip(n,r[0],r[1]);else chip(n,bad?'bad':w?'wn':'ok',bad?'Có lỗi':w?'Xong ⚠':'Xong ✓');ok=!bad&&!(r&&r[0]==='bad')}
+ catch(e){ST[n].notes.push(['err',e.message]);chip(n,'bad','Lỗi');console.error(e);ok=false}
+ renderOut(n);return ok}
+let BUSY=0;const setBusy=d=>{BUSY+=d;document.body.classList.toggle('busy',BUSY>0)};
+const flashDone=b=>{if(!b)return;b.classList.add('done');setTimeout(()=>b.classList.remove('done'),1400)};
+async function runStage(n){const b=document.querySelector(`[data-run="${n}"]`);setBusy(1);if(b){b.classList.add('loading');b.setAttribute('aria-busy','true')}let ok=false;
+ try{ok=await runStage0(n)}finally{if(b){b.classList.remove('loading');b.removeAttribute('aria-busy')}setBusy(-1);const o=$('#out'+n);o.classList.add('enter');setTimeout(()=>o.classList.remove('enter'),700)}
+ if(ok)flashDone(b);return ok}
+$('#stages').addEventListener('click',e=>{const t=e.target.closest('button,input');if(!t)return;
+ if(t.dataset.run){if(BUSY)return;return runStage(+t.dataset.run)}
+ if(t.dataset.v){const[n,i]=t.dataset.v.split('.'),pv=$(`#pv${n}_${i}`),f=ST[n].files[i];if(pv.hidden){const L=f.text.split(/\r?\n/);pv.textContent=L.slice(0,400).join('\n')+(L.length>400?`\n… (còn ${L.length-400} dòng, tải về để xem đủ)`:'');pv.hidden=false;t.innerHTML=ico('eyeoff')+'Ẩn'}else{pv.hidden=true;t.innerHTML=ico('eye')+'Xem'}return}
+ if(t.dataset.d){const[n,i]=t.dataset.d.split('.');return dl(ST[n].files[i])}
+ if(t.id==='x5')return exportChk(ST[5].res);if(t.id==='ob5'){ST[5].onlyBad=t.checked;renderOut(5)}
+ if(t.id==='autoFill'){cfg={};cfgPitchByDesig={};resetZnoSeq();compOrder.forEach(c=>cfgOf(c));renderCfg()}if(t.id==='rstMs'){ms=MS0();buildMs()}
+ if(t.id==='saveSizes'){const r=saveAllSizes();const old=t.innerHTML;t.innerHTML=ico('check')+`Đã lưu ${r.n} mã`+(r.skip?`, bỏ qua ${r.skip}`:'');t.disabled=true;setTimeout(()=>{t.innerHTML=old;t.disabled=false},2500)}});
+function markDups(){const dc=new Set(Object.values(zDups()).flat());document.querySelectorAll('#cfgBody tr[data-comp]').forEach(tr=>tr.classList.toggle('dup',dc.has(tr.dataset.comp)&&!!cfg[tr.dataset.comp].machine))}
+$('#stages').addEventListener('change',e=>{
+ if(e.target.id==='swapBL'){readCfg();applyAllSizes();renderCfg();return}
+ if(e.target.closest('#cfgBody')){readCfg();if(e.target.tagName==='SELECT'){const c=e.target.closest('tr').dataset.comp;if(applySize(c,cfg[c])||cfg[c].machine==='av'||cfg[c].machine==='rg')renderCfg()}else stepSizeSave(e.target);markDups()}});
+$('#fSize').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{const t=await f.text(),m=t.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);if(!m)throw new Error('không thấy dữ liệu tra size trong file');
+  parseSizeData(JSON.parse(m[1]));
+  loadSizeOv();updateSizeInfo();if(compOrder.length){readCfg();applyAllSizes();renderCfg();}}
+ catch(x){$('#sizeInfo').textContent='Lỗi file tra size: '+x.message}});
+$('#fBom').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#base').value=f.name.replace(/\.[^.]+$/,'');$('#top').textContent='Đang đọc BOM…';
+ try{const r=await loadBom(f);$('#top').textContent=`BOM: ${compOrder.length} linh kiện, ${r.order.length} điểm gắn`}catch(x){$('#top').textContent='Lỗi BOM: '+x.message}});
+$('#fJvPitch').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#jvPitchInfo').textContent='Đang đọc file Pitch JV…';
+ try{const r=await parseJvPitchFile(f);jvPitchMap=r.map;if(compOrder.length)renderCfg();$('#jvPitchInfo').textContent=`Đã đọc ${r.count} điểm gắn từ file Pitch JV — các điểm gắn thuộc máy JV ở bảng dưới đã tự điền Pitch riêng, có thể sửa tay nếu cần.`}
+ catch(x){$('#jvPitchInfo').textContent='Lỗi đọc file Pitch JV: '+x.message}});
+$('#all').onclick=async()=>{if(BUSY)return;if(!$('#fBom').files[0]||!$('#fGer').files[0]){$('#top').textContent='Chọn đủ file BOM và Gerber.';return}$('#top').textContent='';
+ const a=$('#all');setBusy(1);a.classList.add('loading');let ok=true;try{for(let n=1;n<=5;n++)if(!await runStage(n)){ok=false;break}}finally{a.classList.remove('loading');setBusy(-1)}if(ok)flashDone(a)};
+$('#dlall').onclick=()=>{let i=0;for(let n=1;n<=5;n++)ST[n].files.forEach(f=>setTimeout(()=>dl(f),300*i++))};
+$('#clr').onclick=()=>{if(BUSY)return;rst(1);for(let n=1;n<=5;n++){renderOut(n);chip(n,'','Chưa chạy')}$('#top').textContent=''};
+for(let n=1;n<=5;n++)renderOut(n);
+
+/* ===== TAB: Tra kích thước linh kiện (v2 — đầy đủ) ===== */
+const szNames=()=>{const m={...SIZE_NAME};Object.keys(SIZE_OV).forEach(k=>{m[k]=SIZE_OV[k].p||m[k]||k});Object.keys(SIZE_PITCH).forEach(k=>{if(!m[k])m[k]=SIZE_PITCH[k].p||k});compOrder.forEach(c=>{const k=sizeKey(c);if(!m[k])m[k]=c});return m};
+const szMap=(s)=>{const sw=$('#swapBL')&&$('#swapBL').checked,b=sw?s.l:s.b,l=sw?s.b:s.l;return{av:`THICK ${fmt(b)} · LEAD ${fmt(l)}`,rg:`MAX H ${fmt(b)} · PUSH H ${fmt(l)}`}};
+const szMm=v=>(v/100).toFixed(2);
+const szDraw=(b,l)=>{const W=170,H=110,mx=Math.max(b,l),sc=70/mx,w=Math.max(6,b*sc),h=Math.max(6,l*sc),x=(W-w)/2+28,y=(H-h)/2-6;
+ return`<svg class="sz-drawing" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="B ${fmt(b)} × L ${fmt(l)} mm" style="color:var(--primary)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="${x}" y1="${y+h+10}" x2="${x+w}" y2="${y+h+10}" stroke="currentColor"/><text x="${x+w/2}" y="${y+h+23}" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="currentColor">B ${fmt(b)}</text><line x1="${x-10}" y1="${y}" x2="${x-10}" y2="${y+h}" stroke="currentColor"/><text x="${x-14}" y="${y+h/2+4}" text-anchor="end" font-size="11" font-family="var(--font-mono)" fill="currentColor">L ${fmt(l)}</text></svg>`};
+function szShow(p){document.querySelectorAll('#szSub [data-p]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.p===p)));
+ $('#szOne').hidden=p!=='one';$('#szMany').hidden=p!=='many';$('#szMan').hidden=p!=='man';$('#szFile').hidden=p!=='file';$('#szTodo').hidden=p!=='todo';$('#szXls').hidden=p!=='xls';
+ if(p==='man')szOvList();if(p==='todo')szTodoRender();if(p==='xls')szXSummary()}
+function szEditForm(code,k,s,o){return`<div class="sz-edit" data-ek="${esc(k)}" data-ep="${esc(code)}"><label>B rộng (mm)<input type="text" inputmode="decimal" class="sz-eb" value="${s?fmt(s.b):''}" placeholder="0.00"></label><label>L dài (mm)<input type="text" inputmode="decimal" class="sz-el" value="${s?fmt(s.l):''}" placeholder="0.00"></label><label>Ghi chú<input type="text" class="sz-note" value="${o&&o.note?esc(o.note):''}" placeholder="Tuỳ chọn"></label><button class="sm tonal sz-save">Lưu</button>${o?`<button class="sm txt sz-delov" data-dk="${esc(k)}">Xóa giá trị nhập tay</button>`:''}<p class="sz-err" hidden></p></div>`}
+function szRender(code){const k=sizeKey(code),nm=szNames(),el=$('#szRes'),s=sizeOf(code),name=nm[k];
+ if(!name){el.innerHTML=`<p class="szMiss">Không tìm thấy mã “${esc(code)}”. Bạn có thể nhập tay ở tab “Nhập tay”.</p><button class="sm sec" data-go="${esc(code)}">Nhập tay size cho mã này</button>`;return}
+ if(!s){el.innerHTML=`<p><b>${esc(name)}</b> có trong danh sách nhưng <span class="szMiss">chưa có size</span>.</p><button class="sm sec" data-go="${esc(name)}">Nhập tay size cho mã này</button>`;return}
+ const m=szMap(s),vr=(SIZE_VAR[k]||[]),o=SIZE_OV[k],hasChuck=s.chuck!=null;
+ let h=`<h3 style="margin:8px 0 0">${esc(name)}</h3><div class="sz-numrow">${szDraw(s.b,s.l)}<div class="sz-nums"${hasChuck?' style="grid-template-columns:auto auto auto"':''}><span class="mu">Rộng (B)</span><span class="mu">Dài (L)</span>${hasChuck?'<span class="mu">CHUCK</span>':''}<span class="sz-v">${fmt(s.b)} <span class="sz-u">mm</span></span><span class="sz-v">${fmt(s.l)} <span class="sz-u">mm</span></span>${hasChuck?`<span class="sz-v">${s.chuck}</span>`:''}<span class="sz-k" style="grid-column:1/-1">${s.src==='nhập tay'?'Giá trị nhập tay'+(o&&o.note?': '+esc(o.note):''):(vr.length>1?'Chọn từ '+vr.length+' biến thể: ưu tiên biến thể phổ biến nhất':'Một giá trị duy nhất trong dữ liệu')}${hasChuck?' · Đã nhận CHUCK từ file PD máy AV':''}</span></div></div>`;
+ h+=`<div><span class="sz-badge${s.src==='nhập tay'?' manual':''}">${esc(s.src)}</span></div>`;
+ if(!o&&vr.length>1){const bs=vr.map(v=>v[0]),ls=vr.map(v=>v[1]),db=Math.max(...bs)-Math.min(...bs),dl=Math.max(...ls)-Math.min(...ls);
+  if(db>=0.15||dl>=0.15)h+=`<div class="sz-notice">Các biến thể lệch nhau: B ${fmt(Math.min(...bs))}–${fmt(Math.max(...bs))} mm, L ${fmt(Math.min(...ls))}–${fmt(Math.max(...ls))} mm. Nếu cần chính xác, hãy đo thực tế rồi nhập tay.</div>`}
+ h+=`<p class="mu" style="margin:4px 0 0">Khi dùng ở Bước 1: AV → ${m.av}${o&&o.chuck!=null?' · CHUCK '+o.chuck:''}; RG → ${m.rg}</p>`;
+ if(vr.length>1)h+=`<h3 style="margin-top:12px">Các biến thể size (${vr.length})</h3><div class="tw"><table><thead><tr><th>B (mm)</th><th>L (mm)</th><th>Số lần gặp</th></tr></thead><tbody>${vr.map((v,i)=>`<tr><td>${fmt(v[0])}</td><td>${fmt(v[1])}</td><td>${v[2]}${i===0?' (đang dùng)':''}</td></tr>`).join('')}</tbody></table></div>`;
+ h+=szEditForm(name,k,o?{b:o.b/100,l:o.l/100}:s,o);
+ el.innerHTML=h}
+function szSuggest(){const q=sizeKey($('#szQ').value),box=$('#szSug');if(!q){box.innerHTML='';$('#szRes').innerHTML='<p class="mu">Gõ mã rồi chọn từ gợi ý.</p>';return}
+ const nm=szNames(),pre=[],con=[];Object.keys(nm).forEach(k=>{if(k.startsWith(q))pre.push(nm[k]);else if(k.includes(q))con.push(nm[k])});
+ const list=pre.concat(con).slice(0,12);box.innerHTML=list.map(n=>`<button class="sm sec" data-code="${esc(n)}">${esc(n)}</button>`).join('');
+ if(nm[q])szRender($('#szQ').value);else $('#szRes').innerHTML=list.length?'<p class="mu">Chọn một mã trong gợi ý.</p>':`<p class="szMiss">Không có mã nào khớp.</p><button class="sm sec" data-go="${esc($('#szQ').value.trim())}">Nhập tay size cho mã này</button>`}
+function szRows(codes){const nm=szNames();return codes.map(c=>{const k=sizeKey(c),s=sizeOf(c),o=SIZE_OV[k],n=(SIZE_VAR[k]||[]).length;return{code:nm[k]||c,found:!!nm[k],s,src:s?s.src:'',n:o?1:n,note:o&&o.note||''}})}
+function szMany(){const codes=[...new Set($('#szList').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];if(!codes.length){$('#szOut').innerHTML='';$('#szManyMsg').textContent='Chưa có mã nào.';return}
+ const rows=szRows(codes),ok=rows.filter(r=>r.s).length;szMany.rows=rows;
+ $('#szManyMsg').textContent=`Có size ${ok}/${rows.length} mã`;
+ $('#szOut').innerHTML=`<table><thead><tr><th>Mã</th><th>B (mm)</th><th>L (mm)</th><th>Nguồn</th><th>Biến thể</th><th>Ghi chú</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.code)}</b></td>${r.s?`<td>${fmt(r.s.b)}</td><td>${fmt(r.s.l)}</td><td>${r.src}</td><td>${r.n>1?r.n:''}</td><td>${esc(r.note)}</td>`:`<td colspan="5" class="szMiss">${r.found?'Chưa có size':'Không có trong bảng tra'}</td>`}</tr>`).join('')}</tbody></table>`}
+function szOvList(){const ks=Object.keys(SIZE_OV).sort();$('#szOvN').textContent=ks.length;$('#szBkN').textContent=ks.length;updateSizeInfo();
+ $('#mList').innerHTML=ks.length?`<table><thead><tr><th>Mã</th><th>B</th><th>L</th><th>CHUCK</th><th>Ghi chú</th><th></th></tr></thead><tbody>${ks.map(k=>{const o=SIZE_OV[k];return`<tr><td><b>${esc(o.p||k)}</b></td><td>${fmt(o.b/100)}</td><td>${fmt(o.l/100)}</td><td>${o.chuck!=null?o.chuck:'—'}</td><td>${esc(o.note||'')}</td><td><button class="sm sec" data-edit="${esc(k)}">Sửa</button> <button class="sm txt" data-del="${esc(k)}">Xóa</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mu">Chưa có mã nào nhập tay.</p>'}
+function szPersist(){try{localStorage.setItem('sizeOverrides_v1',JSON.stringify(SIZE_OV));localStorage.setItem('sizePitch_v1',JSON.stringify(SIZE_PITCH));localStorage.setItem('sizeMeta_v1',JSON.stringify(SIZE_META))}catch(_){}}
+function szReapply(k){if(!compOrder.length)return;const cs=compOrder.filter(c=>sizeKey(c)===k);if(!cs.length)return;readCfg();cs.forEach(c=>applySize(c,cfgOf(c)));renderCfg()}
+function szFill(name){const k=sizeKey(name),s=sizeOf(name),o=SIZE_OV[k];$('#mCode').value=(o&&o.p)||szNames()[k]||name;$('#mB').value=s?fmt(s.b):'';$('#mL').value=s?fmt(s.l):'';$('#mNote').value=o&&o.note||'';szShow('man');$('#mMsg').textContent=''}
+const szNum=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0&&x<100?Math.round(x*100):null};
+function szAfterChange(){szOvList();szTodoCount();szTodoRender();if(!$('#szOne').hidden)szSuggest();if(szMany.rows&&!$('#szMany').hidden)szMany();if(!$('#szXls').hidden)szXSummary()}
+function szSaveFromEdit(el){const box=el.closest('.sz-edit');if(!box)return;const b=szNum(box.querySelector('.sz-eb').value),l=szNum(box.querySelector('.sz-el').value),k=box.dataset.ek,p=box.dataset.ep,err=box.querySelector('.sz-err');
+ if(!b||!l){err.hidden=false;err.textContent='B và L phải là số mm > 0 và < 100.';return}
+ err.hidden=true;const cur=SIZE_OV[k],ov={p,b,l,note:(box.querySelector('.sz-note')||{}).value||''};if(cur&&cur.chuck!=null)ov.chuck=cur.chuck;SIZE_OV[k]=ov;szPersist();szAfterChange();szReapply(k)}
+
+/* --- Tab: Chưa có size --- */
+function szTodoCount(){const n=Object.keys(szNames()).filter(k=>!sizeOf(szNames()[k])).length;$('#szTodoN').textContent=n}
+function szTodoRender(){const nm=szNames(),q=sizeKey(($('#szTodoQ')||{}).value||'');
+ const list=Object.keys(nm).filter(k=>{if(sizeOf(nm[k]))return false;return!q||k.includes(q)}).sort();
+ $('#szTodoOut').innerHTML=list.length?`<table><thead><tr><th>Mã</th><th>B (mm)</th><th>L (mm)</th><th></th></tr></thead><tbody>${list.map(k=>`<tr data-tk="${esc(k)}" data-tp="${esc(nm[k])}"><td><b>${esc(nm[k])}</b></td><td><input class="sz-inline sz-tb" type="text" inputmode="decimal" placeholder="0.00"></td><td><input class="sz-inline sz-tl" type="text" inputmode="decimal" placeholder="0.00"></td><td><button class="sm tonal sz-tsave">Lưu</button></td></tr>`).join('')}</tbody></table>`:'<p class="mu">Không còn mã nào chưa có kích thước.</p>'}
+$('#szTodoQ')&&$('#szTodoQ').addEventListener('input',szTodoRender);
+$('#szTodoOut')&&$('#szTodoOut').addEventListener('click',e=>{const b=e.target.closest('.sz-tsave');if(!b)return;
+ const tr=b.closest('tr'),bb=szNum(tr.querySelector('.sz-tb').value),ll=szNum(tr.querySelector('.sz-tl').value);
+ if(!bb||!ll){b.textContent='Nhập số';setTimeout(()=>{b.textContent='Lưu'},1200);return}
+ {const k=tr.dataset.tk,cur=SIZE_OV[k],ov={p:tr.dataset.tp,b:bb,l:ll,note:''};if(cur&&cur.chuck!=null)ov.chuck=cur.chuck;SIZE_OV[k]=ov}szPersist();szAfterChange();szReapply(tr.dataset.tk)});
+
+/* --- Tab: Chọn file MES + PD (giao diện và cách ghép board/máy/slot giống tool Tra kích thước linh kiện) --- */
+let szfPlan=[],szfPdNames={},szfCols={},szfCurMes='';
+const szfKey=n=>n.replace(/\.[^.]+$/,'').trim().toUpperCase();
+function szfUniq(map,n){let k=szfKey(n),i=2;while(map[k])k=szfKey(n)+' ('+(i++)+')';return k}
+function szfRead(f,asBuf){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);asBuf?r.readAsArrayBuffer(f):r.readAsText(f)})}
+function szfSplit(line){const d=line.indexOf('\t')>=0?'\t':(line.indexOf(';')>=0?';':',');return line.split(d).map(x=>x.replace(/^["\u201C\u201D]|["\u201C\u201D]$/g,'').trim())}
+function szfColIdx(head,res){for(let i=0;i<head.length;i++){const h=head[i].toLowerCase();for(let j=0;j<res.length;j++)if(res[j].test(h))return i}return-1}
+function szfParseMes(grid){
+ const PART=[/^part/,/mã.*(lk|linh)/,/component/,/^item/,/material/,/料号|物料|品号/,/^mã$/,/part/,/code/],SLOT=[/slot/,/khe/,/feeder/,/stage/,/^z$/,/^no\.?$/,/^pos/,/料站|站位/];
+ let hi=-1,ci={};
+ for(let i=0;i<Math.min(grid.length,40);i++){const h=grid[i].map(x=>String(x==null?'':x).trim()),p=szfColIdx(h,PART);let sc=szfColIdx(h,[/slot/,/khe/,/feeder/,/stage/,/料站|站位/]);if(sc<0)sc=szfColIdx(h,SLOT);
+  if(p>=0&&sc>=0&&p!==sc){hi=i;ci={p,s:sc,m:szfColIdx(h,[/machine/,/máy|may/,/mounter/,/^m\/?c\b/,/^mc/,/equipment|equip/,/station/,/设备|机台|機/]),l:szfColIdx(h,[/location/,/vị trí/,/ref/]),head:h};break}}
+ if(hi<0){let W=0;grid.slice(0,60).forEach(r=>{W=Math.max(W,r.length)});const best={s:-1,p:-1,ss:0,ps:0};
+  for(let c=0;c<W;c++){let sn=0,pn=0,tot=0;
+   grid.forEach(r=>{const v=String(r[c]==null?'':r[c]).trim();if(!v)return;tot++;if(/^Z?\d{1,3}$/i.test(v))sn++;if(/^[A-Z0-9]{2,5}[- ]?\d{3,}[A-Z0-9\- ]*$/i.test(v)&&/[A-Za-z]/.test(v)&&/\d/.test(v)&&v.length>=7)pn++});
+   if(tot&&sn/tot>best.ss&&sn>=3){best.ss=sn/tot;best.s=c}if(tot&&pn/tot>best.ps&&pn>=3){best.ps=pn/tot;best.p=c}}
+  if(best.s<0||best.p<0||best.s===best.p)return{rows:[],err:'Không nhận ra cột slot và mã linh kiện trong MES. 6 dòng đầu file: '+grid.slice(0,6).map(r=>r.slice(0,8).join(' | ')).join(' // ')};
+  hi=-1;ci={p:best.p,s:best.s,m:-1,l:-1}}
+ if(ci.m<0&&hi>=0){let W2=0;grid.forEach(r=>{W2=Math.max(W2,r.length)});
+  for(let c2=0;c2<W2&&ci.m<0;c2++){if(c2===ci.p||c2===ci.s)continue;const vals=[];
+   for(let r2=hi+1;r2<grid.length;r2++){const v2=String(grid[r2][c2]==null?'':grid[r2][c2]).trim().replace(/^"|"$/g,'');if(v2)vals.push(v2)}
+   const uq=vals.filter((x,i,a)=>a.indexOf(x)===i);
+   if(vals.length>=3&&uq.length>=1&&uq.length<=9&&vals.every(x=>/^\d$/.test(x))&&(c2!==0||!/^no/i.test((ci.head||[])[0]||'')))ci.m=c2}}
+ szfCols[szfCurMes]={slot:ci.head?ci.head[ci.s]:('cột '+(ci.s+1)),part:ci.head?ci.head[ci.p]:('cột '+(ci.p+1)),mc:ci.m>=0?(ci.head?ci.head[ci.m]:('cột '+(ci.m+1))):'KHÔNG NHẬN RA',loc:ci.l>=0?(ci.head?ci.head[ci.l]:('cột '+(ci.l+1))):'không có'};
+ const out=[];for(let r=hi+1;r<grid.length;r++){const g=grid[r],part=String(g[ci.p]==null?'':g[ci.p]).trim(),sl=String(g[ci.s]==null?'':g[ci.s]).trim().match(/\d+/);
+  if(!part||!sl||/^(part|mã)/i.test(part))continue;out.push({part,slot:+sl[0],mc:ci.m>=0?String(g[ci.m]||'').trim():'',loc:ci.l>=0?String(g[ci.l]||'').trim():''})}
+ return out.length?{rows:out}:{rows:[],err:'Đọc được tiêu đề nhưng không có dòng dữ liệu nào.'}}
+function szfParsePd(text,forceTy){const out=[];let head=null;
+ text.split(/\r?\n/).forEach(raw=>{const line=raw.trim();if(!line)return;
+  const zm=line.match(/^Z(\d{1,3})(.*?)B(\d{1,4})L(\d{1,4})/i);
+  if(zm){const zb=+zm[3],zl=+zm[4];if(zb>0&&zl>0){const cm=line.slice(zm[0].length).match(/C(\d{1,2})/i),ck=cm?parseInt(cm[1],10):null;
+   out.push({slot:+zm[1],b:zb,l:zl,mc:'',loc:zm[2].trim(),chuck:(ck!=null&&ck>=0&&ck<=3)?ck:null})}return}
+  const cells=szfSplit(line);
+  if(!head&&cells.length>2){const lc=cells.map(x=>x.toLowerCase()),b=lc.indexOf('b'),l=lc.indexOf('l'),s=szfColIdx(cells,[/slot/,/khe/,/^no\.?$/,/^#$/,/^pos/]);
+   if(b>=0&&l>=0&&s>=0){head={b,l,s,m:szfColIdx(cells,[/machine/,/máy/,/^mc/]),d:cells.length};return}}
+  if(head&&cells.length>=head.d-1){const bv=parseFloat(cells[head.b]),lv=parseFloat(cells[head.l]),sv=String(cells[head.s]).match(/\d+/);
+   if(isFinite(bv)&&isFinite(lv)&&sv){out.push({slot:+sv[0],b:Math.round(bv),l:Math.round(lv),mc:head.m>=0?cells[head.m]:''});return}}
+  const mb=line.match(/(?:^|[\s,;=:])B\s*[=:]?\s*(\d{2,4})(?!\d)/i),ml=line.match(/(?:^|[\s,;=:])L\s*[=:]?\s*(\d{2,4})(?!\d)/i);
+  if(mb&&ml){const ms=line.match(/(?:slot|khe|no|#|s)\s*[=:]?\s*(\d{1,3})(?!\d)/i)||line.match(/^\s*(\d{1,3})(?!\d)/);if(ms)out.push({slot:+ms[1],b:+mb[1],l:+ml[1],mc:''})}});
+ out.forEach(x=>{x.ty=forceTy||'';if(forceTy==='RG'){x.b*=10;x.l*=10;x.chuck=null}});return out}
+function szfBoard(n){const b=String(n||'').replace(/\.[^.]+$/,'').replace(/_[0-9a-f]{4,}$/i,'').replace(/[_\s]+\d{1,2}$/,''),m=b.match(/^(.*?)AI-\d+/i);return(m&&m[1]?m[1]:b.replace(/-\d+[A-Z]*$/i,'')).replace(/[-_\s]+$/,'')}
+function szfMode(arr){const c={};let best=null;arr.forEach(x=>{const k=x.b+'x'+x.l;c[k]=c[k]||{b:x.b,l:x.l,n:0,ty:x.ty};c[k].n++;if(!best||c[k].n>best.n)best=c[k]});return best}
+function szfChuckMode(arr){const c={};let best=null,n=0;arr.forEach(x=>{if(x.chuck==null)return;n++;c[x.chuck]=(c[x.chuck]||0)+1;if(!best||c[x.chuck]>c[best])best=x.chuck});return n?{v:best,mixed:Object.keys(c).length>1}:null}
+const szfLocTok=x=>String(x||'').toUpperCase().split(/[.,;\s]+/).filter(Boolean);
+function szfPdTok(x){const t=String(x||'').toUpperCase().split('.').filter(Boolean).map((v,i)=>i===0?v.replace(/^P/,''):v),pre=(t[0]||'').match(/^[A-Z]+/);return t.map((v,i)=>(i>0&&/^\d+$/.test(v)&&pre)?pre[0]+v:v)}
+function szfLocMatch(pdl,mesl){const pt=szfPdTok(pdl),mt=szfLocTok(mesl);if(!pt.length||!mt.length)return 0;
+ const all=pt.every(t=>mt.some(m=>m===t||(!/\d/.test(t)&&m.indexOf(t)===0)));if(!all)return 0;
+ return(pt.length===mt.length&&pt.every(t=>mt.indexOf(t)>=0))?2:1}
+const SZF_RGV={0:5,1:2.5,2:7.5,3:10};
+function szfParseNc(text,ty){const by={};
+ text.split(/\r?\n/).forEach(ln=>{const m=/^N\d+\/\dG(\d)M\d+T\d+X[+-]\d+Y[+-]\d+Z([+-]?\d+)V(\d+)W([+-]?\d+)/.exec(ln.trim());if(!m||m[1]==='1')return;const z=Math.abs(parseInt(m[2],10));if(!z)return;let w;if(ty==='RG'){const pv=SZF_RGV[parseInt(m[3],10)];if(pv==null)return;w=Math.round(pv*100)}else w=Math.abs(parseInt(m[4],10));(by[z]=by[z]||[]).push(w)});
+ const out={};Object.keys(by).forEach(z=>{const c={};let bw=0,bn=0;by[z].forEach(w=>{c[w]=(c[w]||0)+1;if(c[w]>bn){bn=c[w];bw=w}});out[z]={w:bw,mixed:Object.keys(c).length>1}});return out}
+function szfPitchBuild(mesMap,ncMap,want){const found={},report=[],matrix=[],nk=Object.keys(ncMap);want=want||{};
+ Object.keys(mesMap).forEach(base=>{const mes=mesMap[base],mcs=[];mes.forEach(r=>{const m=sizeKey(r.mc);if(m&&mcs.indexOf(m)<0)mcs.push(m)});
+  const machines=mcs.length?mcs:[''],slotsOf={};machines.forEach(m=>{slotsOf[m]={};mes.forEach(r=>{if(!m||sizeKey(r.mc)===m)slotsOf[m][r.slot]=1})});
+  const sc={};nk.forEach(k=>{sc[k]={};machines.forEach(m=>{sc[k][m]=Object.keys(slotsOf[m]).filter(z=>ncMap[k].by[z]).length})});
+  const taken={},chosen={};
+  nk.forEach(k=>{const w=want[ncMap[k].ty];if(w){chosen[k]=sizeKey(w);taken[chosen[k]]=1}});
+  const pend=nk.filter(k=>chosen[k]===undefined);
+  while(pend.length){let bk=null,bm=null,bs=0;pend.forEach(k=>machines.forEach(m=>{if(m&&taken[m])return;if(sc[k][m]>bs){bs=sc[k][m];bk=k;bm=m}}));if(bk===null)break;chosen[bk]=bm;if(bm)taken[bm]=1;pend.splice(pend.indexOf(bk),1)}
+  matrix.push({mes:base,machines,nm:machines.map(m=>Object.keys(slotsOf[m]).length),rows:nk.map(k=>({pd:ncMap[k].name+' (NC)',ty:ncMap[k].ty,np:Object.keys(ncMap[k].by).length,chosen:chosen[k]===undefined?null:chosen[k],cells:machines.map(m=>sc[k][m])}))});
+  nk.forEach(k=>{const nc=ncMap[k];
+   if(chosen[k]===undefined){report.push({name:nc.name,msg:'KHÔNG gán máy nào (không có máy MES trống nào trùng slot) nên không lấy Pitch từ file này. Có thể nhập tay số máy ở ô RG/AV.'});return}
+   const rows=chosen[k]?mes.filter(r=>sizeKey(r.mc)===chosen[k]):mes;let hit=0,miss=0;
+   rows.forEach(r=>{const kk=sizeKey(r.part);if(!kk)return;const z=nc.by[r.slot];if(!z){miss++;return}
+    const it=found[kk]=found[kk]||{p:r.part,v:[],slots:[],mcs:[],tys:[],src:[]};if(it.src.indexOf(base)<0)it.src.push(base);it.v.push(z.w/100);if(it.slots.indexOf(r.slot)<0)it.slots.push(r.slot);
+    const mv=String(r.mc||'').trim();if(mv&&it.mcs.indexOf(mv)<0)it.mcs.push(mv);if(it.tys.indexOf(nc.ty)<0)it.tys.push(nc.ty);hit++});
+   report.push({name:nc.name,msg:'NC máy '+nc.ty+(chosen[k]?' → máy '+chosen[k]+' của MES':'')+': ghép theo slot '+hit+'/'+rows.length+' dòng MES; '+miss+' dòng MES có slot không có trong NC.'})})});
+ return{found,report,matrix}}
+function szfPtInfo(pr,k){const it=pr&&pr.found[k];if(!it||!it.v.length)return{pt:null,ptMixed:false,curPt:null,chg:false,nty:[],nsrc:[]};
+ const c={};let bp=null,bn=0;it.v.forEach(v=>{const q=String(v);c[q]=(c[q]||0)+1;if(c[q]>bn){bn=c[q];bp=v}});
+ const cur=SIZE_PITCH[k]?SIZE_PITCH[k].pitch:null;return{pt:bp,ptMixed:Object.keys(c).length>1,curPt:cur,chg:cur==null||Math.abs(cur-bp)>1e-9,nty:it.tys.slice(),nsrc:it.src.slice()}}
+function szfMeta(x){const bd=(x.boards&&x.boards.length?x.boards:(x.nsrc||[]).map(szfBoard)).filter((v,i,a)=>v&&a.indexOf(v)===i).join(', '),mt=[...String(x.tags||'').split(/[ +()]+/),...(x.nty||[])].filter((v,i,a)=>(v==='AV'||v==='RG')&&a.indexOf(v)===i).join(' + ');return{bd,mt,mc:x.mc||''}}
+function szfMetaChg(x){const m=szfMeta(x),c=SIZE_META[x.k];return!!(m.bd||m.mt||m.mc)&&(!c||c.bd!==m.bd||c.mt!==m.mt||c.mc!==m.mc)}
+function szfPlanBuild(mesMap,pdMap,want){
+ const found={},report=[],usedPd={},pdKeys=Object.keys(pdMap),matrix=[];want=want||{};
+ Object.keys(mesMap).forEach(base=>{const mes=mesMap[base];
+  const nb=sizeKey(base),cand=pdKeys.filter(k=>{const bd=sizeKey(szfBoard(szfPdNames[k]||k));return bd.length>=5&&nb.indexOf(bd)>=0});
+  if(!cand.length){report.push({name:base,msg:'Không có file PD nào cùng board với file MES này.'});return}
+  const mcs=[];mes.forEach(r=>{const m=sizeKey(r.mc);if(m&&mcs.indexOf(m)<0)mcs.push(m)});
+  const machines=mcs.length?mcs:[''],slotsOf={};
+  machines.forEach(m=>{slotsOf[m]={};mes.forEach(r=>{if(!m||sizeKey(r.mc)===m)slotsOf[m][r.slot]=1})});
+  const info=cand.map(k=>{usedPd[k]=1;
+   const rows=pdMap[k],bySlot={};rows.forEach(x=>{(bySlot[x.slot]=bySlot[x.slot]||[]).push(x)});
+   const ty=(rows[0]&&rows[0].ty)||'',sc={},ns=Object.keys(bySlot).length;
+   machines.forEach(m=>{const sm=Object.keys(slotsOf[m]),inter=sm.filter(x=>bySlot[x]).length,uni=sm.length+ns-inter;let loc=0;
+    mes.forEach(r=>{if((m&&sizeKey(r.mc)!==m)||!r.loc)return;const c=bySlot[r.slot];if(c&&c.some(x=>szfLocMatch(x.loc,r.loc)>0))loc++});
+    const full=inter>0&&(inter===sm.length||inter===ns);
+    sc[m]={inter,nm:sm.length,np:ns,loc,v:inter?inter*1e4+(full?5e3:0)+inter/uni*1e3+loc:0,full}});
+   return{k,rows,bySlot,ty,sc,chosen:null,why:''}});
+  const taken={};
+  info.forEach(f=>{const w=want[f.ty];if(w){f.chosen=sizeKey(w);f.why='theo bạn chọn';taken[f.chosen]=1}});
+  const pend=info.filter(f=>f.chosen===null);
+  while(pend.length){let bF=null,bM=null,bS=0;
+   pend.forEach(f=>{machines.forEach(m=>{if(taken[m])return;if(f.sc[m].v>bS){bS=f.sc[m].v;bF=f;bM=m}})});
+   if(!bF)break;const q=bF.sc[bM];bF.chosen=bM;taken[bM]=1;
+   bF.why=(q.full?'slot trùng hết':'slot trùng một phần')+': '+q.inter+'/'+q.nm+' slot của máy có trong PD, PD có '+q.np+' slot có size';pend.splice(pend.indexOf(bF),1)}
+  matrix.push({mes:base,machines,nm:machines.map(m=>Object.keys(slotsOf[m]).length),rows:info.map(f=>({pd:f.k,ty:f.ty,np:Object.keys(f.bySlot).length,chosen:f.chosen,cells:machines.map(m=>f.sc[m].inter)}))});
+  info.forEach(f=>{
+   if(f.chosen===null){report.push({name:f.k,msg:'KHÔNG gán máy nào (không có máy MES trống nào trùng slot) nên không cập nhật gì từ file này. Có thể nhập tay số máy ở ô RG/AV.'});return}
+   const rows=f.chosen?mes.filter(r=>sizeKey(r.mc)===f.chosen):mes;let hit=0,noSlot=0,off=0;
+   rows.forEach(r=>{const k=sizeKey(r.part);if(!k)return;const c=f.bySlot[r.slot];if(!c){noSlot++;return}
+    const m=szfMode(c),okLoc=!r.loc||c.some(x=>szfLocMatch(x.loc,r.loc)>0),tag=(m.ty||(c[0]&&c[0].ty))||'PD';if(!okLoc)off++;
+    const it=found[k]=found[k]||{p:r.part,v:[],src:[],off:0,slots:[],tags:[],pds:[],mcs:[],ck:[]};
+    if(it.pds.indexOf(f.k)<0)it.pds.push(f.k);const mcv=String(r.mc||'').trim();if(mcv&&it.mcs.indexOf(mcv)<0)it.mcs.push(mcv);
+    it.v.push({b:m.b,l:m.l,t:tag,f:f.k});it.src.push(base);it.slots.push(r.slot);if(it.tags.indexOf(tag)<0)it.tags.push(tag);if(!okLoc)it.off++;
+    if(f.ty==='AV')it.ck.push(...c.filter(x=>x.chuck!=null).map(x=>({chuck:x.chuck})));hit++});
+   report.push({name:f.k,msg:(f.ty?'máy '+f.ty+(f.ty==='RG'?' (chia 10)':' (chia 100)'):'không rõ loại máy (chia 100)')+(f.chosen?' → máy '+f.chosen+' của MES ('+f.why+')':'')+': ghép theo slot '+hit+'/'+rows.length+' dòng MES; '+noSlot+' dòng có slot không có size trong PD; '+off+' dòng lệch cột Location.'})})});
+ const unused=[];pdKeys.forEach(k=>{if(!usedPd[k]){unused.push(szfPdNames[k]||k);report.push({name:k,msg:'Không có file MES cùng board nên bỏ qua'})}});
+ return{found,report,matrix,unused}}
+$('#szfRun').addEventListener('click',async()=>{const msg=$('#szfMsg'),out=$('#szfOut'),apply=$('#szfApply');
+ const mf=[...($('#szfMes').files||[])],pf=[...($('#szfPdAV').files||[])].map(f=>({f,ty:'AV'})).concat([...($('#szfPdRG').files||[])].map(f=>({f,ty:'RG'}))),nf=[...($('#szfNcAV').files||[])].map(f=>({f,ty:'AV'})).concat([...($('#szfNcRG').files||[])].map(f=>({f,ty:'RG'})));
+ apply.hidden=true;$('#szfAll').hidden=true;szfPlan=[];out.innerHTML='';szfCols={};szfPdNames={};
+ if(!mf.length||(!pf.length&&!nf.length)){msg.textContent='Hãy chọn file MES và ít nhất một file PD hoặc NC (AV hoặc RG).';return}
+ msg.textContent='Đang đọc file…';
+ try{const mesMap={},pdMap={},errs=[];
+  for(const f of mf){const ext=f.name.split('.').pop().toLowerCase();let grid;
+   try{if(ext==='csv'||ext==='txt'){grid=(await szfRead(f)).split(/\r?\n/).map(szfSplit)}
+    else{const buf=await szfRead(f,true),u8=new Uint8Array(buf),isZip=u8[0]===0x50&&u8[1]===0x4B,isOle=u8[0]===0xD0&&u8[1]===0xCF&&u8[2]===0x11&&u8[3]===0xE0;
+     if(!isZip&&!isOle){const enc=(u8[0]===0xFF&&u8[1]===0xFE)?'utf-16le':(u8[0]===0xFE&&u8[1]===0xFF)?'utf-16be':'utf-8';
+      grid=new TextDecoder(enc).decode(buf).replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean).map(szfSplit)}
+     else{const wb=XLSX.read(buf,{type:'array'});grid=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}}
+    szfCurMes=f.name;const pr=szfParseMes(grid);if(pr.err)errs.push(f.name+': '+pr.err);else mesMap[szfUniq(mesMap,f.name)]=pr.rows}catch(e){errs.push(f.name+': '+e.message)}}
+  for(const pj of pf){const rows=szfParsePd(await szfRead(pj.f),pj.ty);
+   if(!rows.length){errs.push(pj.f.name+' ('+pj.ty+'): không đọc được dòng slot/B/L nào.');continue}
+   const sig=JSON.stringify(rows),dup=Object.keys(pdMap).some(k=>JSON.stringify(pdMap[k])===sig);
+   if(!dup){const pk=szfUniq(pdMap,pj.f.name);pdMap[pk]=rows;szfPdNames[pk]=pj.f.name}}
+  const want={RG:$('#szfMcRG').value.trim(),AV:$('#szfMcAV').value.trim()},res=pf.length?szfPlanBuild(mesMap,pdMap,want):{found:{},report:[],matrix:[],unused:[]},cnt={new:0,nosize:0,diff:0,same:0,pitch:0,meta:0},ncMap={};
+  for(const nj of nf){const rows=szfParseNc(await szfRead(nj.f),nj.ty);if(!Object.keys(rows).length){errs.push(nj.f.name+' ('+nj.ty+'): không đọc được dòng điểm gắn nào có Z và W.');continue}ncMap[szfUniq(ncMap,nj.f.name)]={name:nj.f.name,ty:nj.ty,by:rows}}
+  const pr=Object.keys(ncMap).length?szfPitchBuild(mesMap,ncMap,want):{found:{},report:[],matrix:[]};
+  Object.keys(res.found).sort().forEach(k=>{const it=res.found[k],m=szfMode(it.v),s=sizeOf(it.p),ckm=szfChuckMode(it.ck||[]);let st,kind;
+   if(!SIZE_NAME[k]&&!SIZE_DB[k]){kind='new';st='Mã mới'}
+   else if(!s){kind='nosize';st='Mã chưa có size'}
+   else if(Math.round(s.b*100)!==m.b||Math.round(s.l*100)!==m.l){kind='diff';st='Đã có size, giữ size cũ'}
+   else{kind='same';st='Đã có size (trùng file)'}
+   cnt[kind]++;
+   const alts=(()=>{const g={};let n=0;it.v.forEach(x=>{const kk=szMm(x.b)+' × '+szMm(x.l);if(!g[kk]){g[kk]={t:{},c:0,f:{}};n++}g[kk].c++;g[kk].t[x.t||'PD']=1;g[kk].f[szfPdNames[x.f]||x.f]=1});
+    return n>1?Object.keys(g).map(kk=>{const fl=Object.keys(g[kk].f);return kk+' ('+Object.keys(g[kk].t).join('/')+'; '+fl.slice(0,2).join(', ')+(fl.length>2?' +'+(fl.length-2):'')+')'}):[]})();
+   szfPlan.push({k,p:SIZE_NAME[k]||it.p,b:m.b,l:m.l,st,kind,tags:it.tags.join(' + '),mc:it.mcs.join(', '),pdl:it.pds.map(x=>szfPdNames[x]||x),
+    boards:it.pds.map(x=>szfBoard(szfPdNames[x]||x)).filter((x,i,a)=>a.indexOf(x)===i),slot:it.slots.filter((x,i,a)=>a.indexOf(x)===i).join(','),
+    chk:it.off?(it.off+'/'+it.v.length+' lệch vị trí'):'khớp',alts,cur:s?s.b.toFixed(2)+' × '+s.l.toFixed(2):'',def:kind==='new'||kind==='nosize'||szfPtInfo(pr,k).chg,src:it.src,
+    chuck:ckm?ckm.v:null,chuckMixed:ckm?ckm.mixed:false,curChuck:(s&&s.chuck!=null)?s.chuck:null,...szfPtInfo(pr,k)});
+  });
+  Object.keys(pr.found).sort().forEach(k=>{if(res.found[k])return;const it=pr.found[k];
+   szfPlan.push({k,p:SIZE_NAME[k]||it.p,b:0,l:0,st:'Chỉ có Pitch (chưa có size)',kind:'pitch',tags:it.tys.join(' + ')+' (NC)',mc:it.mcs.join(', '),pdl:[],boards:[],slot:it.slots.join(','),chk:'—',alts:[],cur:'',def:false,src:[],chuck:null,chuckMixed:false,curChuck:null,...szfPtInfo(pr,k)});szfPlan[szfPlan.length-1].def=szfPlan[szfPlan.length-1].chg});
+  szfPlan.forEach(x=>{if(x.chg)cnt.pitch++;x.metaChg=szfMetaChg(x);if(x.metaChg){cnt.meta++;x.def=true}});
+  let h='';
+  if(res.unused.length)errs.push('Không có file MES cùng board nên đã bỏ qua '+res.unused.length+' file PD: '+res.unused.slice(0,6).join(', ')+(res.unused.length>6?' …':'')+'. Hãy chọn thêm file MES của board đó.');
+  if(errs.length)h+='<div class="note warn"><span>'+errs.map(esc).join('<br>')+'</span></div>';
+  let dt='';
+  res.matrix.concat(pr.matrix).forEach(mx=>{
+   dt+='<div class="szfMx">Số slot PD trùng với từng máy MES: '+esc(mx.mes)+'</div><div class="tw" style="max-height:none"><table><thead><tr><th>File PD</th><th class="n">Slot có size</th>'+mx.machines.map((m,i)=>'<th class="n">Máy '+esc(m||'—')+' ('+mx.nm[i]+' slot)</th>').join('')+'<th>Gán cho</th></tr></thead><tbody>';
+   mx.rows.forEach(r=>{dt+='<tr><td class="m">'+esc(r.pd)+(r.ty?' · '+r.ty:'')+'</td><td class="n">'+r.np+'</td>'
+    +r.cells.map((c,i)=>{const on=r.chosen!==null&&sizeKey(mx.machines[i])===sizeKey(r.chosen);return'<td class="n"'+(on?' style="font-weight:600;color:var(--primary)"':'')+'>'+c+'</td>'}).join('')
+    +'<td>'+(r.chosen===null?'Không gán':(r.chosen?'Máy '+esc(r.chosen):'Toàn bộ MES'))+'</td></tr>'});
+   dt+='</tbody></table></div>'});
+  dt+='<p class="hint">'+res.report.concat(pr.report).map(x=>esc(x.name)+': '+esc(x.msg)).join('<br>')+'</p>';
+  Object.keys(szfCols).forEach(n=>{const c=szfCols[n];dt+='<p class="hint">Cột MES đã nhận ('+esc(n)+'): Slot = '+esc(c.slot)+'; Part = '+esc(c.part)+'; Máy = '+esc(c.mc)+'; Location = '+esc(c.loc)+'</p>';
+   if(c.mc==='KHÔNG NHẬN RA')h='<div class="note warn"><span>Không nhận ra cột Máy trong '+esc(n)+', nên cột Máy MES để trống. Hãy báo tên cột máy trong file MES.</span></div>'+h});
+  if(szfPlan.length){
+   h+='<div class="tw"><table><thead><tr><th><input type="checkbox" id="szfHead" aria-label="Tích tất cả"></th><th>Mã</th><th>Board</th><th>Máy MES</th><th class="n">B (mm)</th><th class="n">L (mm)</th><th class="n">CHUCK</th><th class="n">Pitch</th><th>Loại</th><th>Slot</th><th>Hiện có</th><th>Trạng thái</th><th>Vị trí</th><th>File PD</th></tr></thead><tbody>';
+   szfPlan.forEach((x,i)=>{const mcs=x.mc||'—',pd=x.pdl.length?x.pdl[0]+(x.pdl.length>1?' (+'+(x.pdl.length-1)+')':''):'',bd=x.boards.length?x.boards[0]+(x.boards.length>1?' (+'+(x.boards.length-1)+')':''):'';
+    const ckTxt=x.chuck==null?'—':String(x.chuck),ckDiff=x.chuck!=null&&x.curChuck!=null&&x.chuck!==x.curChuck,ptTxt=x.pt==null?'—':fmt(x.pt);
+    h+='<tr><td><input type="checkbox" class="szfchk" data-i="'+i+'"'+(x.def?' checked':'')+((x.kind==='same'||x.kind==='diff')&&!x.chg&&!x.metaChg?' disabled':'')+' aria-label="Cập nhật '+esc(x.p)+'"></td>'
+     +'<td class="m code">'+esc(x.p)+'</td>'
+     +'<td class="m" title="'+esc(x.boards.join(', '))+'">'+esc(bd)+'</td>'
+     +'<td class="m" title="'+esc(mcs)+'">'+esc(mcs.length>12?mcs.slice(0,11)+'…':mcs)+'</td>'
+     +'<td class="n m">'+(x.b>0?szMm(x.b):'—')+'</td><td class="n m">'+(x.l>0?szMm(x.l):'—')+'</td>'
+     +'<td class="n m"'+(x.chuckMixed?' title="Các slot gán mã này có CHUCK khác nhau, lấy giá trị phổ biến nhất"':'')+'>'+esc(ckTxt)+(x.chuckMixed?'<span class="chip wn szfBadge">khác nhau</span>':'')+(ckDiff?'<span class="chip wn szfBadge">khác hiện có: '+x.curChuck+'</span>':'')+'</td>'
+     +'<td class="n m"'+(x.ptMixed?' title="Các slot gán mã này có Pitch khác nhau, lấy giá trị phổ biến nhất"':'')+'>'+esc(ptTxt)+(x.ptMixed?'<span class="chip wn szfBadge">khác nhau</span>':'')+(x.pt!=null&&x.curPt!=null&&x.chg?'<span class="chip wn szfBadge">khác hiện có: '+fmt(x.curPt)+'</span>':'')+'</td>'
+     +'<td class="m">'+esc(x.tags)+'</td>'
+     +'<td class="m">'+esc(x.slot.length>14?x.slot.slice(0,13)+'…':x.slot)+'</td>'
+     +'<td class="m">'+esc(x.cur||'—')+'</td>'
+     +'<td'+(x.alts.length?' title="'+esc(x.alts.join(' | '))+'"':'')+'>'+esc(x.st)+(x.alts.length?'<span class="chip wn szfBadge">'+x.alts.length+' size khác nhau</span>':'')+'</td>'
+     +'<td>'+esc(x.chk)+'</td>'
+     +'<td class="m wide2" title="'+esc(x.pdl.join(', '))+'">'+esc(pd)+'</td></tr>'});
+   h+='</tbody></table></div>'}
+  if(dt)h+='<details><summary class="hint" style="min-height:36px">Chi tiết ghép máy</summary>'+dt+'</details>';
+  out.innerHTML=h;
+  msg.textContent='Tìm thấy '+szfPlan.length+' mã: '+cnt.new+' mã mới, '+cnt.nosize+' mã chưa có size, '+cnt.diff+' mã khác size hiện có, '+cnt.same+' mã trùng size'+(Object.keys(ncMap).length?'; Pitch từ NC: '+Object.keys(pr.found).length+' mã, trong đó '+cnt.pitch+' mã mới hoặc khác giá trị đã lưu':'')+(cnt.meta?'; '+cnt.meta+' mã sẽ được lưu thêm Board/Máy':'')+'.';
+  apply.hidden=!(cnt.new+cnt.nosize+cnt.pitch+cnt.meta);
+  const allBtn=$('#szfAll'),head=$('#szfHead');
+  const boxes=()=>[...document.querySelectorAll('#szfOut .szfchk')].filter(c=>!c.disabled);
+  const sync=()=>{const b=boxes(),on=b.length&&b.every(c=>c.checked);allBtn.textContent=on?'Bỏ tích tất cả':'Tích tất cả';if(head)head.checked=!!on};
+  const setAll=v=>{boxes().forEach(c=>{c.checked=v});sync()};
+  allBtn.hidden=!szfPlan.length;
+  allBtn.onclick=()=>{const b=boxes();setAll(!(b.length&&b.every(c=>c.checked)))};
+  if(head)head.onchange=()=>setAll(head.checked);
+  document.querySelectorAll('#szfOut .szfchk').forEach(c=>c.addEventListener('change',sync));
+  sync()}catch(e){msg.textContent='Lỗi: '+e.message}});
+$('#szfApply').addEventListener('click',()=>{let n=0;const ks=[];
+ document.querySelectorAll('#szfOut .szfchk').forEach(c=>{if(!c.checked||c.disabled)return;const x=szfPlan[+c.dataset.i];if(!x)return;
+  if(x.b>0&&x.l>0&&(x.kind==='new'||x.kind==='nosize')){const ov={p:x.p,b:x.b,l:x.l,note:'Từ file MES/PD'+(x.tags?' ('+x.tags+')':'')};if(x.chuck!=null)ov.chuck=x.chuck;SIZE_OV[x.k]=ov}
+  if(x.pt!=null)SIZE_PITCH[x.k]={p:x.p,pitch:x.pt};
+  SIZE_META[x.k]=szfMeta(x);
+  ks.push(x.k);n++});
+ if(!n){$('#szfMsg').textContent='Chưa tick mã nào.';return}
+ szPersist();szAfterChange();ks.forEach(szReapply);$('#szfApply').hidden=true;$('#szfAll').hidden=true;szfPlan=[];
+ $('#szfMsg').textContent='Đã cập nhật '+n+' mã vào danh sách (lưu trong trình duyệt).';$('#szfOut').innerHTML=''});
+
+/* --- Tab: Xuất Excel (tự tạo .xlsx không cần lib) --- */
+const szXCRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+function szXCrc(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=szXCRC[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function szXZip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ files.forEach(f=>{const nm=enc.encode(f.name),d=enc.encode(f.data),crc=szXCrc(d);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,d);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length});
+ let cdLen=0;cd.forEach(a=>{cdLen+=a.length});
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+ const all=[...parts,...cd,new Uint8Array(e.buffer)];let tot=0;all.forEach(a=>{tot+=a.length});const out=new Uint8Array(tot);let p=0;all.forEach(a=>{out.set(a,p);p+=a.length});return out}
+function szXEsc(v){return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function szXCol(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function szXSheet(sh){const n=sh.rows.length+1;let h='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>';
+ sh.widths.forEach((w,i)=>{h+=`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`});h+='</cols><sheetData>';
+ const row=(r,cells,hdr)=>{h+=`<row r="${r}">`;cells.forEach((v,i)=>{const ref=szXCol(i)+r;if(v===null||v===''||v===undefined)return;
+  if(typeof v==='number')h+=`<c r="${ref}" s="2"><v>${v}</v></c>`;
+  else h+=`<c r="${ref}" t="inlineStr"${hdr?' s="1"':''}><is><t xml:space="preserve">${szXEsc(v)}</t></is></c>`});h+='</row>'};
+ row(1,sh.head,true);sh.rows.forEach((r,i)=>row(i+2,r,false));
+ h+=`</sheetData><autoFilter ref="A1:${szXCol(sh.head.length-1)}${n}"/></worksheet>`;return h}
+function szXBook(sheets){let ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>';
+ sheets.forEach((_,i)=>{ct+=`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`});ct+='</Types>';
+ let wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>',rel='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+ sheets.forEach((sh,i)=>{wb+=`<sheet name="${szXEsc(sh.name.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`;rel+=`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`});
+ wb+='</sheets></workbook>';rel+=`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+ const st='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE1F1EC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const files=[{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:rel},{name:'xl/styles.xml',data:st}];
+ sheets.forEach((sh,i)=>{files.push({name:`xl/worksheets/sheet${i+1}.xml`,data:szXSheet(sh)})});return szXZip(files)}
+function szXSummary(){const nm=szNames(),tot=Object.keys(nm).length,ws=Object.keys(nm).filter(k=>sizeOf(nm[k])).length;
+ $('#szXSum').textContent=`Hiện có ${tot} mã: ${ws} mã có size (${Object.keys(SIZE_OV).length} mã nhập tay), ${tot-ws} mã chưa có size.`}
+$('#szXGo').addEventListener('click',()=>{const msg=$('#szXMsg'),nm=szNames(),scope=(document.querySelector('input[name=szXScope]:checked')||{}).value||'all',noSize=$('#szXNoSize').checked;
+ const list=Object.keys(nm).filter(k=>{const s=sizeOf(nm[k]);if(!s&&!noSize)return false;if(scope==='manual'&&!SIZE_OV[k]&&!SIZE_PITCH[k])return false;return true}).sort();
+ if(!list.length){msg.textContent='Không có mã nào để xuất.';return}
+ const main={name:'Tất cả mã',head:['STT','Mã','Board','Máy','Máy MES','B (mm)','L (mm)','Pitch','Nguồn','Số biến thể','Ghi chú'],widths:[7,20,22,9,10,10,10,9,16,12,30],rows:[]};
+ const vr={name:'Biến thể size',head:['Mã','B (mm)','L (mm)','Số lần gặp'],widths:[20,10,10,12],rows:[]};
+ list.forEach((k,i)=>{const name=nm[k],s=sizeOf(name),o=SIZE_OV[k],vars=SIZE_VAR[k]||[];
+  const mt=SIZE_META[k]||{},pp=SIZE_PITCH[k];
+  main.rows.push([i+1,name,mt.bd||'',mt.mt||'',mt.mc||'',s?s.b:'',s?s.l:'',pp&&pp.pitch>0?pp.pitch:'',s?s.src:'Chưa có size',vars.length,o&&o.note?o.note:'']);
+  vars.forEach(v=>{vr.rows.push([name,v[0],v[1],v[2]])})});
+ const sheets=[main];if($('#szXVar').checked&&vr.rows.length)sheets.push(vr);
+ try{const bytes=szXBook(sheets),blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const d=new Date(),pad=n=>(n<10?'0':'')+n,name=`Kich_thuoc_linh_kien_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}.xlsx`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);msg.textContent=`Đã xuất ${list.length} mã vào ${name}.`}catch(e){msg.textContent='Lỗi khi tạo file: '+e.message}});
+
+/* --- Sao lưu / khôi phục --- */
+function szCopyText(text,btn){const done=()=>{const o=btn.textContent;btn.textContent='Đã sao chép';setTimeout(()=>{btn.textContent=o},1200)};
+ try{navigator.clipboard.writeText(text).then(done,()=>done())}catch(_){done()}}
+function szBkData(){return{app:'tra-size-linh-kien',version:2,date:new Date().toISOString(),overrides:SIZE_OV,pitch:SIZE_PITCH,meta:SIZE_META}}
+function szBkApply(all){let n=0,np=0,nm=0;const ks=[];
+ const ovs=(all&&all.overrides&&typeof all.overrides==='object')?all.overrides:(all&&!all.app?all:{});
+ Object.keys(ovs).forEach(k=>{const v=ovs[k];if(v&&typeof v.p==='string'&&v.b>0&&v.l>0){const ov={p:v.p,b:v.b|0,l:v.l|0,note:v.note||''};if(v.chuck!=null&&v.chuck>=0&&v.chuck<=3)ov.chuck=v.chuck|0;SIZE_OV[sizeKey(v.p)]=ov;ks.push(sizeKey(v.p));n++}});
+ const pt=all&&all.pitch;if(pt&&typeof pt==='object')Object.keys(pt).forEach(k=>{const v=pt[k];if(v&&+v.pitch>0){SIZE_PITCH[k]={p:String(v.p||k),pitch:+v.pitch};ks.push(k);np++}});
+ const mt=all&&all.meta;if(mt&&typeof mt==='object')Object.keys(mt).forEach(k=>{const v=mt[k];if(v&&typeof v==='object'){SIZE_META[k]={bd:String(v.bd||''),mt:String(v.mt||''),mc:String(v.mc||'')};nm++}});
+ if(!n&&!np&&!nm)throw new Error('empty');
+ szPersist();szAfterChange();[...new Set(ks)].forEach(szReapply);return{n,np,nm}}
+const szBkTxt=r=>`Đã khôi phục ${r.n} mã size, ${r.np} mã Pitch, ${r.nm} mã Board/Máy.`;
+$('#szBkCopy').addEventListener('click',function(){szCopyText(JSON.stringify(szBkData()),this)});
+$('#szBkDl').addEventListener('click',()=>{const msg=$('#szBkMsg');
+ try{const d=new Date(),pad=n=>(n<10?'0':'')+n,name=`Backup_tra_size_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`,
+  blob=new Blob([JSON.stringify(szBkData(),null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  msg.textContent=`Đã tải ${name}: ${Object.keys(SIZE_OV).length} mã nhập tay, ${Object.keys(SIZE_PITCH).length} mã có Pitch, ${Object.keys(SIZE_META).length} mã có Board/Máy.`}
+ catch(e){msg.textContent='Lỗi khi tạo file sao lưu: '+e.message}});
+$('#szBkFileBtn').addEventListener('click',()=>$('#szBkFile').click());
+$('#szBkFile').addEventListener('change',async e=>{const f=e.target.files[0],msg=$('#szBkMsg');e.target.value='';if(!f)return;
+ try{msg.textContent=szBkTxt(szBkApply(JSON.parse((await f.text()).replace(/^\uFEFF/,''))))}catch(_){msg.textContent='File sao lưu không hợp lệ hoặc không có dữ liệu.'}});
+$('#szBkImport').addEventListener('click',()=>{const msg=$('#szBkMsg');
+ try{msg.textContent=szBkTxt(szBkApply(JSON.parse($('#szBkText').value)))}catch(_){msg.textContent='Bản sao lưu không hợp lệ. Hãy dán đúng nội dung JSON.'}});
+
+/* --- Event handlers chính --- */
+$('#mainTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('#mainTabs [data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));$('#mainShell').hidden=b.dataset.tab!=='flow';$('#sizeTab').hidden=b.dataset.tab!=='size';if(b.dataset.tab==='size'){szOvList();szTodoCount();$('#szQ').focus()}});
+$('#flow').addEventListener('click',()=>{const t=document.querySelector('#mainTabs [data-tab=flow]');if(t&&$('#mainShell').hidden)t.click()});
+$('#szSub').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)szShow(b.dataset.p)});
+$('#szQ').addEventListener('input',szSuggest);
+$('#szQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const f=$('#szSug button');const nm=szNames(),q=sizeKey($('#szQ').value);if(nm[q])szRender($('#szQ').value);else if(f){$('#szQ').value=f.dataset.code;szRender(f.dataset.code)}}});
+$('#szOne').addEventListener('click',e=>{const c=e.target.closest('[data-code]');if(c){$('#szQ').value=c.dataset.code;szRender(c.dataset.code);return}
+ const g=e.target.closest('[data-go]');if(g){szFill(g.dataset.go);return}
+ const sv=e.target.closest('.sz-save');if(sv){szSaveFromEdit(sv);return}
+ const dv=e.target.closest('.sz-delov');if(dv){delete SIZE_OV[dv.dataset.dk];szPersist();szAfterChange();szReapply(dv.dataset.dk);szSuggest()}});
+$('#szRun').onclick=szMany;
+$('#szFromBom').onclick=()=>{if(!compOrder.length){$('#szManyMsg').textContent='Chưa nạp BOM ở tab Quy trình 5 bước.';return}$('#szList').value=compOrder.join('\n');szMany()};
+$('#szCopy').onclick=async()=>{const r=szMany.rows;if(!r||!r.length){$('#szManyMsg').textContent='Chưa có bảng để sao chép.';return}
+ const t=['Mã\tB\tL\tNguồn\tGhi chú',...r.map(x=>[x.code,x.s?fmt(x.s.b):'',x.s?fmt(x.s.l):'',x.s?x.src:(x.found?'chưa có size':'không có'),x.note].join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(t);$('#szManyMsg').textContent='Đã sao chép bảng (dán được vào Excel)'}catch(_){$('#szManyMsg').textContent='Trình duyệt không cho sao chép tự động'}};
+$('#mSave').onclick=()=>{const code=$('#mCode').value.trim(),b=szNum($('#mB').value),l=szNum($('#mL').value),k=sizeKey(code);
+ if(!k){$('#mMsg').textContent='Nhập mã linh kiện.';return}if(!b||!l){$('#mMsg').textContent='B và L phải là số mm lớn hơn 0 và nhỏ hơn 100.';return}
+ {const cur=SIZE_OV[k],ov={p:code,b,l,note:$('#mNote').value.trim()};if(cur&&cur.chuck!=null)ov.chuck=cur.chuck;SIZE_OV[k]=ov}szPersist();szAfterChange();szReapply(k);$('#mMsg').textContent=`Đã lưu ${code}: B ${fmt(b/100)} × L ${fmt(l/100)}`};
+$('#mList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');
+ if(ed){const o=SIZE_OV[ed.dataset.edit];if(o){$('#mCode').value=o.p;$('#mB').value=fmt(o.b/100);$('#mL').value=fmt(o.l/100);$('#mNote').value=o.note||''}}
+ if(del){const k=del.dataset.del;delete SIZE_OV[k];szPersist();szAfterChange();szReapply(k)}});
+szOvList();szTodoCount();
+</script></body></html>
