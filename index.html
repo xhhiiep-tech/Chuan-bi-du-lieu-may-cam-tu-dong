@@ -104,6 +104,29 @@ td{transition:background-color var(--d-fast) ease}
  .enter .note,.enter .file{animation:none}
 }
 
+/* ===== v8: motion icon + focus bước đang chạy ===== */
+.card.step{transition:box-shadow var(--d-med) var(--ease-std),outline-color var(--d-med) var(--ease-std);outline:2px solid transparent;outline-offset:3px;scroll-margin-top:16px}
+.card.step.focusing{outline-color:var(--primary);box-shadow:var(--shadow),0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent)}
+@keyframes focusPulse{0%{outline-color:color-mix(in srgb,var(--primary) 0%,transparent)}30%{outline-color:var(--primary)}100%{outline-color:color-mix(in srgb,var(--primary) 0%,transparent)}}
+.card.step.focusing{animation:focusPulse 1.2s var(--ease-std) 1}
+button .ic{transition:transform var(--d-fast) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){button:not(:disabled):hover .ic-play{transform:translateX(1px)}}
+button.loading .ic-spin{animation:spin .8s linear infinite}
+@keyframes popIn{from{opacity:0;transform:scale(.55) rotate(-25deg)}60%{opacity:1;transform:scale(1.15) rotate(4deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+button.done .ic-ok{animation:popIn var(--d-med) var(--ease-dec) both}
+.num{transition:transform var(--d-fast) var(--ease-out),background-color var(--d-med) ease,color var(--d-med) ease}
+.num.ok .ck,.num.bad .xx,.num.wn .al{animation:popIn var(--d-med) var(--ease-dec) both}
+.chip .ic,.rs .ic{transition:transform var(--d-fast) var(--ease-out)}
+#rail a{transition:background-color var(--d-fast) ease,transform var(--d-press) var(--ease-out),padding-left var(--d-fast) var(--ease-std)}
+#rail a[aria-current=step]{transform:translateX(2px)}
+#rail a[aria-current=step] .num{transform:scale(1.08)}
+.lp::after{transition:background-color var(--d-med) ease}
+.flow a .num{transition:transform var(--d-press) var(--ease-out)}
+@media (prefers-reduced-motion:reduce){
+ .card.step.focusing{animation:none;box-shadow:var(--shadow)}
+ button.done .ic-ok,.num.ok .ck,.num.bad .xx,.num.wn .al{animation:none}
+}
+
 /* ===== v7: bố cục mới, thuật ngữ chuẩn, bảng tiến trình tối ưu ===== */
 :root{--warn:#FFB020;--hero1:#16222A;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 20px rgba(0,0,0,.55)}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]){--warn:#8A5A0E;--hero1:#E7E1D5;--shadow:0 1px 2px rgb(0 0 0/.06),0 2px 8px rgb(0 0 0/.05)}}
@@ -206,6 +229,20 @@ textarea:focus{outline:2px solid var(--primary);outline-offset:-2px;border-color
 #szfOut details{margin-top:10px}
 #szfOut .szfBadge{margin-left:8px;padding:2px 8px;font-size:11px;line-height:16px}
 #szfOut .szfMx{font:500 12px/16px var(--font-ui);color:var(--onSurfaceVariant);margin:12px 0 4px;letter-spacing:.3px}
+
+/* ===== tab Chuyển Line 2 ↔ 3 ===== */
+.tag-wrap{display:flex;flex-wrap:wrap;gap:6px;min-height:0}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--secondaryContainer);color:var(--onSecondaryContainer);border-radius:var(--r-sm);padding:4px 6px 4px 10px;font:500 13px/18px var(--font-mono)}
+.tag button{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-height:0;padding:0;border-radius:var(--r-full);background:transparent;color:inherit;border:0}
+.tag button:hover{background:color-mix(in srgb,var(--onSecondaryContainer) 18%,transparent)}
+.tag button .ic{width:12px;height:12px;stroke-width:3}
+@keyframes tagIn{from{opacity:0;transform:scale(.7)}}
+.tag{animation:tagIn var(--d-fast) var(--ease-dec) both}
+@media (prefers-reduced-motion:reduce){.tag{animation:none}}
+.lxPanel{transition:opacity var(--d-med) ease}
+#lxSub .ic{width:16px;height:16px}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font:400 14px/20px var(--font-ui);border-bottom:1px solid var(--outlineVariant)}
+.stat:last-child{border-bottom:0}.stat .ok{color:var(--onOkC);font-weight:600}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
@@ -230,12 +267,16 @@ textarea:focus{outline:2px solid var(--primary);outline-offset:-2px;border-color
 <symbol id="i-origin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
 <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3.5-3.5"/><path d="M17 17H6l3.5 3.5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5a1 1 0 0 1 1-1H9l2 2.5h8.5a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-16a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
 </svg>
 <header class="hero"><div class="hero-in"><ul class="machines"><li class="jv">JV</li><li class="av">AV</li><li class="rg">RG</li></ul>
 <h1>Chuẩn bị dữ liệu máy cắm tự động</h1>
 <p class="lead">Chuyển BOM và tọa độ Gerber thành chương trình máy (NC, PD) và dữ liệu MES; tối ưu lộ trình gắn và kiểm chứng chéo trước khi nạp máy. Mỗi bước giữ file kết quả để Xem hoặc Tải trước khi chạy bước tiếp theo.</p>
 <ol class="flow" id="flow" aria-label="Sơ đồ luồng dữ liệu"></ol></div></header>
-<nav class="tabs" id="mainTabs" role="tablist" aria-label="Chức năng"><button class="tabb" role="tab" data-tab="flow" aria-selected="true">Quy trình 5 bước</button><button class="tabb" role="tab" data-tab="size" aria-selected="false">Tra kích thước linh kiện</button></nav>
+<nav class="tabs" id="mainTabs" role="tablist" aria-label="Chức năng"><button class="tabb" role="tab" data-tab="flow" aria-selected="true">Quy trình 5 bước</button><button class="tabb" role="tab" data-tab="size" aria-selected="false">Tra kích thước linh kiện</button><button class="tabb" role="tab" data-tab="line23" aria-selected="false">Chuyển Line 2 ↔ 3</button></nav>
 <div class="shell" id="mainShell"><div style="display:flex;flex-direction:column"><button class="railToggle" id="railToggle" aria-label="Thu gọn/mở rộng danh sách bước" title="Mở rộng"><svg class="ic " aria-hidden="true"><use href="#i-chevr"/></svg></button><nav class="rail collapsed" id="rail" aria-label="Các bước"></nav></div><main class="wrap">
 <section class="card" aria-labelledby="hIn"><div class="sh"><span class="ci"><svg class="ic " aria-hidden="true"><use href="#i-layers"/></svg></span><h2 id="hIn">Dữ liệu đầu vào và tham số</h2></div>
 <div class="grp">
@@ -311,6 +352,84 @@ textarea:focus{outline:2px solid var(--primary);outline-offset:-2px;border-color
 <div id="szDlgBody"></div>
 <p class="mu sz-err" id="szDlgErr" hidden style="color:var(--onWarnC)"></p>
 <div class="bar"><button class="sm" id="szDlgOk">Lưu</button><button class="sm sec" id="szDlgCancel">Hủy</button></div></div></div>
+</section>
+<section id="line23Tab" style="padding:0 16px 48px" hidden aria-label="Chuyển Line 2 ↔ 3">
+<div class="tabs" id="lxSub" role="tablist" style="padding:0">
+<button class="tabb" role="tab" data-lp="t23" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Line 2 → Line 3</button>
+<button class="tabb" role="tab" data-lp="t32" aria-selected="false"><svg class="ic" aria-hidden="true" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg>Line 3 → Line 2</button>
+</div>
+<p class="mu" style="margin:0 0 16px">Line 2: 2 máy (AV gắn cả linh kiện JV, RG). Line 3: 3 máy riêng (JV, AV, RG). Hỗ trợ file <b>.CSV</b> và <b>.NC</b>. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt, không tải lên máy chủ.</p>
+
+<!-- ===== SUB-TAB: Line 2 → Line 3 ===== -->
+<div class="card lxPanel" id="lxT23" aria-labelledby="hLx23">
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><h2 id="hLx23">1. File CSV hoặc NC máy AV (line 2) — chứa cả linh kiện JV</h2></div>
+<div class="g" style="margin-top:12px"><label class="tf"><i>Chọn file (.csv hoặc .nc)</i><input type="file" id="f23_file" accept=".csv,.CSV,.nc,.NC"></label></div>
+<div id="f23_info" class="note" hidden></div>
+</div>
+
+<div class="card lxPanel" id="lxT23b">
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><h2>2. Designator thuộc máy JV</h2></div>
+<p class="mu" style="margin:8px 0 10px">Nhập Designator (hoặc prefix) rồi Enter hoặc bấm Thêm. Nhiều giá trị cách nhau bằng dấu phẩy.</p>
+<div class="r3" style="margin-bottom:10px"><input type="text" id="f23_jvInput" placeholder="VD: R2704, R2705, L003" autocomplete="off"><button class="sec" id="f23_addBtn">Thêm</button></div>
+<div class="tag-wrap" id="f23_tagWrap"></div>
+<p class="mu" style="margin:8px 0 0">Đã nhập: <b id="f23_tagCount">0</b> Designator JV</p>
+</div>
+
+<div class="card lxPanel">
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-origin"/></svg></span><h2>3. Công thức tọa độ JV</h2></div>
+<p class="mu" style="margin:8px 0 0;line-height:20px">
+<b>CSV:</b> Pitch = cột Pitch. Rotation = cột Rotation (0/90/180/270).<br>
+<b>NC:</b> Pitch = W÷100. Rotation từ 2 số cuối của T: <code>01→0°</code> <code>02→90°</code> <code>11→180°</code> <code>12→270°</code><br>
+<b>X_JV</b> = Rotation ∈ {0°,180°} → X − Pitch/2 ; ngược lại giữ X<br>
+<b>Y_JV</b> = Rotation ∈ {90°,270°} → Y − Pitch/2 ; ngược lại giữ Y</p>
+</div>
+
+<div class="card lxPanel">
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span><h2>4. Xuất 3 file</h2></div>
+<div class="bar" style="margin-top:12px"><button class="sec sm" id="f23_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu</button><span class="mu" id="f23_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
+<div class="bar" style="margin-top:12px"><button id="f23_runBtn" disabled><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Tách và xuất JV / AV / RG</button></div>
+<div id="f23_err" class="note err" hidden role="alert"></div>
+</div>
+
+<div class="card lxPanel lxResult" id="f23_result" hidden>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><h2>Kết quả</h2></div>
+<div id="f23_stats" style="margin-top:8px"></div>
+<div id="f23_preview"></div>
+<div class="bar" id="f23_dlBtns" style="margin-top:12px"></div>
+</div>
+
+<!-- ===== SUB-TAB: Line 3 → Line 2 ===== -->
+<div class="card lxPanel" id="lxT32" hidden aria-labelledby="hLx32">
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><h2 id="hLx32">1. Chọn các file CSV hoặc NC của line 3</h2></div>
+<div class="g" style="margin-top:12px">
+<label class="tf"><i>File JV (bắt buộc) — .csv hoặc .nc</i><input type="file" id="f32_jv" accept=".csv,.CSV,.nc,.NC"></label>
+<label class="tf"><i>File AV (tùy chọn) — .csv hoặc .nc</i><input type="file" id="f32_av" accept=".csv,.CSV,.nc,.NC"></label>
+</div>
+<div id="f32_jv_info" class="note" hidden></div>
+<div id="f32_av_info" class="note" hidden></div>
+</div>
+
+<div class="card lxPanel" id="lxT32b" hidden>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-origin"/></svg></span><h2>2. Công thức tọa độ ngược (JV → AV)</h2></div>
+<p class="mu" style="margin:8px 0 0;line-height:20px">
+<b>X_AV</b> = Rotation ∈ {0°,180°} → X_JV + Pitch/2 ; ngược lại giữ X<br>
+<b>Y_AV</b> = Rotation ∈ {90°,270°} → Y_JV + Pitch/2 ; ngược lại giữ Y<br>
+JV + AV gộp vào 1 file AV (máy RG không liên quan, không tách/gộp). Định dạng xuất ra giống file JV đầu vào (CSV hoặc NC).</p>
+</div>
+
+<div class="card lxPanel" id="lxT32c" hidden>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span><h2>3. Xuất file AV (line 2)</h2></div>
+<div class="bar" style="margin-top:12px"><button class="sec sm" id="f32_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu</button><span class="mu" id="f32_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
+<div class="bar" style="margin-top:12px"><button id="f32_runBtn" disabled><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Gộp và xuất file AV</button></div>
+<div id="f32_err" class="note err" hidden role="alert"></div>
+</div>
+
+<div class="card lxPanel lxResult" id="f32_result" hidden>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><h2>Kết quả</h2></div>
+<div id="f32_stats" style="margin-top:8px"></div>
+<div id="f32_preview"></div>
+<div class="bar" id="f32_dlBtns" style="margin-top:12px"></div>
+</div>
 </section>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -798,11 +917,12 @@ function splitLine(line){const o=[];let c='',q=false;for(const ch of line){if(ch
 function parseCsv3(text){const lines=text.split(/\r?\n/).filter(l=>l.trim());if(!lines.length)return[];const h=lines[0].replace(/^\uFEFF/,'').split(',').map(x=>x.trim()),rows=[];
  for(let i=1;i<lines.length;i++){const v=splitLine(lines[i]);if(v.length<2)continue;const r={};h.forEach((k,j)=>r[k]=(v[j]||'').trim());rows.push(r)}return rows}
 function calcTCode(rotation,tact,machine){const t0=Math.max(0,(parseInt(tact)||1)-1),deg=((parseFloat(rotation)||0)%360+360)%360,ix=Math.round(deg/90)%4;
- if(machine==='AV'||machine==='JV')return'0'+['01','02','11','12'][ix];const ixRG=Math.round(((deg+90)%360)/90)%4;return`${t0}${['02','01','12','11'][ixRG]}`}
+ if(machine==='JV'){const ixJV=Math.round(deg/90)%2;return'0'+['01','02'][ixJV]}
+ if(machine==='AV')return'0'+['01','02','11','12'][ix];const ixRG=Math.round(((deg+90)%360)/90)%4;return`${t0}${['02','01','12','11'][ixRG]}`}
 function run3(){const F=['AV','JV','RG'].map(k=>[k,ST[2].files.find(f=>f.k===k)]).filter(x=>x[1]);if(!F.length)throw new Error('Chưa có CSV tối ưu từ bước 2.');
  const base=baseName(),parts={},W=[],s=ST[3],data={},warn=m=>W.push(m);
  F.forEach(([k,f])=>{data[k]=parseCsv3(f.text);data[k].forEach(r=>{const part=(r.Part||'').trim(),d=(r.Designator||'').trim();if(!part||!d)return;
-  if(!parts[part])parts[part]={zno:parseInt(r.ZNo||'0')||0,tact:parseInt(r.Tact||'0')||0,pitch:parseFloat(r.Pitch||'0')||0,lead:parseFloat(r.LEAD||'0')||0,thick:parseFloat(r.THICK||'0')||0,chuck:parseInt(r.CHUCK||'0')||0}})});
+  if(!parts[part])parts[part]={zno:parseInt(r.ZNo||'0')||0,tact:parseInt(r.Tact||'0')||0,pitch:parseFloat(r.Pitch||'0')||0,lead:parseFloat(r.LEAD||'0')||0,thick:parseFloat(r.THICK||'0')||0,chuck:parseInt(r.CHUCK||'0')||0,maxHeight:parseFloat(r['MAX HEIGHT']||'0')||0,pushHeight:parseFloat(r['PUSH HEIGHT']||'0')||0}})});
  F.forEach(([key])=>{const rows=data[key].filter(r=>(r.Designator||'').trim()&&r.Part);if(!rows.length){warn(key+': không có dòng dữ liệu');return}
   const tag=key,isP=key!=='RG';let slots=parseInt($('#slot'+key).value)||(isP?121:80);
   const maxZ=Math.max(0,...rows.map(r=>{const c=parts[(r.Part||'').trim()]||{};return c.zno||parseInt(r.ZNo||'0')||0}));
@@ -819,9 +939,9 @@ function run3(){const F=['AV','JV','RG'].map(k=>[k,ST[2].files.find(f=>f.k===k)]
    if(d.length>8)warn(`${d}: dài hơn 8 ký tự, bị cắt`);
    nc.push(`N${String(seq).padStart(4,'0')}/0G0M001T${calcTCode(rot,tact,key)}X${xi>=0?'+':'-'}${String(Math.abs(xi)).padStart(6,'0')}Y${yi>=0?'+':'-'}${String(Math.abs(yi)).padStart(6,'0')}Z+${String(zno).padStart(5,'0')}V${vc}W+${String(Math.abs(w)).padStart(5,'0')}L${'DD'.padEnd(17)}L${'CC'.padEnd(17)}C${d.slice(0,8).padEnd(8)}+00000D`);seq++});
   nc.push('*');s.files.push({name:`${base}-${tag}.NC`,text:nc.join('\r\n')+'\r\n',enc:'',kind:'nc',k:key,info:(rows.length+1)+' dòng'});
-  const sm={};rows.forEach(r=>{const part=(r.Part||'').trim(),cf=parts[part]||{},zno=cf.zno||parseInt(r.ZNo||'0')||0;if(zno>0)sm[zno]={part,lead:cf.lead!=null?cf.lead:(parseFloat(r.LEAD||'0')||0),thick:cf.thick!=null?cf.thick:(parseFloat(r.THICK||'0')||0),chuck:cf.chuck!=null?cf.chuck:(parseInt(r.CHUCK||'0')||0)}});
+  const sm={};rows.forEach(r=>{const part=(r.Part||'').trim(),cf=parts[part]||{},zno=cf.zno||parseInt(r.ZNo||'0')||0;if(zno>0)sm[zno]={part,lead:cf.lead!=null?cf.lead:(parseFloat(r.LEAD||'0')||0),thick:cf.thick!=null?cf.thick:(parseFloat(r.THICK||'0')||0),chuck:cf.chuck!=null?cf.chuck:(parseInt(r.CHUCK||'0')||0),maxHeight:cf.maxHeight!=null?cf.maxHeight:(parseFloat(r['MAX HEIGHT']||'0')||0),pushHeight:cf.pushHeight!=null?cf.pushHeight:(parseFloat(r['PUSH HEIGHT']||'0')||0)}});
   const pd=[];for(let sl=1;sl<=slots;sl++){const i=sm[sl],ss=String(sl).padStart(3,'0'),ck=i?Math.min(3,Math.max(0,i.chuck||0)):0;
-   pd.push(i?`Z${ss}P${i.part.slice(0,6).padEnd(16)}B${String(Math.round(i.thick*100)).padStart(3,'0')}L${String(Math.round(i.lead*100)).padStart(3,'0')}I3F0V0C0${ck}S000X000Y000VC0PT0PP0PC0BM0LN${String(sl).padEnd(20)}`:`Z${ss}P${''.padEnd(16)}B000L000I3F0V0C00S000X000Y000VC0PT0PP0PC0BM0LN${''.padEnd(20)}`)}
+   pd.push(i?`Z${ss}P${i.part.slice(0,6).padEnd(16)}B${String(Math.round(i.maxHeight*10)).padStart(3,'0')}L${String(Math.round(i.pushHeight*10)).padStart(3,'0')}I3F0V0C0${ck}S000X000Y000VC0PT0PP0PC0BM0LN${String(sl).padEnd(20)}`:`Z${ss}P${''.padEnd(16)}B000L000I3F0V0C00S000X000Y000VC0PT0PP0PC0BM0LN${''.padEnd(20)}`)}
   pd.push('*');if(key!=='JV')s.files.push({name:`${base}-${tag}.PD`,text:pd.join('\r\n')+'\r\n',enc:'',kind:'pd',k:key,info:slots+' slot'})});
  if(!s.files.length)throw new Error('Không có file nào được tạo.');
  s.notes.push(['info',`Tạo ${s.files.length} file NC/PD`]);W.slice(0,15).forEach(m=>s.notes.push(['warn',m]));if(W.length>15)s.notes.push(['warn',`… và ${W.length-15} cảnh báo nữa`])}
@@ -951,7 +1071,10 @@ function renderOut(n){const s=ST[n];$('#out'+n).innerHTML=(s.notes.length||s.fil
  +s.files.map((f,i)=>`<div class="file"><span class="ft ${esc((f.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toUpperCase())}">${esc((f.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toUpperCase())}</span><b>${esc(f.name)}</b><span class="mu">${esc(f.info||'')}</span><button class="sm txt" data-v="${n}.${i}">${ico('eye')}Xem</button><button class="sm tonal" data-d="${n}.${i}">${ico('download')}Tải</button></div><pre class="pv" id="pv${n}_${i}" hidden></pre>`).join('')+(n===5&&s.res?chkHtml(s.res,s.onlyBad):'')}
 function dl(f){let b;if(f.blob)b=f.blob;else if(f.enc==='u16'){const u=new Uint16Array(f.text.length+1);u[0]=0xFEFF;for(let i=0;i<f.text.length;i++)u[i+1]=f.text.charCodeAt(i);b=new Blob([u],{type:'application/vnd.ms-excel'})}else b=new Blob([f.enc==='bom'?'\uFEFF'+f.text:f.text],{type:'text/plain'});
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function runStage0(n){rst(n);for(let k=n;k<=5;k++){renderOut(k);if(k>n)chip(k,'','Chưa chạy')}chip(n,'wn','Đang chạy…');await sleep(30);let ok=true;
+function focusStep(n){const s=$('#s'+n);if(!s)return;s.classList.add('focusing');setTimeout(()=>s.classList.remove('focusing'),1200);
+ const r=s.getBoundingClientRect(),topBar=16;if(r.top<topBar||r.top>innerHeight*.5)s.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});
+ const ra=$('#ra'+n);if(ra){document.querySelectorAll('#rail a').forEach(x=>x.removeAttribute('aria-current'));ra.setAttribute('aria-current','step')}}
+async function runStage0(n){rst(n);for(let k=n;k<=5;k++){renderOut(k);if(k>n)chip(k,'','Chưa chạy')}chip(n,'wn','Đang chạy…');focusStep(n);await sleep(30);let ok=true;
  try{const r=await RUN[n]();const bad=ST[n].notes.some(x=>x[0]==='err'),w=ST[n].notes.some(x=>x[0]==='warn');
   if(r)chip(n,r[0],r[1]);else chip(n,bad?'bad':w?'wn':'ok',bad?'Có lỗi':w?'Xong ⚠':'Xong ✓');ok=!bad&&!(r&&r[0]==='bad')}
  catch(e){ST[n].notes.push(['err',e.message]);chip(n,'bad','Lỗi');console.error(e);ok=false}
@@ -1313,7 +1436,7 @@ $('#szBkImport').addEventListener('click',()=>{const msg=$('#szBkMsg');
  try{msg.textContent=szBkTxt(szBkApply(JSON.parse($('#szBkText').value)))}catch(_){msg.textContent='Bản sao lưu không hợp lệ. Hãy dán đúng nội dung JSON.'}});
 
 /* --- Event handlers chính --- */
-$('#mainTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('#mainTabs [data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));$('#mainShell').hidden=b.dataset.tab!=='flow';$('#sizeTab').hidden=b.dataset.tab!=='size';if(b.dataset.tab==='size'){szOvList();szTodoCount();$('#szQ').focus()}});
+$('#mainTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('#mainTabs [data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));$('#mainShell').hidden=b.dataset.tab!=='flow';$('#sizeTab').hidden=b.dataset.tab!=='size';$('#line23Tab').hidden=b.dataset.tab!=='line23';if(b.dataset.tab==='size'){szOvList();szTodoCount();$('#szQ').focus()}if(b.dataset.tab==='line23')lxInit()});
 $('#flow').addEventListener('click',()=>{const t=document.querySelector('#mainTabs [data-tab=flow]');if(t&&$('#mainShell').hidden)t.click()});
 $('#szSub').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)szShow(b.dataset.p)});
 $('#szQ').addEventListener('input',szSuggest);
@@ -1334,4 +1457,229 @@ $('#mList').addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'
  if(ed){const o=SIZE_OV[ed.dataset.edit];if(o){$('#mCode').value=o.p;$('#mB').value=fmt(o.b/100);$('#mL').value=fmt(o.l/100);$('#mNote').value=o.note||''}}
  if(del){const k=del.dataset.del;delete SIZE_OV[k];szPersist();szAfterChange();szReapply(k)}});
 szOvList();szTodoCount();
+
+/* ===== TAB: Chuyển Line 2 ↔ 3 ===== */
+let LX_READY=false;
+function lxInit(){if(LX_READY)return;LX_READY=true;lxSetupDir('f23');lxSetupDir('f32');}
+
+$('#lxSub').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(!b)return;
+ document.querySelectorAll('#lxSub [data-lp]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+ const is23=b.dataset.lp==='t23';
+ for(const id of['lxT23','lxT23b'])$('#'+id).hidden=!is23;
+ $('#f23_result').hidden=!is23||!p23||!p23._hasResult;
+ for(const id of['lxT32','lxT32b','lxT32c'])$('#'+id).hidden=is23;
+ $('#f32_result').hidden=is23||!p32.jv||!p32._hasResult;
+});
+
+/* --- IndexedDB cho thư mục lưu --- */
+const lxIdbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('line2to3v3',1);r.onupgradeneeded=ev=>ev.target.result.createObjectStore('kv');r.onsuccess=ev=>res(ev.target.result);r.onerror=rej});
+const lxIdbSet=async(k,v)=>{const db=await lxIdbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=rej})};
+const lxIdbGet=async(k)=>{const db=await lxIdbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readonly');const r=tx.objectStore('kv').get(k);r.onsuccess=ev=>res(ev.target.result);r.onerror=rej})};
+const lxDir={f23:null,f32:null};
+function lxSetupDir(px){
+ const btn=$('#'+px+'_pickBtn'),lbl=$('#'+px+'_dirLabel');
+ const upd=()=>{lbl.textContent=lxDir[px]?'Lưu vào: '+lxDir[px].name:'Chưa chọn — sẽ hỏi mỗi lần tải';btn.lastChild.textContent=lxDir[px]?'Đổi thư mục':'Chọn thư mục lưu'};
+ lxIdbGet('dir_'+px).then(async h=>{if(!h)return;try{const p=await h.queryPermission({mode:'readwrite'});if(p==='granted'||(await h.requestPermission({mode:'readwrite'}))==='granted'){lxDir[px]=h;upd()}}catch(e){}});
+ if(window.showDirectoryPicker)btn.onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite'});lxDir[px]=h;await lxIdbSet('dir_'+px,h);upd()}catch(e){}};
+ else btn.hidden=true;
+}
+async function lxSaveBlob(blob,name,px){
+ const dh=lxDir[px];
+ if(dh){try{const w=await(await dh.getFileHandle(name,{create:true})).createWritable();await w.write(blob);await w.close();return}catch(e){if(e.name==='NotAllowedError')throw e}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* --- Tag Designator JV --- */
+const lxJvSet=new Set();
+function lxAddTags(){
+ const inp=$('#f23_jvInput');
+ inp.value.split(/[,;\s]+/).map(s=>s.trim().toUpperCase()).filter(Boolean).forEach(s=>lxJvSet.add(s));
+ inp.value='';lxRenderTags();
+}
+function lxRenderTags(){
+ $('#f23_tagWrap').innerHTML=[...lxJvSet].map(d=>`<span class="tag">${esc(d)}<button type="button" data-rm="${esc(d)}" aria-label="Xóa ${esc(d)}"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></span>`).join('');
+ $('#f23_tagCount').textContent=lxJvSet.size;
+ lxCheck23();
+}
+$('#f23_addBtn').addEventListener('click',lxAddTags);
+$('#f23_jvInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lxAddTags()}});
+$('#f23_tagWrap').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;lxJvSet.delete(b.dataset.rm);lxRenderTags()});
+
+/* --- NC PARSER (giữ nguyên quy ước: N0002/0G0M001T301X...Y...Z...V.W...LD..LC..C[Ref]+00000D) --- */
+const LX_ROT_MAP={'01':0,'02':90,'11':180,'12':270};
+const lxRotFromT=t=>LX_ROT_MAP[t.slice(-2)]??0;
+const LX_RE_NC=/^(N\d{4}\/0G0M001)(T\d{3})(X[+-]?\d+)(Y[+-]?\d+)(Z[+-]?\d+V\dW[+-]?\d+)(LD.*?LC.*?C)(\S*?)(\s*[+-]\d+D\s*)$/;
+function lxParseNCLine(l){
+ const m=l.match(LX_RE_NC);if(!m)return null;
+ const tStr=m[2].slice(1),rot=lxRotFromT(tStr),x=parseInt(m[3].slice(1)),y=parseInt(m[4].slice(1));
+ const wm=m[5].match(/W([+-]?\d+)/),w=wm?parseInt(wm[1]):0,ref=m[7].trim();
+ return{rot,x,y,w,ref,m};
+}
+function lxBuildNCLine(parsed,newX,newY){
+ const m=parsed.m,xs=(newX>=0?'+':'-')+String(Math.abs(Math.round(newX))).padStart(6,'0'),ys=(newY>=0?'+':'-')+String(Math.abs(Math.round(newY))).padStart(6,'0');
+ return m[1]+m[2]+'X'+xs+'Y'+ys+m[5]+m[6]+m[7]+m[8];
+}
+const lxIsNC=text=>/^(?:\uFEFF)?N\d{4}\/0G1M000/.test(text.trim());
+function lxParseNC(text){
+ const nl=text.includes('\r\n')?'\r\n':'\n',lines=text.split(/\r\n|\n/).filter(l=>l.trim());
+ const header=lines[0],footer=lines[lines.length-1],dataLines=lines.slice(1,-1);
+ const pts=dataLines.map(l=>({raw:l,...(lxParseNCLine(l)||{raw:l,rot:null})}));
+ return{kind:'NC',nl,header,footer,dataLines,pts};
+}
+function lxBuildNCFile(P,outLines){
+ const numbered=outLines.map((l,i)=>l.replace(/^N\d{4}/,'N'+String(i+2).padStart(4,'0')));
+ return[P.header,...numbered,P.footer].join(P.nl)+P.nl;
+}
+
+/* --- CSV PARSER --- */
+function lxParseCSV(text){
+ const nl=text.includes('\r\n')?'\r\n':'\n',lines=text.split(/\r\n|\n/),header=lines[0].replace(/^\uFEFF/,''),cols=header.split(',').map(c=>c.trim());
+ const ci={designator:cols.findIndex(c=>/^designator$/i.test(c)),x:cols.findIndex(c=>/^x$/i.test(c)),y:cols.findIndex(c=>/^y$/i.test(c)),rotation:cols.findIndex(c=>/^rotation$/i.test(c)),pitch:cols.findIndex(c=>/^pitch$/i.test(c)),patGroup:cols.findIndex(c=>/^pattern.?group$/i.test(c)),partType:cols.findIndex(c=>/^part.?type$/i.test(c))};
+ if(ci.x<0||ci.y<0)throw new Error('Không tìm thấy cột X/Y');
+ if(ci.pitch<0)throw new Error('Không tìm thấy cột Pitch');
+ if(ci.designator<0)throw new Error('Không tìm thấy cột Designator');
+ const meta=lines.slice(1,3),data=[];
+ for(let i=3;i<lines.length;i++){const l=lines[i];if(l.trim())data.push(l.split(','))}
+ return{kind:'CSV',nl,header,meta,data,ci,cols};
+}
+function lxCsvMetaGroup(meta,ci,pt){return meta.map(l=>{if(!l.trim())return l;const f=l.split(',');if(ci.patGroup>=0)f[ci.patGroup]='';if(ci.partType>=0)f[ci.partType]=pt;return f.join(',')})}
+function lxBuildCSVFile(P,rows,pt){return[P.header,...lxCsvMetaGroup(P.meta,P.ci,pt),...rows.map(r=>r.join(','))].join(P.nl)+P.nl}
+function lxCsvSetPG(row,ci){const r=row.slice();if(ci.patGroup>=0)r[ci.patGroup]='';return r}
+
+/* --- Load file & convert tọa độ --- */
+async function lxLoadFile(file){const text=await file.text();const P=lxIsNC(text)?lxParseNC(text):lxParseCSV(text);P._fname=file.name;P._ext=file.name.split('.').pop().toLowerCase();return P}
+function lxCsvConvert(row,ci,sign){const r=row.slice(),rot=parseFloat(r[ci.rotation])||0,pitch=parseFloat(r[ci.pitch])||0;
+ if(rot===0||rot===180)r[ci.x]=fmt(parseFloat(r[ci.x])+sign*pitch/2);
+ if(rot===90||rot===270)r[ci.y]=fmt(parseFloat(r[ci.y])+sign*pitch/2);
+ return r;
+}
+function lxNcConvert(pt,sign){if(!pt.m)return pt.raw;let newX=pt.x,newY=pt.y;const rot=pt.rot,w=pt.w;
+ if(rot===0||rot===180)newX=newX+sign*w/2;
+ if(rot===90||rot===270)newY=newY+sign*w/2;
+ return lxBuildNCLine(pt,newX,newY);
+}
+
+/* --- LINE 2 → LINE 3 --- */
+let p23=null;
+$('#f23_file').addEventListener('change',async e=>{
+ p23=null;const info=$('#f23_info');info.hidden=true;info.textContent='';
+ $('#f23_result').hidden=true;
+ const f=e.target.files[0];if(!f){lxCheck23();return}
+ try{p23=await lxLoadFile(f);
+  if(p23.kind==='CSV'){const list=[...new Set(p23.data.map(r=>r[p23.ci.designator]))].filter(Boolean);
+   info.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>CSV — ${p23.data.length} dòng. Designator: ${esc(list.slice(0,12).join(', '))}${list.length>12?'…':''}</span>`;
+  }else{const refs=[...new Set(p23.pts.map(pt=>pt.ref).filter(Boolean))];
+   info.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>NC — ${p23.pts.length} dòng. Ref: ${esc(refs.slice(0,12).join(', '))}${refs.length>12?'…':''}</span>`;
+  }
+  info.className='note';info.hidden=false;
+ }catch(ex){info.className='note err';info.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Lỗi: ${esc(ex.message)}</span>`;info.hidden=false;p23=null}
+ lxCheck23();
+});
+function lxCheck23(){$('#f23_runBtn').disabled=!(p23&&lxJvSet.size>0)}
+
+$('#f23_runBtn').addEventListener('click',async()=>{
+ const errEl=$('#f23_err'),btn=$('#f23_runBtn');errEl.hidden=true;errEl.textContent='';$('#f23_result').hidden=true;
+ const jvS=lxJvSet,P=p23;if(!P)return;
+ btn.classList.add('loading');await sleep(20);
+ try{
+ if(P.kind==='NC'){
+  const jvLines=[],avLines=[];
+  for(const pt of P.pts){const ref=(pt.ref||'').trim().toUpperCase();const isJV=jvS.has(ref)||[...jvS].some(j=>ref.startsWith(j));
+   if(isJV)jvLines.push(lxNcConvert(pt,-1));else avLines.push(pt.raw);
+  }
+  if(jvLines.length===0){errEl.hidden=false;errEl.textContent='Không tìm thấy dòng nào khớp Designator JV.';btn.classList.remove('loading');return}
+  const base=P._fname.replace(/\.(nc|NC)$/,'').replace(/[-_]?(AV|av)$/,''),ext=P._ext;
+  const names={JV:base+'-JV.'+ext,AV:base+'-AV.'+ext};
+  const blobs={JV:new Blob([lxBuildNCFile(P,jvLines)],{type:'text/plain;charset=utf-8'}),AV:new Blob([lxBuildNCFile(P,avLines)],{type:'text/plain;charset=utf-8'})};
+  $('#f23_stats').innerHTML=lxStatRow('Tổng dòng NC',P.pts.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvLines.length,'ok')+lxStatRow('→ AV (còn lại)',avLines.length,'ok');
+  $('#f23_preview').innerHTML=lxPreviewNC('JV (5 dòng đầu, tọa độ đã chuyển)',jvLines.slice(0,5))+`<div class="note warn" style="margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>File NC không có thông tin RG — nếu cần tách RG hãy dùng file CSV.</span></div>`;
+  lxRenderDl('f23',['JV','AV'],names,blobs,{JV:jvLines.length,AV:avLines.length});
+ }else{
+  const ci=P.ci,jvRows=[],avRows=[];
+  for(const row of P.data){const desg=(row[ci.designator]||'').trim().toUpperCase();const isJV=jvS.has(desg)||[...jvS].some(j=>desg.startsWith(j));
+   if(isJV)jvRows.push(lxCsvSetPG(lxCsvConvert(row,ci,-1),ci));else avRows.push(lxCsvSetPG(row,ci));
+  }
+  if(jvRows.length===0){errEl.hidden=false;errEl.textContent='Không tìm thấy dòng nào khớp Designator JV.';btn.classList.remove('loading');return}
+  const base=P._fname.replace(/\.csv$/i,'').replace(/[-_]?(AV|av)$/,''),ext=P._ext;
+  const names={JV:base+'-JV.'+ext,AV:base+'-AV.'+ext};
+  const blobs={JV:new Blob([lxBuildCSVFile(P,jvRows,'J')],{type:'text/plain;charset=utf-8'}),AV:new Blob([lxBuildCSVFile(P,avRows,'A')],{type:'text/plain;charset=utf-8'})};
+  $('#f23_stats').innerHTML=lxStatRow('Tổng dòng',P.data.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvRows.length,'ok')+lxStatRow('→ AV',avRows.length,'ok');
+  $('#f23_preview').innerHTML=lxPreviewCSV('JV (tọa độ đã chuyển)',jvRows,P.cols,P.ci);
+  lxRenderDl('f23',['JV','AV'],names,blobs,{JV:jvRows.length,AV:avRows.length});
+ }
+ p23._hasResult=true;const r23=$('#f23_result');r23.hidden=false;r23.classList.add('enter');setTimeout(()=>r23.classList.remove('enter'),700);
+ btn.classList.add('done');setTimeout(()=>btn.classList.remove('done'),1400);r23.scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});
+ }finally{btn.classList.remove('loading')}
+});
+
+/* --- LINE 3 → LINE 2 --- */
+const p32={jv:null,av:null};
+function lxSetupFile32(key){
+ $('#f32_'+key).addEventListener('change',async e=>{
+  p32[key]=null;const info=$('#f32_'+key+'_info');info.hidden=true;info.textContent='';
+  $('#f32_result').hidden=true;
+  const f=e.target.files[0];if(!f){lxCheck32();return}
+  try{p32[key]=await lxLoadFile(f);const cnt=p32[key].kind==='NC'?p32[key].pts.length:p32[key].data.length;
+   info.className='note';info.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>${p32[key].kind} — ${cnt} dòng</span>`;info.hidden=false;
+  }catch(ex){info.className='note err';info.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Lỗi: ${esc(ex.message)}</span>`;info.hidden=false}
+  lxCheck32();
+ });
+}
+['jv','av'].forEach(lxSetupFile32);
+function lxCheck32(){$('#f32_runBtn').disabled=!p32.jv}
+
+$('#f32_runBtn').addEventListener('click',async()=>{
+ const errEl=$('#f32_err'),btn=$('#f32_runBtn');errEl.hidden=true;errEl.textContent='';$('#f32_result').hidden=true;
+ if(!p32.jv){errEl.hidden=false;errEl.textContent='Cần ít nhất file JV.';return}
+ btn.classList.add('loading');await sleep(20);
+ try{
+ const PJ=p32.jv,ext=PJ._ext,base=PJ._fname.replace(/\.(nc|csv)$/i,'').replace(/[-_]?(JV|jv)$/,''),outName=base+'-AV.'+ext;
+ if(PJ.kind==='NC'){
+  const outLines=[];for(const pt of PJ.pts)outLines.push(lxNcConvert(pt,+1));
+  if(p32.av&&p32.av.kind==='NC')for(const pt of p32.av.pts)outLines.push(pt.raw);
+  const jvCnt=PJ.pts.length,avCnt=p32.av?p32.av.pts.length:0;
+  $('#f32_stats').innerHTML=lxStatRow('JV → AV (tọa độ chuyển ngược)',jvCnt,'ok')+lxStatRow('AV (giữ nguyên)',avCnt,'ok')+lxStatRow('Tổng AV xuất ra',outLines.length,'ok',true);
+  $('#f32_preview').innerHTML=lxPreviewNC('AV (5 dòng đầu JV đã chuyển ngược)',outLines.slice(0,5));
+  const blob=new Blob([lxBuildNCFile(PJ,outLines)],{type:'text/plain;charset=utf-8'});
+  lxRenderDl('f32',['AV'],{AV:outName},{AV:blob},{AV:outLines.length},true);
+ }else{
+  const ci=PJ.ci,allRows=[];for(const row of PJ.data)allRows.push(lxCsvSetPG(lxCsvConvert(row,ci,+1),ci));
+  if(p32.av&&p32.av.kind==='CSV')for(const row of p32.av.data)allRows.push(lxCsvSetPG(row,p32.av.ci));
+  const jvCnt=PJ.data.length,avCnt=p32.av?p32.av.data.length:0;
+  $('#f32_stats').innerHTML=lxStatRow('JV → AV (tọa độ chuyển ngược)',jvCnt,'ok')+lxStatRow('AV (giữ nguyên)',avCnt,'ok')+lxStatRow('Tổng AV xuất ra',allRows.length,'ok',true);
+  $('#f32_preview').innerHTML=lxPreviewCSV('AV (JV đã chuyển ngược)',allRows.slice(0,5),PJ.cols,ci);
+  const blob=new Blob([lxBuildCSVFile(PJ,allRows,'A')],{type:'text/plain;charset=utf-8'});
+  lxRenderDl('f32',['AV'],{AV:outName},{AV:blob},{AV:allRows.length},true);
+ }
+ p32._hasResult=true;const r32=$('#f32_result');r32.hidden=false;r32.classList.add('enter');setTimeout(()=>r32.classList.remove('enter'),700);
+ btn.classList.add('done');setTimeout(()=>btn.classList.remove('done'),1400);r32.scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});
+ }finally{btn.classList.remove('loading')}
+});
+
+/* --- Render phụ trợ --- */
+function lxStatRow(label,val,cls,bold){return`<div class="stat"${bold?' style="font-weight:600"':''}><span>${esc(label)}</span><span${cls?` class="${cls}"`:''}>${val} dòng</span></div>`}
+function lxRenderDl(px,keys,names,blobs,counts,single){
+ const dlDiv=$('#'+px+'_dlBtns');dlDiv.innerHTML='';
+ const colors={JV:'violet',AV:'ok'};
+ for(const m of keys){const cnt=counts[m];if(!cnt)continue;
+  const btn=document.createElement('button');btn.className='sm tonal';if(colors[m]==='violet')btn.style.cssText='background:var(--tertiaryContainer);color:var(--onTertiaryContainer)';
+  btn.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Tải ${esc(names[m])} (${cnt})`;
+  btn.onclick=()=>lxSaveBlob(blobs[m],names[m],px);dlDiv.appendChild(btn);
+ }
+ if(!single&&lxDir[px]&&keys.length>1){
+  const btn=document.createElement('button');btn.className='sm';
+  btn.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Lưu cả ${keys.length} file`;
+  btn.onclick=async()=>{for(const m of keys)if(counts[m])await lxSaveBlob(blobs[m],names[m],px)};
+  dlDiv.appendChild(btn);
+ }
+}
+function lxPreviewCSV(title,rows,cols,ci){
+ const show=['Designator','X','Y','Rotation','Pitch'],idx=show.map(n=>cols.findIndex(c=>c.trim()===n));
+ return`<p class="mu" style="margin:10px 0 4px"><b>Preview ${esc(title)}:</b></p><div class="tw"><table><tr>${show.map(n=>`<th>${n}</th>`).join('')}</tr>`+
+  rows.map(r=>`<tr>${idx.map(i=>`<td>${esc(r[i]??'')}</td>`).join('')}</tr>`).join('')+`</table></div>`;
+}
+function lxPreviewNC(title,lines){
+ return`<p class="mu" style="margin:10px 0 4px"><b>Preview ${esc(title)}:</b></p><div class="tw"><table><tr><th>#</th><th>Dòng NC</th></tr>`+
+  lines.map((l,i)=>`<tr><td>${i+1}</td><td style="font-family:var(--font-mono);white-space:nowrap">${esc(l.trim())}</td></tr>`).join('')+`</table></div>`;
+}
 </script></body></html>
