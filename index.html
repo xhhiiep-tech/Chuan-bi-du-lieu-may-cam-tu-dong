@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#030304">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%2352A9FF%27/%3E%3Cstop offset=%271%27 stop-color=%27%230A6EEB%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27url(%23g)%27/%3E%3Cg fill=%27none%27 stroke=%27white%27 stroke-width=%273.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Crect x=%2720%27 y=%2720%27 width=%2724%27 height=%2724%27 rx=%276%27/%3E%3Cpath d=%27M27 12v8M37 12v8M27 44v8M37 44v8M12 27h8M12 37h8M44 27h8M44 37h8%27/%3E%3C/g%3E%3C/svg%3E">
+
 <title>Chuẩn bị dữ liệu máy cắm tự động (Auto-Insertion)</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -569,6 +578,113 @@ box-shadow:inset 0 1px 0 var(--hl),inset 0 -1px 0 var(--hl-lo),0 0 0 1px var(--g
 button:active{transform:scale(.94,.9)}
 .flow a{transition:transform .5s cubic-bezier(.34,1.56,.64,1),border-color var(--d-fast) ease}
 @media (hover:hover) and (pointer:fine){.flow a:hover{transform:translateY(-3px) scale(1.04)}}
+
+/* ===== v9.1: tách màu nền khỏi màu nhấn xanh ===== */
+:root{--o1:rgba(150,80,255,.52);--o2:rgba(255,45,120,.40);--o3:rgba(255,149,0,.28);--o4:rgba(200,70,255,.34)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--o1:rgba(150,90,255,.30);--o2:rgba(255,60,130,.24);--o3:rgba(255,160,20,.30);--o4:rgba(255,110,120,.26)}}
+:root[data-theme=light]{--o1:rgba(150,90,255,.30);--o2:rgba(255,60,130,.24);--o3:rgba(255,160,20,.30);--o4:rgba(255,110,120,.26)}
+.num,.brand .logo{box-shadow:0 0 0 2px color-mix(in srgb,#fff 30%,transparent),inset 0 1px 0 rgba(255,255,255,.55),0 4px 14px color-mix(in srgb,var(--primary) 45%,transparent)}
+.rail a,#rail a{color:color-mix(in srgb,var(--onSurface) 82%,transparent)}
+.rail small,#rail small{color:color-mix(in srgb,var(--onSurface) 62%,transparent)}
+fieldset.fs legend{color:var(--onSurface)}
+button.tonal,button.sec,input::file-selector-button{color:color-mix(in srgb,var(--primary) 62%,var(--onSurface))}
+
+/* ===== v9.2: bảng màu chuẩn Apple: nền trung tính (đen / systemGroupedBackground) + vệt màu nhẹ, nhấn systemBlue ===== */
+:root{--bg:#030304;--surface:#0A0A0C;
+--o1:rgba(120,122,150,.30);--o2:rgba(191,90,242,.24);--o3:rgba(255,55,95,.14);--o4:rgba(255,159,10,.10)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#F2F2F7;--surface:#F2F2F7;
+--o1:rgba(175,175,200,.34);--o2:rgba(191,90,242,.14);--o3:rgba(255,55,95,.12);--o4:rgba(255,159,10,.16)}}
+:root[data-theme=light]{--bg:#F2F2F7;--surface:#F2F2F7;
+--o1:rgba(175,175,200,.34);--o2:rgba(191,90,242,.14);--o3:rgba(255,55,95,.12);--o4:rgba(255,159,10,.16)}
+
+/* ===== v10: Apple HIG fidelity: chữ, icon, control, UX ===== */
+:root{--font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+--fill:rgba(120,120,128,.36);--fill2:rgba(120,120,128,.24);--sep:rgba(84,84,88,.6);--ph:rgba(235,235,245,.32)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--fill:rgba(120,120,128,.2);--fill2:rgba(120,120,128,.12);--sep:rgba(60,60,67,.2);--ph:rgba(60,60,67,.32)}}
+:root[data-theme=light]{--fill:rgba(120,120,128,.2);--fill2:rgba(120,120,128,.12);--sep:rgba(60,60,67,.2);--ph:rgba(60,60,67,.32)}
+
+/* Chữ: thang cỡ chữ của SF (Title 1 28 · Title 3 20 · Body 15 · Subhead 14 · Footnote 13 · Caption 12) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:15px;line-height:22px;letter-spacing:-.016em;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-variant-numeric:tabular-nums}
+p,.sd,.hint,.lead{text-wrap:pretty}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;letter-spacing:-.025em;padding:.08em 0 .12em}
+.hero .lead{font-size:clamp(16px,1.8vw,19px);line-height:1.45;letter-spacing:-.016em}
+.pagehead h1{font-size:28px;line-height:34px;letter-spacing:-.024em;font-weight:700}
+.pagehead p{font-size:15px;line-height:22px}
+h2,.sh h2{font-size:20px;line-height:25px;font-weight:600;letter-spacing:-.02em}
+h3{font-size:13px;line-height:18px;font-weight:600;letter-spacing:-.008em}
+.sd{font-size:14px;line-height:20px;letter-spacing:-.011em}
+.hint,fieldset.fs p.mu{font-size:12px;line-height:16px;letter-spacing:0}
+button{font-size:15px;line-height:20px;letter-spacing:-.016em}button.sm{font-size:13px;letter-spacing:-.008em}
+.chip,.rail small{font:500 12px/16px var(--font-ui);letter-spacing:0}
+.brand b{font-size:15px;letter-spacing:-.016em}.brand small{font-size:12px}
+.topbar .tabs .tabb{font-size:13px;letter-spacing:-.008em}
+th{font:500 12px/16px var(--font-ui);letter-spacing:0}
+.stat,.ov,.pc{font-variant-numeric:tabular-nums}
+::placeholder{color:var(--ph);opacity:1}
+input,textarea{caret-color:var(--primary)}
+input,select,textarea{font-size:15px;letter-spacing:-.016em}
+@media(pointer:coarse){input,select,textarea,.sz-dlg input[type=text]{font-size:16px}}
+button,.tabb,summary,.rail a,.flow a,.chip,.num{-webkit-user-select:none;user-select:none}
+
+/* Icon kiểu SF Symbols: nét đều, đầu bo tròn, ô màu như Cài đặt iOS */
+.ic{width:18px;height:18px;stroke-width:1.7}
+button .ic{width:18px;height:18px;stroke-width:1.8}
+.chip .ic,.rs .ic{width:14px;height:14px;stroke-width:2.1}
+fieldset.fs legend .ic{width:16px;height:16px;stroke-width:1.8}
+.ci{width:30px;height:30px;border-radius:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 78%,#fff),var(--primary));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 3px rgba(0,0,0,.2)}
+.ci .ic{width:17px;height:17px;stroke-width:1.8}
+.brand .logo{width:30px;height:30px;border-radius:8px}
+@supports (corner-shape:squircle){.card,.rail,.ci,.brand .logo,.tw,pre.pv,.note,.v,input,select,fieldset.fs,details.adv{corner-shape:squircle}}
+
+/* Control: switch, checkbox, radio, pop-up button */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:44px!important;height:26px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:999px;background:var(--fill);box-shadow:none;cursor:pointer;vertical-align:middle;transition:background-color .3s var(--ease-out)}
+input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.05);transition:transform .45s cubic-bezier(.34,1.4,.64,1),width .22s ease}
+input[type=checkbox]:checked{background:var(--ok)}
+input[type=checkbox]:checked::before{transform:translateX(18px)}
+input[type=checkbox]:active::before{width:27px}
+input[type=checkbox]:checked:active::before{transform:translateX(13px)}
+input[type=checkbox]:disabled{opacity:.4;cursor:default}
+td input[type=checkbox],th input[type=checkbox]{width:18px!important;height:18px!important;border-radius:5px;border:1.5px solid var(--outline)!important;background:transparent;transition:background-color .15s ease,border-color .15s ease}
+td input[type=checkbox]::before,th input[type=checkbox]::before{display:none}
+td input[type=checkbox]:checked,th input[type=checkbox]:checked{background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.4l2.7 2.7L11 4.4'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--primary)!important}
+th input[type=checkbox]:indeterminate{background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3.5 7h7'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--primary)!important}
+input[type=radio]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:20px!important;height:20px!important;min-height:0!important;padding:0!important;border-radius:50%;border:1.5px solid var(--outline)!important;background:transparent;cursor:pointer;vertical-align:middle;transition:background-color .15s ease,border-color .15s ease}
+input[type=radio]:checked{background:var(--primary);border-color:var(--primary)!important}
+input[type=radio]:checked::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:4px solid color-mix(in srgb,var(--primary) 45%,transparent);outline-offset:1px;box-shadow:none}
+select,td select{-webkit-appearance:none;appearance:none;padding-right:34px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' viewBox='0 0 12 16' fill='none' stroke='%238E8E93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l3-3 3 3M3 10l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 12px center}
+select:focus,td select:focus{background-color:var(--field)}
+
+/* Nút theo thang HIG: filled · tinted · gray · plain; hủy = đỏ */
+button.sec{--btn-sh:inset 0 1px 0 var(--hl-lo);background:var(--fill2);color:var(--primary);-webkit-backdrop-filter:none;backdrop-filter:none}
+button.txt:active{opacity:.55}
+#clr{color:var(--error)}
+@media (hover:hover) and (pointer:fine){button:hover,button.sec:hover{transform:none;filter:brightness(1.08)}.flow a:hover{transform:translateY(-2px)}}
+button:active{transform:scale(.97)}
+@media(pointer:coarse){button{min-height:44px}button.sm{min-height:36px}.rail a,#rail a{min-height:44px}}
+button:focus-visible,a:focus-visible,summary:focus-visible,.tabb:focus-visible{outline:4px solid color-mix(in srgb,var(--primary) 45%,transparent);outline-offset:1px}
+
+/* Danh sách, bảng, nhóm: đường kẻ mảnh 0,5px kiểu iOS */
+th,td,.stat,.file{border-bottom-width:.5px;border-color:var(--sep)}
+tr:not(.dup):hover td:not(.t):not(.f){background:var(--fill2)}
+fieldset.fs{border:.5px solid var(--sep);border-radius:var(--r-md);background:var(--field)}
+fieldset.fs legend{font:600 13px/18px var(--font-ui);letter-spacing:-.008em;color:var(--onSurfaceVariant)}
+details.adv{border:0;background:var(--field);border-radius:var(--r-md)}
+details.adv>summary{min-height:44px;font-size:15px}
+details.adv>summary::before{width:7px;height:7px;border-width:0 1.8px 1.8px 0;border-color:var(--ph)}
+.lp{background:var(--fill2)}
+*{scrollbar-color:rgba(128,128,136,.5) transparent}
+
+/* Hộp thoại kiểu alert/sheet: nền mờ + lò xo */
+.sz-dlg{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sz-dlg input[type=text]{border-radius:var(--r-sm);background:var(--field);border-color:var(--fieldb);font-family:var(--font-mono)}
+@media(prefers-reduced-motion:no-preference){.sz-dlg{animation:lgFade .25s ease both}.sz-dlg .card{animation:lgSheet .5s cubic-bezier(.34,1.3,.64,1) both}}
+@keyframes lgFade{from{opacity:0}}@keyframes lgSheet{from{opacity:0;transform:scale(.93) translateY(10px)}}
+
+/* ===== v10.1: ô chọn tệp hiển thị đủ chữ, cột nhập rộng hơn ===== */
+.g{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+input[type=file]{font-size:13px;letter-spacing:-.008em;color:var(--onSurfaceVariant);text-overflow:ellipsis;overflow:hidden;padding:5px 10px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
@@ -601,20 +717,20 @@ button:active{transform:scale(.94,.9)}
 <div class="topbar"><div class="topbar-in"><div class="brand"><span class="logo" aria-hidden="true"><svg class="ic"><use href="#i-cpu"/></svg></span><div class="bt"><b>Auto-Insertion</b><small>Dữ liệu máy cắm tự động</small></div></div><nav class="tabs" id="mainTabs" role="tablist" aria-label="Chức năng"><button class="tabb" role="tab" data-tab="flow" aria-selected="true">Quy trình 5 bước</button><button class="tabb" role="tab" data-tab="size" aria-selected="false">Tra kích thước linh kiện</button><button class="tabb" role="tab" data-tab="line23" aria-selected="false">Chuyển Line 2 ↔ 3</button><button class="tabb" role="tab" data-tab="chk" aria-selected="false">Kiểm tra BOM – MES – NC</button><button class="tabb" role="tab" data-tab="opz" aria-selected="false">Tối ưu thứ tự gắn</button></nav></div></div>
 <header class="hero" id="hero"><div class="hero-in"><div class="hero-top"><ul class="machines"><li class="jv">JV</li><li class="av">AV</li><li class="rg">RG</li></ul></div>
 <h1>Chuẩn bị dữ liệu máy cắm tự động</h1>
-<p class="lead">Chuyển BOM và tọa độ Gerber thành chương trình máy (NC, PD) và dữ liệu MES; tối ưu lộ trình gắn và kiểm chứng chéo trước khi nạp máy. Mỗi bước giữ file kết quả để Xem hoặc Tải trước khi chạy bước tiếp theo.</p>
+<p class="lead">Chuyển BOM và tọa độ Gerber thành chương trình máy (NC, PD) và dữ liệu MES; tối ưu lộ trình gắn và kiểm chứng chéo trước khi nạp máy. Mỗi bước giữ tệp kết quả để Xem hoặc Tải trước khi chạy bước tiếp theo.</p>
 <ol class="flow" id="flow" aria-label="Sơ đồ luồng dữ liệu"></ol></div></header>
 
 <div class="pagehead" id="pageHead" hidden><h1 id="phT"></h1><p id="phD"></p></div>
 <div class="shell" id="mainShell"><div style="display:flex;flex-direction:column"><button class="railToggle" id="railToggle" aria-label="Thu gọn/mở rộng danh sách bước" title="Thu gọn"><svg class="ic " aria-hidden="true"><use href="#i-chevl"/></svg></button><nav class="rail" id="rail" aria-label="Các bước"></nav></div><main class="wrap">
 <section class="card" aria-labelledby="hIn"><div class="sh"><span class="ci"><svg class="ic " aria-hidden="true"><use href="#i-layers"/></svg></span><h2 id="hIn">Dữ liệu đầu vào và tham số</h2></div>
 <div class="grp solo">
-<fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-file"/></svg>Dữ liệu nguồn</legend><div class="g"><label class="tf"><i>File BOM (.xlsx)</i><input type="file" id="fBom" accept=".xlsx"></label>
-<label class="tf"><i>File Gerber / Placement</i><input type="file" id="fGer" accept=".dat,.txt,.csv,.xlsx"></label>
+<fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-file"/></svg>Dữ liệu nguồn</legend><div class="g"><label class="tf"><i>Tệp BOM (.xlsx)</i><input type="file" id="fBom" accept=".xlsx"></label>
+<label class="tf"><i>Tệp Gerber / Placement</i><input type="file" id="fGer" accept=".dat,.txt,.csv,.xlsx"></label>
 <label class="tf"><i>Mã sản phẩm (đặt tên CSV, NC, PD)</i><input id="base"></label>
 <label class="tf"><i>Số máy của Line</i><select id="lineType"><option value="3" selected>3 máy (JV + AV + RG)</option><option value="2">2 máy (AV + RG — không có JV riêng)</option></select></label>
-<label class="tf"><i>File Pitch JV theo điểm gắn (tùy chọn)</i><input type="file" id="fJvPitch" accept=".dat,.txt,.csv,.xlsx"></label></div>
-<p class="mu" id="jvPitchInfo" style="margin:4px 0 0">Nếu cùng mã linh kiện JV có pitch khác nhau theo từng điểm gắn, chọn file jplist (.dat) hoặc bảng (.xlsx) chứa Pitch riêng từng điểm — tool sẽ ưu tiên dùng giá trị này thay cho Pitch cấu hình theo mã.</p>
-<p class="mu" id="lineTypeInfo" style="margin:4px 0 0">Line 2 máy: các mã thuộc máy JV sẽ gộp vào file AV, giữ nguyên toạ độ Gerber gốc (không dịch Pitch/2), và luôn được sắp mount trước toàn bộ mã AV gốc.</p></fieldset>
+<label class="tf"><i>Tệp Pitch JV theo điểm gắn (tùy chọn)</i><input type="file" id="fJvPitch" accept=".dat,.txt,.csv,.xlsx"></label></div>
+<p class="mu" id="jvPitchInfo" style="margin:4px 0 0">Nếu cùng mã linh kiện JV có pitch khác nhau theo từng điểm gắn, chọn tệp jplist (.dat) hoặc bảng (.xlsx) chứa Pitch riêng từng điểm — ứng dụng sẽ ưu tiên dùng giá trị này thay cho Pitch cấu hình theo mã.</p>
+<p class="mu" id="lineTypeInfo" style="margin:4px 0 0">Line 2 máy: các mã thuộc máy JV sẽ gộp vào tệp AV, giữ nguyên tọa độ Gerber gốc (không dịch Pitch/2), và luôn được sắp mount trước toàn bộ mã AV gốc.</p></fieldset>
 </div>
 <details class="adv"><summary>Tham số nâng cao <span class="mu">gốc tọa độ · mã máy MES · slot feeder (đã có giá trị mặc định)</span></summary>
 <div class="grp">
@@ -629,14 +745,14 @@ button:active{transform:scale(.94,.9)}
 <fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg>Tham số PD</legend><div class="g"><label class="tf"><i>Số slot feeder: RG / AV / JV</i><span class="r3"><input id="slotRG" type="number" value="80" aria-label="Slot RG"><input id="slotAV" type="number" value="121" aria-label="Slot AV"><input id="slotJV" type="number" value="121" aria-label="Slot JV"></span></label></div>
 <p class="mu">Tham số tối ưu lộ trình nằm ở Bước 2.</p></fieldset>
 </div></details>
-<div class="bar"><button id="all"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Chạy tất cả (1→5)</button><button class="sec" id="dlall"><svg class="ic " aria-hidden="true"><use href="#i-download"/></svg>Tải mọi file</button><button class="txt" id="clr"><svg class="ic " aria-hidden="true"><use href="#i-trash"/></svg>Xóa kết quả</button><span id="top" class="mu" role="status"></span></div></section>
+<div class="bar"><button id="all"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Chạy tất cả (1→5)</button><button class="sec" id="dlall"><svg class="ic " aria-hidden="true"><use href="#i-download"/></svg>Tải mọi tệp</button><button class="txt" id="clr"><svg class="ic " aria-hidden="true"><use href="#i-trash"/></svg>Xóa kết quả</button><span id="top" class="mu" role="status"></span></div></section>
 <div id="stages"></div></main></div>
 <section id="sizeTab" style="padding:0 16px 48px" hidden aria-label="Tra kích thước linh kiện">
 <div class="tabs" id="szSub" role="tablist" style="padding:0">
 <button class="tabb" role="tab" data-p="one" aria-selected="true">Một mã</button>
 <button class="tabb" role="tab" data-p="many" aria-selected="false">Nhiều mã</button>
 <button class="tabb" role="tab" data-p="man" aria-selected="false">Nhập tay <span class="chip" id="szOvN">0</span></button>
-<button class="tabb" role="tab" data-p="file" aria-selected="false">Chọn file</button>
+<button class="tabb" role="tab" data-p="file" aria-selected="false">Chọn tệp</button>
 <button class="tabb" role="tab" data-p="todo" aria-selected="false">Chưa có size <span class="chip wn" id="szTodoN">0</span></button>
 <button class="tabb" role="tab" data-p="xls" aria-selected="false">Xuất Excel</button></div>
 <div class="card" id="szOne"><label class="tf"><i>Mã linh kiện</i><input id="szQ" autocomplete="off" placeholder="VD 102E 34410 hoặc VE4-0260-221"></label>
@@ -649,33 +765,33 @@ button:active{transform:scale(.94,.9)}
 <div class="bar"><button id="mSave">Lưu</button><span id="mMsg" class="mu" role="status"></span></div>
 <h3 style="margin-top:16px">Các mã đã nhập tay</h3><div class="tw" id="mList"></div></div>
 <div class="card" id="szFile" hidden>
-<div class="sh"><h3 style="margin:0">Cập nhật mã mới từ file MES và PD</h3></div>
-<p class="mu" style="margin:4px 0 0">Chọn file MES, PD máy AV (chia 100) và PD máy RG (chia 10), bấm Đọc file, tick các mã muốn cập nhật. Có thể chọn thêm NC máy AV và NC máy RG: tool ghép Slot trong MES với Z trong NC để lấy Pitch theo mã linh kiện (NC máy AV: W chia 100; NC máy RG: suy từ V, V1 = 2.5, V0 = 5, V2 = 7.5, V3 = 10).</p>
-<div class="g"><label class="tf"><i>File MES (.xls, .xlsx, .csv)</i><input type="file" id="szfMes" multiple accept=".xls,.xlsx,.csv,.txt"></label>
+<div class="sh"><h3 style="margin:0">Cập nhật mã mới từ tệp MES và PD</h3></div>
+<p class="mu" style="margin:4px 0 0">Chọn tệp MES, PD máy AV (chia 100) và PD máy RG (chia 10), bấm Đọc tệp, chọn các mã muốn cập nhật. Có thể chọn thêm NC máy AV và NC máy RG: ứng dụng ghép Slot trong MES với Z trong NC để lấy Pitch theo mã linh kiện (NC máy AV: W chia 100; NC máy RG: suy từ V, V1 = 2.5, V0 = 5, V2 = 7.5, V3 = 10).</p>
+<div class="g"><label class="tf"><i>Tệp MES (.xls, .xlsx, .csv)</i><input type="file" id="szfMes" multiple accept=".xls,.xlsx,.csv,.txt"></label>
 <label class="tf"><i>PD máy AV (chia 100)</i><input type="file" id="szfPdAV" multiple></label>
 <label class="tf"><i>PD máy RG (chia 10)</i><input type="file" id="szfPdRG" multiple></label>
 <label class="tf"><i>NC máy AV (lấy Pitch, tùy chọn)</i><input type="file" id="szfNcAV" multiple accept=".nc,.NC,.txt"></label>
 <label class="tf"><i>NC máy RG (lấy Pitch, tùy chọn)</i><input type="file" id="szfNcRG" multiple accept=".nc,.NC,.txt"></label></div>
 <div class="bar szfBar"><label class="tf"><i>Máy RG trong MES</i><input id="szfMcRG" type="text" inputmode="numeric" placeholder="Tự động"></label>
 <label class="tf"><i>Máy AV trong MES</i><input id="szfMcAV" type="text" inputmode="numeric" placeholder="Tự động"></label>
-<button id="szfRun">Đọc file</button><button class="sec" id="szfAll" hidden>Tích tất cả</button><button class="tonal" id="szfApply" hidden>Cập nhật vào danh sách</button></div>
+<button id="szfRun">Đọc tệp</button><button class="sec" id="szfAll" hidden>Tích tất cả</button><button class="tonal" id="szfApply" hidden>Cập nhật vào danh sách</button></div>
 <p class="mu" id="szfMsg" role="status" style="margin:10px 0 0"></p>
 <div id="szfOut"></div></div>
 <div class="card" id="szTodo" hidden>
 <div class="sz-tools"><input id="szTodoQ" type="search" placeholder="Lọc mã…" aria-label="Lọc mã chưa có size" autocomplete="off"></div>
-<p class="mu" style="margin:0 0 10px">Nhập B và L theo mm (VD 1.60 hoặc 1,60) rồi bấm Lưu. Mã đã lưu sẽ rời khỏi danh sách này.</p>
+<p class="mu" style="margin:0 0 10px">Nhập B và L theo mm (ví dụ 1.60 hoặc 1,60) rồi bấm Lưu. Mã đã lưu sẽ rời khỏi danh sách này.</p>
 <div class="tw" id="szTodoOut"></div></div>
 <div class="card" id="szXls" hidden>
-<div class="sh"><h3 style="margin:0">Xuất file Excel</h3></div>
+<div class="sh"><h3 style="margin:0">Xuất tệp Excel</h3></div>
 <p class="mu" id="szXSum" style="margin:4px 0 0"></p>
 <div class="g" style="gap:8px"><label class="mu" style="display:flex;align-items:center;gap:8px"><input type="radio" name="szXScope" value="all" checked> Tất cả mã đã tổng hợp</label>
-<label class="mu" style="display:flex;align-items:center;gap:8px"><input type="radio" name="szXScope" value="manual"> Chỉ mã nhập tay hoặc cập nhật từ file</label>
+<label class="mu" style="display:flex;align-items:center;gap:8px"><input type="radio" name="szXScope" value="manual"> Chỉ mã nhập tay hoặc cập nhật từ tệp</label>
 <label class="mu" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="szXNoSize" checked> Gồm cả mã chưa có size</label>
 <label class="mu" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="szXVar" checked> Thêm sheet các biến thể size</label></div>
-<div class="bar"><button id="szXGo">Tải file Excel (.xlsx)</button><span id="szXMsg" class="mu" role="status"></span></div></div>
+<div class="bar"><button id="szXGo">Tải tệp Excel (.xlsx)</button><span id="szXMsg" class="mu" role="status"></span></div></div>
 <details class="sz-bk" open><summary style="cursor:pointer;font-weight:500;color:var(--onSurfaceVariant)">Sao lưu / khôi phục dữ liệu nhập tay (<span id="szBkN">0</span> mã)</summary>
-<p class="mu">Size nhập tay, Pitch và Board/Máy chỉ lưu trong trình duyệt này (localStorage). Hãy tải file sao lưu để giữ hoặc chuyển sang máy khác. Khi nhập, dữ liệu được gộp vào bảng hiện có, mã trùng sẽ bị ghi đè.</p>
-<div class="bar"><button class="sm" id="szBkDl">Tải file sao lưu (.json)</button><button class="sm tonal" id="szBkFileBtn">Nhập từ file sao lưu</button><input type="file" id="szBkFile" accept=".json,application/json" hidden><button class="sec sm" id="szBkCopy">Sao chép bản sao lưu</button><button class="sec sm" id="szBkImport">Khôi phục từ ô bên dưới</button></div>
+<p class="mu">Size nhập tay, Pitch và Board/Máy chỉ lưu trong trình duyệt này (localStorage). Hãy tải tệp sao lưu để giữ hoặc chuyển sang máy khác. Khi nhập, dữ liệu được gộp vào bảng hiện có, mã trùng sẽ bị ghi đè.</p>
+<div class="bar"><button class="sm" id="szBkDl">Tải tệp sao lưu (.json)</button><button class="sm tonal" id="szBkFileBtn">Nhập từ tệp sao lưu</button><input type="file" id="szBkFile" accept=".json,application/json" hidden><button class="sec sm" id="szBkCopy">Sao chép bản sao lưu</button><button class="sec sm" id="szBkImport">Khôi phục từ ô bên dưới</button></div>
 <textarea id="szBkText" spellcheck="false" placeholder="Dán bản sao lưu JSON vào đây để khôi phục"></textarea>
 <p class="mu" id="szBkMsg"></p></details>
 <div class="sz-dlg" id="szDlg" hidden>
@@ -689,12 +805,12 @@ button:active{transform:scale(.94,.9)}
 <button class="tabb" role="tab" data-lp="t23" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Line 2 → Line 3</button>
 <button class="tabb" role="tab" data-lp="t32" aria-selected="false"><svg class="ic" aria-hidden="true" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg>Line 3 → Line 2</button>
 </div>
-<p class="mu" style="margin:0 0 16px">Line 2: 2 máy (AV gắn cả linh kiện JV, RG). Line 3: 3 máy riêng (JV, AV, RG). Hỗ trợ file <b>.CSV</b> và <b>.NC</b>. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt, không tải lên máy chủ.</p>
+<p class="mu" style="margin:0 0 16px">Line 2: 2 máy (AV gắn cả linh kiện JV, RG). Line 3: 3 máy riêng (JV, AV, RG). Hỗ trợ tệp <b>.CSV</b> và <b>.NC</b>. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt, không tải lên máy chủ.</p>
 
 <!-- ===== SUB-TAB: Line 2 → Line 3 ===== -->
 <div class="card lxPanel" id="lxT23" aria-labelledby="hLx23">
-<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><h2 id="hLx23">1. File CSV hoặc NC máy AV (line 2) — chứa cả linh kiện JV</h2></div>
-<div class="g" style="margin-top:12px"><label class="tf"><i>Chọn file (.csv hoặc .nc)</i><input type="file" id="f23_file" accept=".csv,.CSV,.nc,.NC"></label></div>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><h2 id="hLx23">1. Tệp CSV hoặc NC máy AV (line 2) — chứa cả linh kiện JV</h2></div>
+<div class="g" style="margin-top:12px"><label class="tf"><i>Chọn tệp (.csv hoặc .nc)</i><input type="file" id="f23_file" accept=".csv,.CSV,.nc,.NC"></label></div>
 <div id="f23_info" class="note" hidden></div>
 </div>
 
@@ -716,8 +832,8 @@ button:active{transform:scale(.94,.9)}
 </div>
 
 <div class="card lxPanel">
-<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span><h2>4. Xuất 3 file</h2></div>
-<div class="bar" style="margin-top:12px"><button class="sec sm" id="f23_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu</button><span class="mu" id="f23_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span><h2>4. Xuất 3 tệp</h2></div>
+<div class="bar" style="margin-top:12px"><button class="sec sm" id="f23_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu…</button><span class="mu" id="f23_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
 <div class="bar" style="margin-top:12px"><button id="f23_runBtn" disabled><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Tách và xuất JV / AV / RG</button></div>
 <div id="f23_err" class="note err" hidden role="alert"></div>
 </div>
@@ -731,10 +847,10 @@ button:active{transform:scale(.94,.9)}
 
 <!-- ===== SUB-TAB: Line 3 → Line 2 ===== -->
 <div class="card lxPanel" id="lxT32" hidden aria-labelledby="hLx32">
-<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><h2 id="hLx32">1. Chọn các file CSV hoặc NC của line 3</h2></div>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></span><h2 id="hLx32">1. Chọn các tệp CSV hoặc NC của line 3</h2></div>
 <div class="g" style="margin-top:12px">
-<label class="tf"><i>File JV (bắt buộc) — .csv hoặc .nc</i><input type="file" id="f32_jv" accept=".csv,.CSV,.nc,.NC"></label>
-<label class="tf"><i>File AV (tùy chọn) — .csv hoặc .nc</i><input type="file" id="f32_av" accept=".csv,.CSV,.nc,.NC"></label>
+<label class="tf"><i>Tệp JV (bắt buộc) — .csv hoặc .nc</i><input type="file" id="f32_jv" accept=".csv,.CSV,.nc,.NC"></label>
+<label class="tf"><i>Tệp AV (tùy chọn) — .csv hoặc .nc</i><input type="file" id="f32_av" accept=".csv,.CSV,.nc,.NC"></label>
 </div>
 <div id="f32_jv_info" class="note" hidden></div>
 <div id="f32_av_info" class="note" hidden></div>
@@ -745,13 +861,13 @@ button:active{transform:scale(.94,.9)}
 <p class="mu" style="margin:8px 0 0;line-height:20px">
 <b>X_AV</b> = Rotation ∈ {0°,180°} → X_JV + Pitch/2 ; ngược lại giữ X<br>
 <b>Y_AV</b> = Rotation ∈ {90°,270°} → Y_JV + Pitch/2 ; ngược lại giữ Y<br>
-JV + AV gộp vào 1 file AV (máy RG không liên quan, không tách/gộp). Định dạng xuất ra giống file JV đầu vào (CSV hoặc NC).</p>
+JV + AV gộp vào 1 tệp AV (máy RG không liên quan, không tách/gộp). Định dạng xuất ra giống tệp JV đầu vào (CSV hoặc NC).</p>
 </div>
 
 <div class="card lxPanel" id="lxT32c" hidden>
-<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span><h2>3. Xuất file AV (line 2)</h2></div>
-<div class="bar" style="margin-top:12px"><button class="sec sm" id="f32_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu</button><span class="mu" id="f32_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
-<div class="bar" style="margin-top:12px"><button id="f32_runBtn" disabled><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Gộp và xuất file AV</button></div>
+<div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span><h2>3. Xuất tệp AV (line 2)</h2></div>
+<div class="bar" style="margin-top:12px"><button class="sec sm" id="f32_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu…</button><span class="mu" id="f32_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
+<div class="bar" style="margin-top:12px"><button id="f32_runBtn" disabled><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Gộp và xuất tệp AV</button></div>
 <div id="f32_err" class="note err" hidden role="alert"></div>
 </div>
 
@@ -765,11 +881,11 @@ JV + AV gộp vào 1 file AV (máy RG không liên quan, không tách/gộp). Đ
 <section id="chkTab" style="padding:0 16px 48px" hidden aria-label="Kiểm tra BOM – MES – NC">
 <div class="card" aria-labelledby="hChk">
 <div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><h2 id="hChk">Kiểm tra BOM – MES – NC</h2></div>
-<p class="mu" style="margin:8px 0 0">Đối chiếu số lượng và vị trí linh kiện giữa BOM, MES và NC. Chọn ít nhất 2 trong 3 loại file. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt, không tải lên máy chủ.</p>
+<p class="mu" style="margin:8px 0 0">Đối chiếu số lượng và vị trí linh kiện giữa BOM, MES và NC. Chọn ít nhất 2 trong 3 loại tệp. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt, không tải lên máy chủ.</p>
 <div class="g" style="margin-top:12px">
 <label class="tf"><i>BOM (.xlsx) <small style="color:var(--onSurfaceVariant)">tùy chọn</small></i><input type="file" id="chk_bom" accept=".xlsx"></label>
 <label class="tf"><i>MES (.xls, .txt, .csv) <small style="color:var(--onSurfaceVariant)">tùy chọn</small></i><input type="file" id="chk_mes" accept=".xls,.txt,.csv"></label>
-<label class="tf"><i>NC (chọn nhiều file) <small style="color:var(--onSurfaceVariant)">tùy chọn</small></i><input type="file" id="chk_nc" accept=".nc,.NC" multiple></label>
+<label class="tf"><i>NC (chọn nhiều tệp) <small style="color:var(--onSurfaceVariant)">tùy chọn</small></i><input type="file" id="chk_nc" accept=".nc,.NC" multiple></label>
 </div>
 <div class="bar" style="margin-top:12px"><button id="chk_run"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Kiểm tra</button><span class="mu" id="chk_msg" role="status"></span></div>
 <div id="chk_err" class="note err" hidden role="alert"></div>
@@ -782,14 +898,14 @@ JV + AV gộp vào 1 file AV (máy RG không liên quan, không tách/gộp). Đ
 <section id="opzTab" style="padding:0 16px 48px" hidden aria-label="Tối ưu thứ tự gắn">
 <div class="card" aria-labelledby="hOpz">
 <div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><h2 id="hOpz">Tối ưu thứ tự gắn</h2></div>
-<p class="mu" style="margin:8px 0 0">Sắp xếp lại thứ tự gắn trong 1 file NC hoặc CSV để quãng đường đầu gắn ngắn nhất (bài toán người bán hàng hở, khoảng cách Chebyshev). Số điểm và dữ liệu từng điểm giữ nguyên, chỉ đổi thứ tự. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt.</p>
+<p class="mu" style="margin:8px 0 0">Sắp xếp lại thứ tự gắn trong 1 tệp NC hoặc CSV để quãng đường đầu gắn ngắn nhất (bài toán người bán hàng hở, khoảng cách Chebyshev). Số điểm và dữ liệu từng điểm giữ nguyên, chỉ đổi thứ tự. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt.</p>
 <div class="g" style="margin-top:12px">
 <label class="tf"><i>Máy</i><select id="opz_mach"><option value="JV">JV</option><option value="AV">AV</option><option value="RG">RG</option></select></label>
-<label class="tf"><i>File (.nc hoặc .csv)</i><input type="file" id="opz_file" accept=".nc,.NC,.csv,.CSV"></label>
+<label class="tf"><i>Tệp (.nc hoặc .csv)</i><input type="file" id="opz_file" accept=".nc,.NC,.csv,.CSV"></label>
 <label class="tf"><i>Chế độ tối ưu</i><select id="opz_mode"><option value="4" selected>Tối đa: 4 vòng tìm kiếm, chạy đến hội tụ (khuyến nghị)</option><option value="1">Chuẩn: 1 vòng, hội tụ nhanh hơn</option></select></label>
 </div>
-<div class="bar" style="margin-top:12px"><button class="sec sm" id="opz_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu</button><span class="mu" id="opz_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
-<div class="bar" style="margin-top:12px"><button id="opz_run"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Tối ưu & xuất file</button><button class="sec" id="opz_stop" disabled>Dừng</button></div>
+<div class="bar" style="margin-top:12px"><button class="sec sm" id="opz_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu…</button><span class="mu" id="opz_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
+<div class="bar" style="margin-top:12px"><button id="opz_run"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Tối ưu và xuất tệp</button><button class="sec" id="opz_stop" disabled>Dừng</button></div>
 <div id="opz_err" class="note err" hidden role="alert"></div>
 <div id="opz_live" hidden style="margin-top:12px"><div class="orow" id="opz_orow"><span class="mk">OPT</span><div class="obar" aria-hidden="true"><i></i></div><span class="pc">0,0%</span><span class="ov">Đang khởi tạo…</span></div></div>
 </div>
@@ -1694,7 +1810,7 @@ $('#szfRun').addEventListener('click',async()=>{const msg=$('#szfMsg'),out=$('#s
   Object.keys(szfCols).forEach(n=>{const c=szfCols[n];dt+='<p class="hint">Cột MES đã nhận ('+esc(n)+'): Slot = '+esc(c.slot)+'; Part = '+esc(c.part)+'; Máy = '+esc(c.mc)+'; Location = '+esc(c.loc)+'</p>';
    if(c.mc==='KHÔNG NHẬN RA')h='<div class="note warn"><span>Không nhận ra cột Máy trong '+esc(n)+', nên cột Máy MES để trống. Hãy báo tên cột máy trong file MES.</span></div>'+h});
   if(szfPlan.length){
-   h+='<div class="tw"><table><thead><tr><th><input type="checkbox" id="szfHead" aria-label="Tích tất cả"></th><th>Mã</th><th>Board</th><th>Máy MES</th><th class="n">B (mm)</th><th class="n">L (mm)</th><th class="n">CHUCK</th><th class="n">Pitch</th><th>Loại</th><th>Slot</th><th>Hiện có</th><th>Trạng thái</th><th>Vị trí</th><th>File PD</th></tr></thead><tbody>';
+   h+='<div class="tw"><table><thead><tr><th><input type="checkbox" id="szfHead" aria-label="Chọn tất cả"></th><th>Mã</th><th>Board</th><th>Máy MES</th><th class="n">B (mm)</th><th class="n">L (mm)</th><th class="n">CHUCK</th><th class="n">Pitch</th><th>Loại</th><th>Slot</th><th>Hiện có</th><th>Trạng thái</th><th>Vị trí</th><th>File PD</th></tr></thead><tbody>';
    szfPlan.forEach((x,i)=>{const mcs=x.mc||'—',pd=x.pdl.length?x.pdl[0]+(x.pdl.length>1?' (+'+(x.pdl.length-1)+')':''):'',bd=x.boards.length?x.boards[0]+(x.boards.length>1?' (+'+(x.boards.length-1)+')':''):'';
     const ckTxt=x.chuck==null?'—':String(x.chuck),ckDiff=x.chuck!=null&&x.curChuck!=null&&x.chuck!==x.curChuck,ptTxt=x.pt==null?'—':fmt(x.pt);
     h+='<tr><td><input type="checkbox" class="szfchk" data-i="'+i+'"'+(x.def?' checked':'')+((x.kind==='same'||x.kind==='diff')&&!x.chg&&!x.metaChg?' disabled':'')+' aria-label="Cập nhật '+esc(x.p)+'"></td>'
@@ -2259,6 +2375,19 @@ f.innerHTML=`<feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserv
 el.style.setProperty('--lgf','url(#'+id+')')}
 let t=0;const ro=new ResizeObserver(es=>{clearTimeout(t);t=setTimeout(()=>es.forEach(e=>{const el=e.target;el.matches('.topbar')?refr(el,26,34):el.matches('.rail')?refr(el,26,30):el.classList.contains('lg-vis')&&refr(el,28,30)}),140)});
 $a('.topbar,.rail,.card').forEach(e=>ro.observe(e));
+})();
+</script>
+<script>
+(function(){
+'use strict';
+/* switch: gán role cho VoiceOver + thuộc tính switch của Safari (haptic gốc) */
+function sw(r){(r||document).querySelectorAll('input[type=checkbox]').forEach(i=>{if(i.closest('td,th')||i.hasAttribute('role'))return;i.setAttribute('role','switch');i.setAttribute('switch','')})}
+sw();let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(sw,80)}).observe(document.body,{childList:true,subtree:true});
+/* segmented control: phím mũi tên / Home / End như native */
+document.addEventListener('keydown',e=>{const tb=e.target.closest&&e.target.closest('[role=tab]');if(!tb)return;
+const k={ArrowRight:1,ArrowLeft:-1,Home:'h',End:'e'}[e.key];if(k===undefined)return;
+const L=[...tb.parentElement.querySelectorAll('[role=tab]')].filter(x=>x.offsetWidth),i=L.indexOf(tb);
+const n=k==='h'?L[0]:k==='e'?L[L.length-1]:L[(i+k+L.length)%L.length];if(n){e.preventDefault();n.focus();n.click()}});
 })();
 </script>
 </body></html>
