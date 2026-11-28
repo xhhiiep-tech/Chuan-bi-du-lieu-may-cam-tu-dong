@@ -713,6 +713,32 @@ select option::checkmark{color:var(--primary);font-weight:700}
 select option:hover::checkmark,select option:focus-visible::checkmark{color:#fff}
 }
 @media(prefers-reduced-motion:reduce){select::picker(select){transition:none}}
+
+/* ===== v11: Apple HIG: kính (Liquid Glass) chỉ cho lớp điều hướng; nội dung là bề mặt đặc; nền trung tính ===== */
+:root{--card-bg:#1C1C1E;--card-bd:rgba(255,255,255,.09);--inset:#2C2C2E;--card-sh:0 1px 2px rgba(0,0,0,.28);
+--o1:rgba(110,114,145,.20);--o2:rgba(150,112,225,.12);--o3:rgba(255,70,110,.06);--o4:rgba(255,159,10,.05)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--card-bg:#FFFFFF;--card-bd:rgba(60,60,67,.10);--inset:#F2F2F7;--card-sh:0 1px 2px rgba(0,0,0,.05),0 0 0 .5px rgba(60,60,67,.05);
+--o1:rgba(175,175,205,.26);--o2:rgba(191,90,242,.08);--o3:rgba(255,55,95,.06);--o4:rgba(255,159,10,.08)}}
+:root[data-theme=light]{--card-bg:#FFFFFF;--card-bd:rgba(60,60,67,.10);--inset:#F2F2F7;--card-sh:0 1px 2px rgba(0,0,0,.05),0 0 0 .5px rgba(60,60,67,.05);
+--o1:rgba(175,175,205,.26);--o2:rgba(191,90,242,.08);--o3:rgba(255,55,95,.06);--o4:rgba(255,159,10,.08)}
+
+/* Nền: bỏ vòng tròn + lưới chấm, chỉ còn vệt màu rất nhẹ */
+.lg-bg b{display:none}
+
+/* Card = lớp nội dung: màu đặc, không blur, không khúc xạ, không vệt sáng bám chuột */
+.card{background:var(--card-bg);-webkit-backdrop-filter:none;backdrop-filter:none;border:.5px solid var(--card-bd);box-shadow:var(--card-sh)}
+.card.step:has(.sh .chip.ok){box-shadow:var(--card-sh),inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,transparent)}
+.card.step:has(.sh .chip.wn){box-shadow:var(--card-sh),inset 0 0 0 1.5px color-mix(in srgb,var(--warn,var(--onWarnC)) 60%,transparent)}
+.sz-dlg .card{box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 0 .5px var(--card-bd)}
+label.tf>i{background:var(--card-bg)}
+
+/* Bề mặt lồng bên trong card: một bậc sáng/tối hơn card (secondary grouped) */
+.card .live,.card pre.pv,.card .tw{background:var(--inset);border:0}
+.card fieldset.fs,.card details.adv{background:var(--inset)}
+.card .tw{border-radius:var(--r-md)}
+th{background:var(--card-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+.card .live th,.card .tw th{background:var(--inset)}
+.card .tag,.card .sz-badge{background:var(--fill2);color:var(--onSurface)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
@@ -2394,7 +2420,7 @@ let R=128,G=128;if(d>=0&&d<bz){const t=1-d/bz,m=t*t;let nx,ny;if(qx>0&&qy>0){nx=
 R=128+127*nx*Math.sign(px)*m;G=128+127*ny*Math.sign(py)*m}
 const i=(y*cw+x)*4;D[i]=R;D[i+1]=G;D[i+2]=128;D[i+3]=255}
 cx.putImageData(im,0,0);return cv.toDataURL()}
-function refr(el,bz,S){if(!SUP)return;const b=el.getBoundingClientRect(),w=Math.round(b.width/4)*4,h=Math.round(b.height/4)*4;if(w<8||h<8)return;
+function refr(el,bz,S){if(!SUP||!el.matches('.topbar'))return;const b=el.getBoundingClientRect(),w=Math.round(b.width/4)*4,h=Math.round(b.height/4)*4;if(w<8||h<8)return;
 const key=w+'x'+h;if(el._lgk===key)return;el._lgk=key;const id=el._lgid||(el._lgid='lgf'+(++n));
 const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||0,w/2,h/2),u=map(w,h,r,Math.min(bz,Math.min(w,h)/2));
 let f=document.getElementById(id);if(!f){f=document.createElementNS(NS,'filter');f.id=id;f.setAttribute('filterUnits','userSpaceOnUse');f.setAttribute('color-interpolation-filters','sRGB');defs.appendChild(f)}
