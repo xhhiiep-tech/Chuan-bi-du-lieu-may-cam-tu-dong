@@ -1520,7 +1520,7 @@ function exportChk(r){const wb=XLSX.utils.book_new();XLSX.utils.book_append_shee
 
 /* ===== Điều phối, xem / tải file trung gian ===== */
 const TITLES=['Hợp nhất dữ liệu: BOM + Gerber → CSV theo máy','Tối ưu hóa lộ trình gắn','Xuất chương trình máy: NC + PD','Xuất dữ liệu MES','Kiểm chứng chéo: BOM – MES – NC'],RUN={1:run1,2:run2,3:run3,4:run4,5:run5};
-const SHORT=['Hợp nhất dữ liệu','Tối ưu lộ trình','Sinh NC / PD','Xuất dữ liệu MES','Kiểm chứng'],OUTS=['CSV AV · JV · RG','CSV đã tối ưu','NC · PD','MES (TSV)','Báo cáo đối chiếu'];
+const SHORT=['Hợp nhất dữ liệu','Tối ưu lộ trình','Xuất NC / PD','Xuất dữ liệu MES','Kiểm chứng'],OUTS=['CSV AV · JV · RG','CSV đã tối ưu','NC · PD','MES (TSV)','Báo cáo đối chiếu'];
 const DESC=['Phân loại linh kiện theo máy AV / JV / RG, áp dụng hiệu chỉnh gốc tọa độ và dịch Pitch/2 cho JV. Đầu vào: BOM, Gerber. Đầu ra: một CSV cho mỗi máy.',
  'Sắp xếp lại thứ tự gắn để quãng đường đầu gắn ngắn nhất (bài toán người bán hàng hở, khoảng cách Chebyshev từ gốc máy). Số điểm và dữ liệu từng điểm giữ nguyên; chỉ đổi thứ tự.',
  'Chuyển CSV đã tối ưu thành chương trình máy: NC (tọa độ, mã T, V, W) và PD (bảng slot feeder theo ZNo).',
