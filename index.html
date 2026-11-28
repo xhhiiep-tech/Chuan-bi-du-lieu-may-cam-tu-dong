@@ -690,6 +690,29 @@ input[type=file]{font-size:13px;letter-spacing:-.008em;color:var(--onSurfaceVari
 button:focus-visible,a:focus-visible,summary:focus-visible,.tabb:focus-visible,input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 32%,transparent);outline-offset:0}
 .rail a:focus-visible,#rail a:focus-visible{outline-width:2px;outline-offset:-1px}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 3px rgba(0,0,0,.05)}
+
+/* ===== v10.3: danh sách thả xuống tùy biến (Chrome/Edge 135+): bo góc, kính mờ, điểm nhấn xanh như menu macOS ===== */
+@supports (appearance:base-select){
+select,select::picker(select){appearance:base-select}
+select::picker-icon{display:none}
+select:open{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+select::picker(select){box-sizing:border-box;min-width:anchor-size(width);margin-block:6px;padding:6px;
+border:1px solid var(--gb);border-radius:14px;corner-shape:squircle;
+background:color-mix(in srgb,var(--scLow) 80%,transparent);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+box-shadow:0 16px 48px rgba(0,0,0,.28),inset 0 1px 0 var(--hl);
+opacity:0;transform:scale(.96) translateY(-6px);transform-origin:top center;
+transition:opacity .18s ease,transform .4s cubic-bezier(.34,1.35,.64,1),overlay .4s allow-discrete,display .4s allow-discrete}
+select::picker(select):popover-open{opacity:1;transform:none}
+@starting-style{select::picker(select):popover-open{opacity:0;transform:scale(.96) translateY(-6px)}}
+select option{display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 12px;border:0;border-radius:9px;
+font:500 15px/20px var(--font-ui);letter-spacing:-.016em;color:var(--onSurface);background:transparent;cursor:default}
+select option:hover,select option:focus-visible{background:var(--primary);color:#fff;outline:none}
+select option:checked{background:transparent;font-weight:600}
+select option:checked:hover,select option:checked:focus-visible{background:var(--primary)}
+select option::checkmark{color:var(--primary);font-weight:700}
+select option:hover::checkmark,select option:focus-visible::checkmark{color:#fff}
+}
+@media(prefers-reduced-motion:reduce){select::picker(select){transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
