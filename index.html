@@ -685,6 +685,11 @@ details.adv>summary::before{width:7px;height:7px;border-width:0 1.8px 1.8px 0;bo
 /* ===== v10.1: ô chọn tệp hiển thị đủ chữ, cột nhập rộng hơn ===== */
 .g{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 input[type=file]{font-size:13px;letter-spacing:-.008em;color:var(--onSurfaceVariant);text-overflow:ellipsis;overflow:hidden;padding:5px 10px}
+
+/* ===== v10.2: vòng focus mảnh và nhạt hơn ===== */
+button:focus-visible,a:focus-visible,summary:focus-visible,.tabb:focus-visible,input[type=checkbox]:focus-visible,input[type=radio]:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 32%,transparent);outline-offset:0}
+.rail a:focus-visible,#rail a:focus-visible{outline-width:2px;outline-offset:-1px}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent),inset 0 1px 3px rgba(0,0,0,.05)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
