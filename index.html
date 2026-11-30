@@ -2312,35 +2312,31 @@ function lxPreviewNC(title,lines){
   const vn=(v,d=1)=>Number(v).toFixed(d),grp=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   let OPZ_RESULT=null,OPZ_STOPF=null,OPZ_DIR=null;
 
-  /* Định dạng dòng NC thật: N<seq>/<g1>G<g2>M<code>T<code>X<x>Y<y>Z<z>V<v>W<w>L<ref...>
-     g1=0 nghĩa là dòng điểm gắn (có thể tối ưu thứ tự); g1=1 là dòng di chuyển/khác, giữ nguyên vị trí. */
-  const OPZ_NC_RX=/^N\d+\/(\d)G\d+M\d+T\d+X([+-]\d+)Y([+-]\d+)Z[+-]?\d+V\d+W[+-]\d+L/;
+  /* Định dạng dòng NC thật: N<seq>/<skip>G<g>M<code>T<code>X<x>Y<y>Z<z>V<v>W<w>L<ref...>
+     Chỉ dòng /0 + G0 là điểm gắn được tối ưu thứ tự. Dòng /7 (skip) và dòng G1 (vd G1M000) giữ nguyên vị trí. */
+  const OPZ_NC_RX=/^N\d+\/0G0M\d+T\d+X([+-]\d+)Y([+-]\d+)Z[+-]?\d+V\d+W[+-]\d+L/;
 
-  /* Tách file NC thành: các dòng đầu (trước điểm gắn đầu tiên), các dòng điểm gắn (data, có thể sắp lại),
-     các dòng cuối (sau điểm gắn cuối cùng). pts dùng g=T-code (2 ký tự sau T) để nhóm theo góc xoay cho máy JV. */
+  /* Tách file NC: data = các dòng được sắp lại, at = vị trí dòng của chúng trong file.
+     Mọi dòng khác đứng yên tại chỗ. pts dùng g=T-code để nhóm theo góc xoay cho máy JV. */
   function opzParseNC(text){
     const nl=text.includes('\r\n')?'\r\n':'\n';
     const lines=text.split(/\r\n|\n/);
     const trailingBlank=lines.length>0&&lines[lines.length-1]==='';
     const body=trailingBlank?lines.slice(0,-1):lines;
-    const data=[],pts=[],headFixed=[],tailFixed=[];let seenData=false;
-    for(const ln of body){
-      const m=OPZ_NC_RX.exec(ln);
-      if(m&&m[1]==='0'){
-        seenData=true;data.push(ln);
-        const tCode=(ln.match(/T(\d+)X/)||[])[1]||'0';
-        pts.push({g:tCode,x:parseInt(m[2],10),y:parseInt(m[3],10)});
-      }else{
-        if(!seenData)headFixed.push(ln);else tailFixed.push(ln);
-      }
-    }
-    if(!pts.length)throw new Error('Không tìm thấy dòng điểm gắn (nhóm 0, G0) hợp lệ trong file NC.');
-    return{kind:'nc',nl,data,pts,headFixed,tailFixed,trailingBlank};
+    const data=[],pts=[],at=[];
+    body.forEach((ln,i)=>{
+      const m=OPZ_NC_RX.exec(ln);if(!m)return;
+      at.push(i);data.push(ln);
+      const tCode=(ln.match(/T(\d+)X/)||[])[1]||'0';
+      pts.push({g:tCode,x:parseInt(m[1],10),y:parseInt(m[2],10)});
+    });
+    if(!pts.length)throw new Error('Không tìm thấy dòng điểm gắn (/0, G0) hợp lệ trong file NC.');
+    return{kind:'nc',nl,body,data,pts,at,trailingBlank};
   }
   function opzRebuildNC(P,ordered){
-    const reordered=ordered.map(i=>P.data[i]);
-    let n=1;const renumber=ln=>ln.replace(/^N\d+/,'N'+String(n++).padStart(4,'0'));
-    const out=[...P.headFixed.map(renumber),...reordered.map(renumber),...P.tailFixed.map(renumber)];
+    const body=P.body.slice();
+    P.at.forEach((pos,k)=>{body[pos]=P.data[ordered[k]]});
+    const out=body.map((ln,i)=>ln.replace(/^N\d+/,'N'+String(i+1).padStart(4,'0')));
     return out.join(P.nl)+(P.trailingBlank?P.nl:'');
   }
 
