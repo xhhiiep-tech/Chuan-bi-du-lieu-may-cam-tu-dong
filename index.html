@@ -2375,7 +2375,8 @@ function lxPreviewNC(title,lines){
       const r=await OPT_FACTORY().optimize({pts:P.pts},machine,{sec:0,effort,shouldStop:()=>stopped,onProgress:opzUpd});
       live.hidden=true;
       const outText=opzBuildOut(P,r.ordered);
-      const outName=f.name.replace(/\.[^.]+$/,'')+'_optimized'+(isCsv?'.csv':'.nc');
+      const origExt=(f.name.match(/\.[^.]+$/)||['.nc'])[0]; // giữ nguyên đuôi gốc (vd .NC hoa vẫn ra .NC, .nc thường vẫn ra .nc)
+      const outName=f.name.replace(/\.[^.]+$/,'')+'_optimized'+origExt;
       // .nc PHẢI xuất ASCII/Latin-1 đơn byte, không BOM, giống hệt định dạng file .NC gốc của máy.
       // .csv vẫn giữ UTF-8 + BOM để Excel đọc đúng tiếng Việt khi mở trực tiếp.
       const blob=isCsv?new Blob(['\uFEFF'+outText],{type:'text/plain;charset=utf-8'}):(()=>{const bytes=new Uint8Array(outText.length);for(let i=0;i<outText.length;i++)bytes[i]=outText.charCodeAt(i)&0xFF;return new Blob([bytes],{type:'text/plain'})})();
