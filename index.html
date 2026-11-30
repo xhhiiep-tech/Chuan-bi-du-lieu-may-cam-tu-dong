@@ -1002,12 +1002,12 @@ const PREFIX_RULES=[{p:['VR5-','VR8-2440-','VR8-3100-'],m:'av',pitch:5,thick:.5,
 const DEFAULT_ZNO={'KE1-7022-099A':121,'KE1-8036-099A':121,'VR8-2440-102':1,'VR5-3680-102':1,'VR8-3100-102':1,'VR8-2990-303':17,'VR8-2990-202':18};
 /* Bảng part→máy rút từ MES thật (121 part, 0 xung đột). Ưu tiên hơn luật tiền tố. Part lạ: chọn tay rồi bổ sung vào đây. */
 const PART_MACHINE={"102E 34410":"rg","102E 34900":"rg","102E 36510":"rg","102E 37870":"rg","102E 37970":"rg","102E 37990A":"rg","102E 38010":"rg","102E 38680":"rg","102E 39200":"rg","102E 39230":"rg","102E 39730":"rg","102E 39740":"rg","102E 39750":"rg","102ES38700":"rg","103E 43220":"av","103E 46520":"av","103E 48950":"av","103E 48990B":"rg","103E 49110":"av","103E 50980":"rg","103E 51710":"rg","103E 51760":"av","103E 52570":"av","103E 52580":"av","103E 52590":"av","103E 52600":"av","103E 52610":"av","103E 52620":"av","103E 52630":"av","103E 53140":"rg","103E 53150":"rg","107E 32300":"av","107E 33740":"av","108E 08240":"rg","137E 35950":"rg","142E 05510":"rg","1N4005S-E-N-GW-R":"av","6A4578001":"av","902W 28238":"rg","902W 28281":"rg","A62126001":"av","A62249001A":"jv","A62276001":"av","CK45-R3AD471K-VR-R":"rg","CK45-R3DD221K-VR-R":"rg","D00SD9001":"jv","D01RZF001":"av","D023GR001":"av","FXH-OJW00002":"jv","HER108-E-N-GW-R":"av","HF70BTS3.5X6B-R":"av","KE1-7022-099A":"jv","KTA1281-Y-AT-P-R":"rg","MSTRB2R5AR-T-R":"rg","MSTRB4AR-T-R":"rg","MSTRB6R3AR-T-R":"rg","NIC-OJW00001":"jv","P6KE170A-A5-GA-R":"av","RFZP50ST5A101J-R":"av","RK2-3669-000":"rg","RSM01WST5A820J-R":"av","RWF02WST5AR22J-R":"av","UC4160000":"jv","UG3614000B":"av","UHD1V151MPD1TA-R":"rg","UHV1A152MPD1TD-R":"rg","UHV1V102MHD1TO-R":"rg","UPJ1H100MDD1TA-R":"rg","UPJ1V220MDD1TD-R":"rg","VC9-6010-000":"rg","VC9-6353-000":"rg","VC9-6434-000":"rg","VC9-6581-000":"rg","VE3-3760-477":"rg","VE3-8170-476":"rg","VE4-0260-221":"rg","VE4-1480-472":"rg","VE4-1490-331":"rg","VE4-1720-222":"rg","VE4-4560-128":"rg","VE4-8280-222":"rg","VE4-8280-332":"rg","VE4-8550-102":"rg","VE4-8610-102":"rg","VE4-8610-332":"rg","VE4-9270-222":"rg","VE4-9640-151":"rg","VE4-9640-221":"rg","VE5-0010-101":"rg","VE5-2340-102":"rg","VE5-4290-470":"rg","VE5-7480-477":"rg","VE5-7840-476":"rg","VR8-2530-205":"av","VR8-3190-155":"av","VR8-7350-689":"av","VX1-0170-188":"av","VX1-2030-102":"av","VX1-2380-560":"av","VX1-2380-689":"av","VX1-2390-100":"av","VX1-2390-470":"av","VX1-5090-118":"av","VX1-5090-138":"av","WA1-1435-000":"av","WA1-1619-000":"av","WA1-1789-000":"av","WA1-7112-000":"av","WA1-7555-000":"av","WA1-7752-000":"av","WA1-8087-000":"av","WA1-8316-000":"av","WD8-5259-000D":"rg","WD8-5260-000D":"rg","WD9-5147-000":"rg","WD9-5191-000":"rg","WD9-5216-000":"rg","WE8-7684-000":"rg","Y01501611":"jv","Y44711591A":"av","YC1011001B":"av"};
-const MACH_PARAM={"av":{"pitch":5,"thick":0.5,"lead":0.5},"jv":{"pitch":10,"thick":0.5,"lead":0.5},"rg":{"pitch":5,"thick":0,"lead":0}};
+const MACH_PARAM={"av":{"thick":0.5,"lead":0.5},"jv":{"thick":0.5,"lead":0.5},"rg":{"thick":0,"lead":0}};
 /* Du phong theo tien to ky tu cua Ten diem gan (designator) khi KHONG tra duoc may theo ma linh kien.
    Thu tu dai->ngan de uu tien dung (vd. "RJ" phai khop truoc "R", "JPW"/"JP" truoc "J"). Nguon: xac nhan thuc te cua nguoi dung. */
 const DESIG_PREFIX=[['JPW','jv'],['ZNR','rg'],['RJ','jv'],['JP','jv'],['CR','av'],['AL','av'],['TH','rg'],['FG','rg'],['VZ','rg'],['FH','rg'],['FU','rg'],['SA','rg'],['VR','rg'],['PT','rg'],['NF','rg'],['J','jv'],['D','av'],['R','av'],['L','av'],['X','av'],['C','rg'],['F','rg'],['Q','rg']];
 function desigMachine(comp){const ds=compDesig[comp]||[];for(const d of ds){const m=String(d).match(/^[A-Za-z]+/);if(!m)continue;const letters=m[0].toUpperCase();for(const[p,mach]of DESIG_PREFIX)if(letters.startsWith(p))return mach}return''}
-function autoAssign(comp){const cu=comp.toUpperCase();{const k=cu.replace(/:.*$/,'').trim(),m=PART_MACHINE[k];if(m){const q=MACH_PARAM[m];return{machine:m,pitch:q.pitch,thick:q.thick,maxHeight:'',lead:q.lead,pushHeight:0,yOffset:0}}}for(const r of PREFIX_RULES)for(const p of r.p)if(cu.startsWith(p.toUpperCase()))return{machine:r.m,pitch:r.pitch,thick:r.thick,maxHeight:'',lead:r.lead,pushHeight:0,yOffset:0};const dm=desigMachine(comp);if(dm){const q=MACH_PARAM[dm];return{machine:dm,pitch:q.pitch,thick:q.thick,maxHeight:'',lead:q.lead,pushHeight:0,yOffset:0}}return{machine:'',pitch:5,thick:.5,maxHeight:'',lead:.5,pushHeight:0,yOffset:0}}
+function autoAssign(comp){const cu=comp.toUpperCase();{const k=cu.replace(/:.*$/,'').trim(),m=PART_MACHINE[k];if(m){const q=MACH_PARAM[m];return{machine:m,pitch:0,thick:q.thick,maxHeight:'',lead:q.lead,pushHeight:0,yOffset:0}}}for(const r of PREFIX_RULES)for(const p of r.p)if(cu.startsWith(p.toUpperCase()))return{machine:r.m,pitch:r.pitch,thick:r.thick,maxHeight:'',lead:r.lead,pushHeight:0,yOffset:0};const dm=desigMachine(comp);if(dm){const q=MACH_PARAM[dm];return{machine:dm,pitch:0,thick:q.thick,maxHeight:'',lead:q.lead,pushHeight:0,yOffset:0}}return{machine:'',pitch:0,thick:.5,maxHeight:'',lead:.5,pushHeight:0,yOffset:0}}
 let znoSeq={av:1,rg:17},USED_ZNO_BY_MACH={av:new Set(),jv:new Set(),rg:new Set()};
 /* Bat dau AV tu 1, RG tu 17. Chi bo qua ZNo cua cac part co san trong DEFAULT_ZNO NEU part do co trong BOM hien tai. */
 function defaultZno(comp){const cu=comp.toUpperCase().replace(/:.*$/,'').trim();for(const[k,v]of Object.entries(DEFAULT_ZNO))if(cu===k.toUpperCase())return v;for(const k of Object.keys(DEFAULT_ZNO).sort((a,b)=>b.length-a.length))if(cu.startsWith(k.toUpperCase()))return DEFAULT_ZNO[k];return null}
@@ -1067,7 +1067,10 @@ let SIZE_OV={},SIZE_PITCH={},SIZE_META={};
 const sizeKey=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 function loadSizeOv(){try{const v=localStorage.getItem('sizeOverrides_v1');SIZE_OV=v?JSON.parse(v)||{}:{}}catch(_){SIZE_OV={}}try{const v=localStorage.getItem('sizePitch_v1');SIZE_PITCH=v?JSON.parse(v)||{}:{}}catch(_){SIZE_PITCH={}}try{const v=localStorage.getItem('sizeMeta_v1');SIZE_META=v?JSON.parse(v)||{}:{}}catch(_){SIZE_META={}}}
 function sizeOf(c){const k=sizeKey(c),o=SIZE_OV[k];if(o&&o.b>0&&o.l>0)return{b:o.b/100,l:o.l/100,n:1,src:'nhập tay',chuck:o.chuck};const r=SIZE_DB[k];return r?{b:r[0],l:r[1],n:r[2],src:'bảng tra'}:null}
-function applySize(c,o){if(!o||(o.machine!=='av'&&o.machine!=='rg'))return false;const s=sizeOf(c),pt=SIZE_PITCH[sizeKey(c)];if(pt&&pt.pitch>0)o.pitch=pt.pitch;if(!s)return!!(pt&&pt.pitch>0);const sw=$('#swapBL')&&$('#swapBL').checked,b=sw?s.l:s.b,l=sw?s.b:s.l;
+/* Máy không có Pitch mặc định. Pitch chuẩn: bảng Pitch đã lưu, hoặc luật theo tiền tố mã; không có thì để trống (0). Giá trị người dùng sửa tay (pitchManual) được giữ nguyên. */
+const stdPitch=(c,m)=>{const t=SIZE_PITCH[sizeKey(c)];if(m!=='jv'&&t&&t.pitch>0)return t.pitch;const a=autoAssign(c);return a.machine===m?a.pitch:0};
+function syncPitch(c,o){if(o&&(o.machine==='av'||o.machine==='rg')&&!o.pitchManual)o.pitch=stdPitch(c,o.machine)}
+function applySize(c,o){if(!o||(o.machine!=='av'&&o.machine!=='rg'))return false;const s=sizeOf(c),pt=SIZE_PITCH[sizeKey(c)];if(pt&&pt.pitch>0&&!o.pitchManual)o.pitch=pt.pitch;if(!s)return!!(pt&&pt.pitch>0);const sw=$('#swapBL')&&$('#swapBL').checked,b=sw?s.l:s.b,l=sw?s.b:s.l;
  if(o.machine==='av'){o.thick=b;o.lead=l;if(s.chuck!=null)o.chuck=s.chuck}else{o.maxHeight=fmt(b);o.pushHeight=l}return true}
 /* Bước 1: mã chưa có trong bảng tra mà người dùng nhập tay THICK/LEAD (AV) hoặc MAX H/PUSH H (RG) → tự lưu vào tab Tra kích thước */
 function stepSizeSave(t){const m=String(t.className||'').match(/\bi_(thick|lead|maxHeight|pushHeight)\b/);if(!m)return;const tr=t.closest('tr[data-comp]');if(!tr)return;
@@ -1108,14 +1111,14 @@ function renderCfg(){const dups=zDups(),dc=new Set(Object.values(dups).flat());
    if(k==='chuck'){if(g.machine!=='av')return'<td class="mu">—</td>';
     return`<td><select class="i_chuck">${['0','1','2','3'].map(v=>`<option value="${v}"${String(g.chuck||0)===v?' selected':''}>${v}</option>`).join('')}</select></td>`}
    if(isJv&&k==='pitch')return'<td class="mu">theo điểm gắn ↓</td>';
-   return`<td><input class="i_${k}" value="${esc(g[k])}"${k==='maxHeight'?'':' type="number" step="any"'}></td>`}).join('')+'</tr>';
+   return`<td><input class="i_${k}" value="${esc(k==='pitch'&&!g[k]?'':g[k])}"${k==='maxHeight'?'':' type="number" step="any"'}></td>`}).join('')+'</tr>';
   if(!isJv)return mainRow;
-  const subRows=ds.map(d=>`<tr data-desig-of="${esc(c)}" data-desig="${esc(d)}" class="jvSub"><td></td><td class="dl">↳ ${esc(d)}</td><td></td><td></td><td><input class="i_dpitch" value="${esc(pitchForDesig(c,d))}" type="number" step="any"></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
+  const subRows=ds.map(d=>`<tr data-desig-of="${esc(c)}" data-desig="${esc(d)}" class="jvSub"><td></td><td class="dl">↳ ${esc(d)}</td><td></td><td></td><td><input class="i_dpitch" value="${esc(pitchForDesig(c,d)||'')}" type="number" step="any"></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
   return mainRow+subRows}).join('');
  $('#cfgN').textContent=compOrder.length;updateSizeInfo()}
 function readCfg(){document.querySelectorAll('#cfgBody tr[data-comp]').forEach(tr=>{const c=tr.dataset.comp,el=k=>tr.querySelector('.i_'+k),q=k=>{const e=el(k);return e?e.value:''},oldPitch=cfg[c]?cfg[c].pitch:0;
- cfg[c]={machine:tr.querySelector('select').value,zno:parseInt(q('zno'))||0,pitch:el('pitch')?(parseFloat(q('pitch'))||0):oldPitch,thick:parseFloat(q('thick'))||0,maxHeight:q('maxHeight').trim(),lead:parseFloat(q('lead'))||0,pushHeight:parseFloat(q('pushHeight'))||0,chuck:el('chuck')?(parseInt(q('chuck'))||0):((cfg[c]&&cfg[c].chuck)||0),yOffset:autoAssign(c).yOffset}});
- document.querySelectorAll('#cfgBody tr.jvSub').forEach(tr=>{const d=tr.dataset.desig,inp=tr.querySelector('.i_dpitch');if(!inp)return;const v=parseFloat(inp.value);if(!isNaN(v))cfgPitchByDesig[d]=v})}
+ cfg[c]={pitchManual:!!(cfg[c]&&cfg[c].pitchManual),machine:tr.querySelector('select').value,zno:parseInt(q('zno'))||0,pitch:el('pitch')?(parseFloat(q('pitch'))||0):oldPitch,thick:parseFloat(q('thick'))||0,maxHeight:q('maxHeight').trim(),lead:parseFloat(q('lead'))||0,pushHeight:parseFloat(q('pushHeight'))||0,chuck:el('chuck')?(parseInt(q('chuck'))||0):((cfg[c]&&cfg[c].chuck)||0),yOffset:autoAssign(c).yOffset}});
+ document.querySelectorAll('#cfgBody tr.jvSub').forEach(tr=>{const d=tr.dataset.desig,inp=tr.querySelector('.i_dpitch');if(!inp)return;const v=parseFloat(inp.value);if(v>0)cfgPitchByDesig[d]=v;else delete cfgPitchByDesig[d]})}
 const MF=[['xOff','X Offset'],['px','Prog Offset X'],['py','Prog Offset Y'],['tact','Tact'],['ins','INS LEVEL'],['pt','Pattern Type'],['mo','Mount Order']];
 function buildMs(){$('#machGrid').innerHTML=['av','jv','rg'].map(k=>`<div><b>${MD[k].name}</b>`+MF.map(([f,l])=>`<label class="tf"><i>${l}</i><input id="m_${k}_${f}" value="${ms[k][f]}"></label>`).join('')+'</div>').join('')}
 function readMs(){['av','jv','rg'].forEach(k=>{const v=f=>$(`#m_${k}_${f}`).value,m=ms[k];m.xOff=parseFloat(v('xOff'))||0;m.px=parseFloat(v('px'))||0;m.py=parseFloat(v('py'))||0;m.tact=parseFloat(v('tact'))||3;m.ins=parseFloat(v('ins'))||3;m.pt=v('pt')||'P1';m.mo=v('mo')||'Auto'})}
@@ -1128,23 +1131,24 @@ function buildCsvRows(k,rows){const m=ms[k],L=m.label,all=[];
  return all}
 const rowsToCsv=d=>[CSV_HEADER,...d].map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
 async function run1(){const fb=$('#fBom').files[0],fg=$('#fGer').files[0];if(!fb||!fg)throw new Error('Chọn đủ 2 file: BOM và Gerber.');
- if(!compOrder.length)await loadBom(fb);readMs();readCfg();renderCfg();
+ if(!compOrder.length)await loadBom(fb);readMs();readCfg();compOrder.forEach(c=>syncPitch(c,cfg[c]));renderCfg();
  const gm=fg.name.toLowerCase().endsWith('.xlsx')?gerberXlsx(await fg.arrayBuffer()):gerberText(await fg.text());
  const fJp=$('#fJvPitch').files[0];let jpInfo=null;if(fJp){const r=await parseJvPitchFile(fJp);jvPitchMap=r.map;jpInfo={count:r.count}}
  const gOx=parseFloat($('#gOx').value)||0,gOy=parseFloat($('#gOy').value)||0,gSign=$('#gSign').value==='+'?1:-1;
  if(gOx||gOy)Object.values(gm).forEach(hits=>hits.forEach(h=>{h.x=+(h.x+gSign*gOx).toFixed(6);h.y=+(h.y+gSign*gOy).toFixed(6)}));
  const lineType=$('#lineType').value,is2m=lineType==='2';
- const A=[],J=[],R=[],miss=[],jw=[],jvFromFile=[],jvFromCfg=[],jvMergedDesigs=[],oddPitch=new Set(),dbg=[['Designator','X gốc','Y gốc','Rot','Pitch','Nguồn Pitch','Cách tính','X xuất','Y xuất']],done=new Set(),base=baseName();
+ const A=[],J=[],R=[],miss=[],jw=[],jvFromFile=[],jvFromCfg=[],jvMergedDesigs=[],oddPitch=new Set(),savedPitch=new Set(),noPitch=new Set(),dbg=[['Designator','X gốc','Y gốc','Rot','Pitch','Nguồn Pitch','Cách tính','X xuất','Y xuất']],done=new Set(),base=baseName();
  Object.keys(partMap).sort(natCmp).forEach(d=>{if(done.has(d))return;done.add(d);const comp=partMap[d]||'',c=cfg[comp];
   if(!c||!c.machine){miss.push(`${d}: mã ${comp||'?'} chưa phân máy`);return}
   const hits=gm[d];if(!hits||!hits.length){miss.push(d+': không có toạ độ trong Gerber');return}
   const isJvOrigin=c.machine==='jv',mergeJv=isJvOrigin&&is2m;
-  if(!isJvOrigin&&c.pitch!==MACH_PARAM[c.machine].pitch)oddPitch.add(`${comp} (Pitch=${fmt(c.pitch)}, mặc định ${MACH_PARAM[c.machine].pitch})`);
+  if(!isJvOrigin){const std=stdPitch(comp,c.machine),t=SIZE_PITCH[sizeKey(comp)];if(std&&c.pitch>0&&c.pitch!==std)oddPitch.add(`${comp} (đang ${fmt(c.pitch)}, chuẩn ${fmt(std)})`);else if(t&&t.pitch>0&&c.pitch===t.pitch)savedPitch.add(`${comp}=${fmt(t.pitch)}`)}
   let pitch=c.pitch,pitchSrc='cấu hình theo mã';
-  if(isJvOrigin&&!mergeJv){const dp=cfgPitchByDesig[d],fp=jvPitchMap[d.toUpperCase()];
+  if(isJvOrigin){const dp=cfgPitchByDesig[d],fp=jvPitchMap[d.toUpperCase()];
    if(dp!=null){pitch=dp;pitchSrc='bảng cấu hình (điểm gắn)';jvFromFile.push(d)}
    else if(fp!=null){pitch=fp;pitchSrc='file Pitch JV';jvFromFile.push(d)}
    else jvFromCfg.push(d)}
+  if(!(pitch>0))noPitch.add(isJvOrigin?d:comp);
   const outMachine=mergeJv?'av':c.machine;
   hits.forEach(h=>{let bx=+(h.x+(ms[outMachine].xOff||0)).toFixed(6),by=+(h.y+(c.yOffset||0)).toFixed(6);const ox=bx,oy=by;
    if(isJvOrigin&&!mergeJv){const s=jvShift(bx,by,h.rot,pitch);bx=s.x;by=s.y;if(s.warn)jw.push(`${d} (${s.warn})`);dbg.push([d,ox,oy,h.rot,pitch,pitchSrc,s.calc,bx,by])}
@@ -1159,7 +1163,9 @@ async function run1(){const fb=$('#fBom').files[0],fg=$('#fGer').files[0];if(!fb
  if(gOx||gOy)s.notes.push(['info',`Đã ${gSign>0?'cộng':'trừ'} gốc tọa độ khách: X${gSign>0?'+':'−'}${gOx}, Y${gSign>0?'+':'−'}${gOy} cho toàn bộ điểm Gerber trước khi phân máy`]);
  {const ns=sizeMissing();s.notes.push(['info',`Tự điền size từ bảng tra: AV/RG ${compOrder.filter(c=>cfg[c]&&(cfg[c].machine==='av'||cfg[c].machine==='rg')).length-ns.length} mã có size${ns.length?'; chưa có size (dùng giá trị trong bảng cấu hình): '+ns.join(', '):''}`])}
  s.notes.push(['info',`Tổng ${A.length+J.length+R.length} dòng (AV:${A.length}, JV:${J.length}, RG:${R.length})`]);
- if(oddPitch.size)s.notes.push(['warn',`${oddPitch.size} mã AV/RG có Pitch khác mặc định của máy (kiểm tra lại nếu không chủ ý, có thể do giá trị cũ còn sót từ phiên trước — bấm "Tự điền lại (reset toàn bộ cấu hình)" nếu muốn đưa về mặc định): ${[...oddPitch].slice(0,10).join(', ')}${oddPitch.size>10?' …':''}`]);
+ if(savedPitch.size)s.notes.push(['info',`${savedPitch.size} mã AV/RG lấy Pitch từ bảng đã lưu: ${[...savedPitch].join(', ')}`]);
+ if(noPitch.size)s.notes.push(['err',`Thiếu Pitch cho ${noPitch.size} mục (mã AV/RG hoặc điểm gắn JV): ${[...noPitch].join(', ')}. Nhập ở bảng Cấu hình linh kiện (hoặc chọn file Pitch JV, nạp bảng Pitch) rồi chạy lại Bước 1.`]);
+ if(oddPitch.size)s.notes.push(['warn',`${oddPitch.size} mã AV/RG có Pitch sửa tay khác giá trị chuẩn: ${[...oddPitch].join(', ')}. Muốn về chuẩn thì xoá trống ô Pitch của mã đó.`]);
  if(miss.length)s.notes.push(['warn',`${miss.length} designator có vấn đề: ${miss.slice(0,12).join(' | ')}${miss.length>12?' …':''}`]);
  if(Object.keys(dups).length)s.notes.push(['warn','ZNo trùng: '+Object.entries(dups).map(([k,l])=>`${k.replace('|',' ZNo ')}→${l.join(',')}`).join(' | ')]);
  if(jw.length)s.notes.push(['warn',`JV không dịch được Pitch/2 (${jw.length}): ${jw.slice(0,10).join(', ')}`])}
@@ -1481,13 +1487,15 @@ function run3(){const F=['AV','JV','RG'].map(k=>[k,ST[2].files.find(f=>f.k===k)]
  const base=baseName(),parts={},W=[],s=ST[3],data={},warn=m=>W.push(m);
  F.forEach(([k,f])=>{data[k]=parseCsv3(f.text);data[k].forEach(r=>{const part=(r.Part||'').trim(),d=(r.Designator||'').trim();if(!part||!d)return;
   if(!parts[part])parts[part]={zno:parseInt(r.ZNo||'0')||0,tact:parseInt(r.Tact||'0')||0,pitch:parseFloat(r.Pitch||'0')||0,lead:parseFloat(r.LEAD||'0')||0,thick:parseFloat(r.THICK||'0')||0,chuck:parseInt(r.CHUCK||'0')||0,maxHeight:parseFloat(r['MAX HEIGHT']||'0')||0,pushHeight:parseFloat(r['PUSH HEIGHT']||'0')||0}})});
+ const noP=[];F.forEach(([key])=>data[key].forEach(r=>{const d=(r.Designator||'').trim();if(d&&r.Part&&!(parseFloat(r.Pitch)>0))noP.push(key+':'+d)}));
+ if(noP.length)throw new Error(`Không xuất NC vì ${noP.length} điểm gắn thiếu Pitch: ${noP.slice(0,30).join(', ')}${noP.length>30?' …':''}. Bổ sung ở Bước 1 rồi chạy lại.`);
  F.forEach(([key])=>{const rows=data[key].filter(r=>(r.Designator||'').trim()&&r.Part);if(!rows.length){warn(key+': không có dòng dữ liệu');return}
   const tag=key,isP=key!=='RG';let slots=parseInt($('#slot'+key).value)||(isP?121:80);
   const maxZ=Math.max(0,...rows.map(r=>{const c=parts[(r.Part||'').trim()]||{};return c.zno||parseInt(r.ZNo||'0')||0}));
   if(maxZ>slots){warn(`${key}: ZNo lớn nhất ${maxZ} > số slot PD (${slots}) → nới lên ${maxZ}`);slots=maxZ}
   const nc=['N0001/0G1M000T004X+000000Y+000000Z+00000V0W+00000LD'+' '.repeat(16)+'LC'+' '.repeat(16)+'C'+' '.repeat(8)+'+00000D'];let seq=2;
   rows.forEach(r=>{const d=(r.Designator||'').trim(),part=(r.Part||'').trim(),x=parseFloat(r.X||'0')||0,y=parseFloat(r.Y||'0')||0,rot=(r.Rotation||'0').trim(),cf=parts[part]||{};
-   const zno=cf.zno||parseInt(r.ZNo||'0')||0,tact=parseInt(r.Tact||'0')||0||cf.tact||0,pitch=key==='JV'?(parseFloat(r.Pitch||'0')||cf.pitch||0):(cf.pitch||parseFloat(r.Pitch||'0')||0),lead=cf.lead!=null?cf.lead:(parseFloat(r.LEAD||'0')||0);
+   const zno=cf.zno||parseInt(r.ZNo||'0')||0,tact=parseInt(r.Tact||'0')||0||cf.tact||0,pitch=parseFloat(r.Pitch),lead=cf.lead!=null?cf.lead:(parseFloat(r.LEAD||'0')||0);
    const xi=Math.round(x*100),yi=Math.round(y*100);
    {const zm=`${key}: ${part} có ZNo=0 → không vào PD`;if(!zno&&!W.includes(zm))warn(zm)}
    if((parseFloat(rot)||0)%90!==0)warn(`${d}: Rotation ${rot}° không phải bội số 90° → làm tròn`);
@@ -1615,7 +1623,7 @@ $('#rail').innerHTML=TITLES.map((t,i)=>`<a href="#s${i+1}" id="ra${i+1}">${NUMH(
 $('#flow').innerHTML=SHORT.map((t,i)=>`<li><a href="#s${i+1}">${NUMH(i+1)}<span><b>${t}</b><small>${OUTS[i]}</small></span></a></li>`).join('');
 $('#rail').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;document.querySelectorAll('#rail a').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','step')});
 $('#railToggle').addEventListener('click',()=>{const r=$('#rail'),c=r.classList.toggle('collapsed');$('#railToggle').innerHTML=ico(c?'chevr':'chevl');$('#railToggle').title=c?'Mở rộng':'Thu gọn'});
-$('#pre1').innerHTML=`<div id="cfgBox" hidden><div class="sh" style="margin-top:12px"><h3 style="margin:0">Cấu hình linh kiện</h3><span class="chip" id="cfgN"></span><span style="flex:1"></span><label class="mu" style="display:flex;align-items:center;gap:6px" title="Mặc định: B → THICK / MAX H, L → LEAD / PUSH H"><input type="checkbox" id="swapBL" style="min-height:0;width:auto">Đảo B↔L</label><button class="sm sec" id="autoFill" title="Xoá mọi Pitch/THICK/LEAD/MAX H/PUSH H đã sửa tay, điền lại từ mặc định theo máy + bảng tra size">${ico('refresh')}Tự điền lại (reset toàn bộ cấu hình)</button><button class="sm tonal" id="saveSizes">${ico('download')}Lưu size vào bảng tra</button></div>
+$('#pre1').innerHTML=`<div id="cfgBox" hidden><div class="sh" style="margin-top:12px"><h3 style="margin:0">Cấu hình linh kiện</h3><span class="chip" id="cfgN"></span><span style="flex:1"></span><label class="mu" style="display:flex;align-items:center;gap:6px" title="Mặc định: B → THICK / MAX H, L → LEAD / PUSH H"><input type="checkbox" id="swapBL" style="min-height:0;width:auto">Đảo B↔L</label><button class="sm sec" id="autoFill" title="Xoá mọi Pitch/THICK/LEAD/MAX H/PUSH H đã sửa tay, điền lại từ bảng tra size và bảng Pitch đã lưu">${ico('refresh')}Tự điền lại (reset toàn bộ cấu hình)</button><button class="sm tonal" id="saveSizes">${ico('download')}Lưu size vào bảng tra</button></div>
 <div class="g" style="margin:12px 0 8px"><label class="tf"><i>File tra kích thước linh kiện (tùy chọn)</i><input type="file" id="fSize" accept=".html,.htm"></label></div>
 <p class="mu" id="sizeInfo" style="margin:0 0 12px"></p>
 <div class="tw"><table><thead><tr><th>Mã linh kiện</th><th>Điểm gắn</th><th>Máy</th><th>ZNo</th><th>Pitch</th><th>THICK</th><th>MAX H</th><th>LEAD</th><th>PUSH H</th><th>CHUCK</th></tr></thead><tbody id="cfgBody"></tbody></table></div></div>
@@ -1654,7 +1662,10 @@ $('#stages').addEventListener('click',e=>{const t=e.target.closest('button,input
 function markDups(){const dc=new Set(Object.values(zDups()).flat());document.querySelectorAll('#cfgBody tr[data-comp]').forEach(tr=>tr.classList.toggle('dup',dc.has(tr.dataset.comp)&&!!cfg[tr.dataset.comp].machine))}
 $('#stages').addEventListener('change',e=>{
  if(e.target.id==='swapBL'){readCfg();applyAllSizes();renderCfg();return}
- if(e.target.closest('#cfgBody')){readCfg();if(e.target.tagName==='SELECT'){const c=e.target.closest('tr').dataset.comp;if(applySize(c,cfg[c])||cfg[c].machine==='av'||cfg[c].machine==='rg')renderCfg()}else stepSizeSave(e.target);markDups()}});
+ if(e.target.closest('#cfgBody')){readCfg();const t=e.target,c=t.closest('tr').dataset.comp,o=c&&cfg[c];
+  if(t.tagName==='SELECT'){if(!t.classList.contains('i_chuck')&&o.machine){o.pitchManual=false;o.pitch=stdPitch(c,o.machine)}applySize(c,o);renderCfg()}
+  else if(t.classList.contains('i_pitch')){o.pitchManual=o.pitch>0;if(!o.pitchManual){syncPitch(c,o);renderCfg()}}
+  else stepSizeSave(t);markDups()}});
 $('#fSize').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
  try{const t=await f.text(),m=t.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);if(!m)throw new Error('không thấy dữ liệu tra size trong file');
   parseSizeData(JSON.parse(m[1]));
