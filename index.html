@@ -176,7 +176,8 @@ fieldset.fs legend{display:flex;align-items:center;gap:8px;padding:0 8px;margin-
 fieldset.fs legend .ic{width:16px;height:16px}
 fieldset.fs .g{margin:8px 0 12px}fieldset.fs p.mu{margin:0 0 14px;font-size:12px;line-height:16px}
 .file .ft{flex:none;min-width:44px;text-align:center;padding:2px 8px;border-radius:var(--r-xs);font:700 11px/16px var(--font-ui);letter-spacing:.6px;background:var(--secondaryContainer);color:var(--onSecondaryContainer)}
-.file .ft.NC{background:var(--primaryContainer);color:var(--onPrimaryContainer)}.file .ft.PD{background:var(--tertiaryContainer);color:var(--onTertiaryContainer)}
+.file .ft.NC{background:var(--primaryContainer);color:var(--onPrimaryContainer)}.pfm{margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,128,128,.3)}.pfm>b{display:block;margin-bottom:10px}.pfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}.pfg input{width:100%;min-width:0}
+.file .ft.PD,.file .ft.PF{background:var(--tertiaryContainer);color:var(--onTertiaryContainer)}
 .file .ft.CSV{background:var(--okC);color:var(--onOkC)}
 .empty{display:flex;align-items:center;gap:8px;padding:14px 16px;border:1px dashed var(--outline);border-radius:var(--r-md);margin-top:12px}.empty .ic{width:18px;height:18px}
 .opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 12px;margin:16px 0 4px}
@@ -812,6 +813,7 @@ select,select:focus,select:open,td select,td select:focus{background-image:var(-
 <label class="tf"><i>Mã máy MES: JV / AV / RG</i><span class="r3"><input id="mJV" value="1" aria-label="Mã máy JV"><input id="mAV" value="2" aria-label="Mã máy AV"><input id="mRG" value="3" aria-label="Mã máy RG"></span></label></div></fieldset>
 <fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg>Tham số PD</legend><div class="g"><label class="tf"><i>Số slot feeder: RG / AV / JV</i><span class="r3"><input id="slotRG" type="number" value="80" aria-label="Slot RG"><input id="slotAV" type="number" value="121" aria-label="Slot AV"><input id="slotJV" type="number" value="121" aria-label="Slot JV"></span></label></div>
 <p class="mu">Tham số tối ưu lộ trình nằm ở Bước 2.</p></fieldset>
+<fieldset class="fs"><legend><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg>Tham số PF</legend><p class="mu">Giá trị mặc định đã làm tròn, cần căn lại trên máy. Tải lại trang sẽ trở về mặc định.</p><div class="pfm" role="group" aria-label="PF máy JV"><b>Máy JV → file …-JV.PF</b><div class="pfg"><label class="tf"><i>X</i><input id="pfXJV" type="number" step="1" value="-22500" aria-label="PF X JV"></label><label class="tf"><i>Y</i><input id="pfYJV" type="number" step="1" value="-39000" aria-label="PF Y JV"></label><label class="tf"><i>F</i><input id="pfFJV" inputmode="numeric" value="000" aria-label="PF F JV"></label><label class="tf"><i>K</i><input id="pfKJV" inputmode="numeric" value="0000" aria-label="PF K JV"></label></div></div><div class="pfm" role="group" aria-label="PF máy AV"><b>Máy AV → file …-AV.PF</b><div class="pfg"><label class="tf"><i>X</i><input id="pfXAV" type="number" step="1" value="-22500" aria-label="PF X AV"></label><label class="tf"><i>Y</i><input id="pfYAV" type="number" step="1" value="-39000" aria-label="PF Y AV"></label><label class="tf"><i>F</i><input id="pfFAV" inputmode="numeric" value="000" aria-label="PF F AV"></label><label class="tf"><i>K</i><input id="pfKAV" inputmode="numeric" value="0000" aria-label="PF K AV"></label></div></div><div class="pfm" role="group" aria-label="PF máy RG"><b>Máy RG → file …-RG.PF</b><div class="pfg"><label class="tf"><i>X</i><input id="pfXRG" type="number" step="1" value="-29600" aria-label="PF X RG"></label><label class="tf"><i>Y</i><input id="pfYRG" type="number" step="1" value="-38800" aria-label="PF Y RG"></label><label class="tf"><i>F</i><input id="pfFRG" inputmode="numeric" value="000" aria-label="PF F RG"></label><label class="tf"><i>K</i><input id="pfKRG" inputmode="numeric" value="0256" aria-label="PF K RG"></label></div></div></fieldset>
 </div></details>
 <div class="bar"><button id="all"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Chạy tất cả (1→5)</button><button class="sec" id="dlall"><svg class="ic " aria-hidden="true"><use href="#i-download"/></svg>Tải mọi tệp</button><button class="txt" id="clr"><svg class="ic " aria-hidden="true"><use href="#i-trash"/></svg>Xóa kết quả</button><span id="top" class="mu" role="status"></span></div></section>
 <div id="stages"></div></main></div>
@@ -1471,6 +1473,10 @@ function parseCsv3(text){const lines=text.split(/\r?\n/).filter(l=>l.trim());if(
 function calcTCode(rotation,tact,machine){const t0=Math.max(0,(parseInt(tact)||1)-1),deg=((parseFloat(rotation)||0)%360+360)%360,ix=Math.round(deg/90)%4;
  if(machine==='JV'){const ixJV=Math.round(deg/90)%2;return'0'+['01','02'][ixJV]}
  if(machine==='AV')return'0'+['01','02','11','12'][ix];const ixRG=Math.round(((deg+90)%360)/90)%4;return`${t0}${['02','01','12','11'][ixRG]}`}
+/* File .PF: 1 dòng thông số + dòng "*", mỗi máy một bộ giá trị (X/Y 6 chữ số có dấu, F 3 chữ số, K 4 chữ số) */
+function buildPf(m){const get=(k,re)=>{const v=$('#pf'+k+m).value.trim();if(!re.test(v))throw new Error('Tham số PF '+k+' của máy '+m+' không hợp lệ: "'+v+'"');return v};
+ const xy=k=>{const n=parseInt(get(k,/^[+-]?\d{1,6}$/),10);return(n<0?'-':'+')+String(Math.abs(n)).padStart(6,'0')};
+ return'X'+xy('X')+'Y'+xy('Y')+'F'+get('F',/^\d{1,3}$/).padStart(3,'0')+'A1B+000000C+000000D0000E0000G1H+000000I+000000J0000K'+get('K',/^\d{1,4}$/).padStart(4,'0')+'\r\n*\r\n'}
 function run3(){const F=['AV','JV','RG'].map(k=>[k,ST[2].files.find(f=>f.k===k)]).filter(x=>x[1]);if(!F.length)throw new Error('Chưa có CSV tối ưu từ bước 2.');
  const base=baseName(),parts={},W=[],s=ST[3],data={},warn=m=>W.push(m);
  F.forEach(([k,f])=>{data[k]=parseCsv3(f.text);data[k].forEach(r=>{const part=(r.Part||'').trim(),d=(r.Designator||'').trim();if(!part||!d)return;
@@ -1491,12 +1497,13 @@ function run3(){const F=['AV','JV','RG'].map(k=>[k,ST[2].files.find(f=>f.k===k)]
    if(d.length>8)warn(`${d}: dài hơn 8 ký tự, bị cắt`);
    nc.push(`N${String(seq).padStart(4,'0')}/0G0M001T${calcTCode(rot,tact,key)}X${xi>=0?'+':'-'}${String(Math.abs(xi)).padStart(6,'0')}Y${yi>=0?'+':'-'}${String(Math.abs(yi)).padStart(6,'0')}Z+${String(zno).padStart(5,'0')}V${vc}W+${String(Math.abs(w)).padStart(5,'0')}L${'DD'.padEnd(17)}L${'CC'.padEnd(17)}C${d.slice(0,8).padEnd(8)}+00000D`);seq++});
   nc.push('*');s.files.push({name:`${base}-${tag}.NC`,text:nc.join('\r\n')+'\r\n',enc:'',kind:'nc',k:key,info:(rows.length+1)+' dòng'});
+  s.files.push({name:`${base}-${tag}.PF`,text:buildPf(key),enc:'',kind:'pf',k:key,info:'thông số máy '+key});
   const sm={};rows.forEach(r=>{const part=(r.Part||'').trim(),cf=parts[part]||{},zno=cf.zno||parseInt(r.ZNo||'0')||0;if(zno>0)sm[zno]={part,lead:cf.lead!=null?cf.lead:(parseFloat(r.LEAD||'0')||0),thick:cf.thick!=null?cf.thick:(parseFloat(r.THICK||'0')||0),chuck:cf.chuck!=null?cf.chuck:(parseInt(r.CHUCK||'0')||0),maxHeight:cf.maxHeight!=null?cf.maxHeight:(parseFloat(r['MAX HEIGHT']||'0')||0),pushHeight:cf.pushHeight!=null?cf.pushHeight:(parseFloat(r['PUSH HEIGHT']||'0')||0)}});
   const pd=[];for(let sl=1;sl<=slots;sl++){const i=sm[sl],ss=String(sl).padStart(3,'0'),ck=i?Math.min(3,Math.max(0,i.chuck||0)):0;
    pd.push(i?`Z${ss}P${i.part.slice(0,6).padEnd(16)}B${String(Math.round(i.maxHeight*10)).padStart(3,'0')}L${String(Math.round(i.pushHeight*10)).padStart(3,'0')}I3F0V0C0${ck}S000X000Y000VC0PT0PP0PC0BM0LN${String(sl).padEnd(20)}`:`Z${ss}P${''.padEnd(16)}B000L000I3F0V0C00S000X000Y000VC0PT0PP0PC0BM0LN${''.padEnd(20)}`)}
   pd.push('*');if(key!=='JV')s.files.push({name:`${base}-${tag}.PD`,text:pd.join('\r\n')+'\r\n',enc:'',kind:'pd',k:key,info:slots+' slot'})});
  if(!s.files.length)throw new Error('Không có file nào được tạo.');
- s.notes.push(['info',`Tạo ${s.files.length} file NC/PD`]);W.slice(0,15).forEach(m=>s.notes.push(['warn',m]));if(W.length>15)s.notes.push(['warn',`… và ${W.length-15} cảnh báo nữa`])}
+ s.notes.push(['info',`Tạo ${s.files.length} file NC/PD/PF`]);W.slice(0,15).forEach(m=>s.notes.push(['warn',m]));if(W.length>15)s.notes.push(['warn',`… và ${W.length-15} cảnh báo nữa`])}
 
 /* ===== BƯỚC 4: Tạo MES (tool Tạo MES, tab 1) ===== */
 function readBom4(ab,name){const rows=sheetAoa(ab);if(!rows.length)throw new Error('Sheet trống');const H={};rows[0].forEach((v,i)=>{H[String(v).trim().toLowerCase()]=i});
@@ -1587,11 +1594,11 @@ function exportChk(r){const wb=XLSX.utils.book_new();XLSX.utils.book_append_shee
  dl({name:baseName()+'_KET_QUA.xlsx',blob:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}
 
 /* ===== Điều phối, xem / tải file trung gian ===== */
-const TITLES=['Hợp nhất dữ liệu: BOM + Gerber → CSV theo máy','Tối ưu hóa lộ trình gắn','Xuất chương trình máy: NC + PD','Xuất dữ liệu MES','Kiểm chứng chéo: BOM – MES – NC'],RUN={1:run1,2:run2,3:run3,4:run4,5:run5};
-const SHORT=['Hợp nhất dữ liệu','Tối ưu lộ trình','Xuất NC / PD','Xuất dữ liệu MES','Kiểm chứng'],OUTS=['CSV AV · JV · RG','CSV đã tối ưu','NC · PD','MES (TSV)','Báo cáo đối chiếu'];
+const TITLES=['Hợp nhất dữ liệu: BOM + Gerber → CSV theo máy','Tối ưu hóa lộ trình gắn','Xuất chương trình máy: NC + PD + PF','Xuất dữ liệu MES','Kiểm chứng chéo: BOM – MES – NC'],RUN={1:run1,2:run2,3:run3,4:run4,5:run5};
+const SHORT=['Hợp nhất dữ liệu','Tối ưu lộ trình','Xuất NC / PD / PF','Xuất dữ liệu MES','Kiểm chứng'],OUTS=['CSV AV · JV · RG','CSV đã tối ưu','NC · PD · PF','MES (TSV)','Báo cáo đối chiếu'];
 const DESC=['Phân loại linh kiện theo máy AV / JV / RG, áp dụng hiệu chỉnh gốc tọa độ và dịch Pitch/2 cho JV. Đầu vào: BOM, Gerber. Đầu ra: một CSV cho mỗi máy.',
  'Sắp xếp lại thứ tự gắn để quãng đường đầu gắn ngắn nhất (bài toán người bán hàng hở, khoảng cách Chebyshev từ gốc máy). Số điểm và dữ liệu từng điểm giữ nguyên; chỉ đổi thứ tự.',
- 'Chuyển CSV đã tối ưu thành chương trình máy: NC (tọa độ, mã T, V, W) và PD (bảng slot feeder theo ZNo).',
+ 'Chuyển CSV đã tối ưu thành chương trình máy: NC (tọa độ, mã T, V, W) PD (bảng slot feeder theo ZNo) và PF (thông số riêng từng máy).',
  'Lập bảng MES theo line, ngày và mã máy từ BOM và NC. Unit Qty tính cho 1 block (NC nhiều block thì mỗi vị trí chỉ đếm và ghi một lần).',
  'Đối chiếu số lượng linh kiện giữa BOM, MES và NC; liệt kê chênh lệch để xử lý trước khi nạp máy.'];
 let ST={};const rst=n=>{for(let k=n;k<=5;k++)ST[k]={files:[],notes:[]}};rst(1);
