@@ -2376,7 +2376,9 @@ function lxPreviewNC(title,lines){
       live.hidden=true;
       const outText=opzBuildOut(P,r.ordered);
       const outName=f.name.replace(/\.[^.]+$/,'')+'_optimized'+(isCsv?'.csv':'.nc');
-      const blob=isCsv?new Blob(['\uFEFF'+outText],{type:'text/plain'}):(()=>{const u=new Uint16Array(outText.length+1);u[0]=0xFEFF;for(let i=0;i<outText.length;i++)u[i+1]=outText.charCodeAt(i);return new Blob([u],{type:'application/vnd.ms-excel'})})();
+      // .nc PHẢI xuất ASCII/Latin-1 đơn byte, không BOM, giống hệt định dạng file .NC gốc của máy.
+      // .csv vẫn giữ UTF-8 + BOM để Excel đọc đúng tiếng Việt khi mở trực tiếp.
+      const blob=isCsv?new Blob(['\uFEFF'+outText],{type:'text/plain;charset=utf-8'}):(()=>{const bytes=new Uint8Array(outText.length);for(let i=0;i<outText.length;i++)bytes[i]=outText.charCodeAt(i)&0xFF;return new Blob([bytes],{type:'text/plain'})})();
       OPZ_RESULT={r,outText,outName,blob,P};
       const pct=r.origLen>0?(1-r.optLen/r.origLen)*100:0;
       g('opz_result').innerHTML=`<div class="v ${r.stopped?'wn':'ok'}"><span class="il">${r.stopped?ico('alert'):ico('check')}${r.stopped?'ĐÃ DỪNG SỚM – dùng kết quả tốt nhất hiện có':'HOÀN TẤT'}</span></div>
