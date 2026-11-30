@@ -890,7 +890,7 @@ select,select:focus,select:open,td select,td select:focus{background-image:var(-
 <p class="mu" style="margin:8px 0 0">Đã nhập: <b id="f23_tagCount">0</b> Designator JV</p>
 </div>
 
-<div class="card lxPanel">
+<div class="card lxPanel" id="lxT23c">
 <div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-origin"/></svg></span><h2>3. Công thức tọa độ JV</h2></div>
 <p class="mu" style="margin:8px 0 0;line-height:20px">
 <b>CSV:</b> Pitch = cột Pitch. Rotation = cột Rotation (0/90/180/270).<br>
@@ -899,7 +899,7 @@ select,select:focus,select:open,td select,td select:focus{background-image:var(-
 <b>Y_JV</b> = Rotation ∈ {90°,270°} → Y − Pitch/2 ; ngược lại giữ Y</p>
 </div>
 
-<div class="card lxPanel">
+<div class="card lxPanel" id="lxT23d">
 <div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></span><h2>4. Xuất 3 tệp</h2></div>
 <div class="bar" style="margin-top:12px"><button class="sec sm" id="f23_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu…</button><span class="mu" id="f23_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
 <div class="bar" style="margin-top:12px"><button id="f23_runBtn" disabled><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Tách và xuất JV / AV / RG</button></div>
@@ -2019,7 +2019,7 @@ function lxInit(){if(LX_READY)return;LX_READY=true;lxSetupDir('f23');lxSetupDir(
 $('#lxSub').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(!b)return;
  document.querySelectorAll('#lxSub [data-lp]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
  const is23=b.dataset.lp==='t23';
- for(const id of['lxT23','lxT23b'])$('#'+id).hidden=!is23;
+ for(const id of['lxT23','lxT23b','lxT23c','lxT23d'])$('#'+id).hidden=!is23;
  $('#f23_result').hidden=!is23||!p23||!p23._hasResult;
  for(const id of['lxT32','lxT32b','lxT32c'])$('#'+id).hidden=is23;
  $('#f32_result').hidden=is23||!p32.jv||!p32._hasResult;
@@ -2038,10 +2038,27 @@ function lxSetupDir(px){
  if(window.showDirectoryPicker)btn.onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite'});lxDir[px]=h;await lxIdbSet('dir_'+px,h);upd()}catch(e){}};
  else btn.hidden=true;
 }
+function lxToast(msg,isErr){
+ let t=document.getElementById('lxToast');
+ if(!t){t=document.createElement('div');t.id='lxToast';t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;padding:10px 16px;border-radius:10px;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.3);transition:opacity .25s;opacity:0;pointer-events:none';document.body.appendChild(t)}
+ t.style.background=isErr?'#b3261e':'#2e7d32';t.style.color='#fff';
+ t.textContent=msg;t.style.opacity='1';
+ clearTimeout(t._h);t._h=setTimeout(()=>{t.style.opacity='0'},4000);
+}
 async function lxSaveBlob(blob,name,px){
  const dh=lxDir[px];
- if(dh){try{const w=await(await dh.getFileHandle(name,{create:true})).createWritable();await w.write(blob);await w.close();return}catch(e){if(e.name==='NotAllowedError')throw e}}
+ if(dh){
+  try{
+   const w=await(await dh.getFileHandle(name,{create:true})).createWritable();
+   await w.write(blob);await w.close();
+   lxToast('Đã lưu "'+name+'" vào thư mục đã chọn ('+(dh.name||'')+').',false);
+   return
+  }catch(e){
+   console.error('lxSaveBlob: ghi vào thư mục đã chọn thất bại, chuyển sang tải thường qua trình duyệt.',e);
+  }
+ }
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ lxToast('Đã tải "'+name+'" xuống (xem ở mục Downloads của trình duyệt).',false);
 }
 
 /* --- Tag Designator JV --- */
@@ -2102,7 +2119,7 @@ function lxBuildCSVFile(P,rows,pt){return[P.header,...lxCsvMetaGroup(P.meta,P.ci
 function lxCsvSetPG(row,ci){const r=row.slice();if(ci.patGroup>=0)r[ci.patGroup]='';return r}
 
 /* --- Load file & convert tọa độ --- */
-async function lxLoadFile(file){const text=await file.text();const P=lxIsNC(text)?lxParseNC(text):lxParseCSV(text);P._fname=file.name;P._ext=file.name.split('.').pop().toLowerCase();return P}
+async function lxLoadFile(file){const text=await file.text();const P=lxIsNC(text)?lxParseNC(text):lxParseCSV(text);P._fname=file.name;const extOrig=file.name.split('.').pop();P._ext=extOrig.toLowerCase();P._extOrig=extOrig;return P}
 function lxCsvConvert(row,ci,sign){const r=row.slice(),rot=parseFloat(r[ci.rotation])||0,pitch=parseFloat(r[ci.pitch])||0;
  if(rot===0||rot===180)r[ci.x]=fmt(parseFloat(r[ci.x])+sign*pitch/2);
  if(rot===90||rot===270)r[ci.y]=fmt(parseFloat(r[ci.y])+sign*pitch/2);
@@ -2143,7 +2160,7 @@ $('#f23_runBtn').addEventListener('click',async()=>{
    if(isJV)jvLines.push(lxNcConvert(pt,-1));else avLines.push(pt.raw);
   }
   if(jvLines.length===0){errEl.hidden=false;errEl.textContent='Không tìm thấy dòng nào khớp Designator JV.';btn.classList.remove('loading');return}
-  const base=P._fname.replace(/\.(nc|NC)$/,'').replace(/[-_]?(AV|av)$/,''),ext=P._ext;
+  const base=P._fname.replace(/\.(nc|NC)$/,'').replace(/[-_]?(AV|av)$/,''),ext=P._extOrig;
   const names={JV:base+'-JV.'+ext,AV:base+'-AV.'+ext};
   const blobs={JV:new Blob([lxBuildNCFile(P,jvLines)],{type:'text/plain;charset=utf-8'}),AV:new Blob([lxBuildNCFile(P,avLines)],{type:'text/plain;charset=utf-8'})};
   $('#f23_stats').innerHTML=lxStatRow('Tổng dòng NC',P.pts.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvLines.length,'ok')+lxStatRow('→ AV (còn lại)',avLines.length,'ok');
@@ -2155,7 +2172,7 @@ $('#f23_runBtn').addEventListener('click',async()=>{
    if(isJV)jvRows.push(lxCsvSetPG(lxCsvConvert(row,ci,-1),ci));else avRows.push(lxCsvSetPG(row,ci));
   }
   if(jvRows.length===0){errEl.hidden=false;errEl.textContent='Không tìm thấy dòng nào khớp Designator JV.';btn.classList.remove('loading');return}
-  const base=P._fname.replace(/\.csv$/i,'').replace(/[-_]?(AV|av)$/,''),ext=P._ext;
+  const base=P._fname.replace(/\.csv$/i,'').replace(/[-_]?(AV|av)$/,''),ext=P._extOrig;
   const names={JV:base+'-JV.'+ext,AV:base+'-AV.'+ext};
   const blobs={JV:new Blob([lxBuildCSVFile(P,jvRows,'J')],{type:'text/plain;charset=utf-8'}),AV:new Blob([lxBuildCSVFile(P,avRows,'A')],{type:'text/plain;charset=utf-8'})};
   $('#f23_stats').innerHTML=lxStatRow('Tổng dòng',P.data.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvRows.length,'ok')+lxStatRow('→ AV',avRows.length,'ok');
@@ -2188,7 +2205,7 @@ $('#f32_runBtn').addEventListener('click',async()=>{
  if(!p32.jv){errEl.hidden=false;errEl.textContent='Cần ít nhất file JV.';return}
  btn.classList.add('loading');await sleep(20);
  try{
- const PJ=p32.jv,ext=PJ._ext,base=PJ._fname.replace(/\.(nc|csv)$/i,'').replace(/[-_]?(JV|jv)$/,''),outName=base+'-AV.'+ext;
+ const PJ=p32.jv,ext=PJ._extOrig,base=PJ._fname.replace(/\.(nc|csv)$/i,'').replace(/[-_]?(JV|jv)$/,''),outName=base+'-AV.'+ext;
  if(PJ.kind==='NC'){
   const outLines=[];for(const pt of PJ.pts)outLines.push(lxNcConvert(pt,+1));
   if(p32.av&&p32.av.kind==='NC')for(const pt of p32.av.pts)outLines.push(pt.raw);
@@ -2219,12 +2236,12 @@ function lxRenderDl(px,keys,names,blobs,counts,single){
  for(const m of keys){const cnt=counts[m];if(!cnt)continue;
   const btn=document.createElement('button');btn.className='sm tonal';if(colors[m]==='violet')btn.style.cssText='background:var(--tertiaryContainer);color:var(--onTertiaryContainer)';
   btn.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Tải ${esc(names[m])} (${cnt})`;
-  btn.onclick=()=>lxSaveBlob(blobs[m],names[m],px);dlDiv.appendChild(btn);
+  btn.onclick=()=>lxSaveBlob(blobs[m],names[m],px).catch(e=>{console.error('Tải file thất bại:',e);lxToast('Không tải được "'+names[m]+'": '+(e&&e.message||e),true)});dlDiv.appendChild(btn);
  }
  if(!single&&lxDir[px]&&keys.length>1){
   const btn=document.createElement('button');btn.className='sm';
   btn.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Lưu cả ${keys.length} file`;
-  btn.onclick=async()=>{for(const m of keys)if(counts[m])await lxSaveBlob(blobs[m],names[m],px)};
+  btn.onclick=async()=>{try{for(const m of keys)if(counts[m])await lxSaveBlob(blobs[m],names[m],px)}catch(e){console.error('Lưu nhiều file thất bại:',e);lxToast('Lưu file thất bại: '+(e&&e.message||e),true)}};
   dlDiv.appendChild(btn);
  }
 }
