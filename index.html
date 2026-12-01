@@ -64,7 +64,7 @@ button.sm{min-height:32px;padding:6px 16px;font-size:13px}button.sm::before{inse
 pre.pv{margin:8px 0;padding:12px;max-height:340px;overflow:auto;background:var(--sc);border-radius:var(--r-sm);font:12px/18px var(--font-mono);letter-spacing:0}
 .tw{overflow:auto;max-height:380px;margin-top:8px;border:1px solid var(--outlineVariant);border-radius:var(--r-sm)}table{border-collapse:collapse;font-size:13px;width:100%}
 th,td{border-bottom:1px solid var(--outlineVariant);padding:6px 12px;text-align:left;white-space:nowrap}th{color:var(--onSurfaceVariant);font-weight:500;position:sticky;top:0;background:var(--sc)}
-td input,td select{min-height:36px;padding:4px 8px;width:76px}td select{width:auto}tr.dup td{background:color-mix(in srgb,var(--errorContainer) 45%,transparent)}tr.jvSub td{background:color-mix(in srgb,var(--secondaryContainer) 25%,transparent);border-top:1px solid var(--outlineVariant)}tr.jvSub .dl{color:var(--onSecondaryContainer);font-weight:500}td.t{color:var(--onOkC);background:var(--okC);font-weight:500}td.f{color:var(--onErrorContainer);background:var(--errorContainer);font-weight:500}.dl{white-space:normal;max-width:220px;color:var(--onSurfaceVariant)}
+td input,td select{min-height:36px;padding:4px 8px;width:76px}td select{width:auto}tr.dup td{background:color-mix(in srgb,var(--errorContainer) 45%,transparent)}tr.jvSub td{background:color-mix(in srgb,var(--secondaryContainer) 25%,transparent);border-top:1px solid var(--outlineVariant)}tr.jvSub .dl{color:var(--onSecondaryContainer);font-weight:500}td.t{color:var(--onOkC);background:var(--okC);font-weight:500}td.f{color:var(--onErrorContainer);background:var(--errorContainer);font-weight:500}td.s{color:var(--onWarnC);background:var(--warnC);font-weight:500}.dl{white-space:normal;max-width:220px;color:var(--onSurfaceVariant)}
 .mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.mg>div{border:1px solid var(--outlineVariant);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:16px}.mg>div>b{margin-bottom:-4px}
 .v{font:500 16px/24px var(--font-ui);padding:12px 16px;border-radius:var(--r-md);margin:12px 0 8px}.v.ok{background:var(--okC);color:var(--onOkC)}.v.no{background:var(--errorContainer);color:var(--onErrorContainer)}
 .k{display:flex;gap:4px 16px;flex-wrap:wrap;color:var(--onSurfaceVariant)}summary{cursor:pointer;font-weight:500;min-height:48px;display:flex;align-items:center}
@@ -1527,7 +1527,7 @@ function readBom4(ab,name){const rows=sheetAoa(ab);if(!rows.length)throw new Err
 const NC_RX=/^N\d+\/(\d)G(\d)M\d+T\d+X[+-]\d+Y[+-]\d+Z([+-]?\d+)V\d+W[+-]\d+L/;
 function ncParse(ln){const m=NC_RX.exec(ln);if(!m)return null;const t=ln.slice(m[0].length);
  if(t.length<44||t[35]!=='C')return{g:m[2],bad:1};
- return{g:m[2],slot:parseInt(m[3],10),ref:t.slice(36,44).replace(/[+\s]+$/,'')}}
+ return{g:m[2],skip:m[1]==='7',slot:parseInt(m[3],10),ref:t.slice(36,44).replace(/[+\s]+$/,'')}}
 function parseNc4(text){const pts=[];pts.bad=[];for(const ln of text.split(/\r?\n/)){const p=ncParse(ln);if(!p||p.g==='1')continue;
  if(p.bad||!p.ref){pts.bad.push(ln.trim().slice(0,90));continue}pts.push({slot:p.slot,ref:p.ref})}return pts}
 function build4(bom,ncs){const notes=[],mach={JV:$('#mJV').value.trim(),AV:$('#mAV').value.trim(),RG:$('#mRG').value.trim()},ref2=new Map();
@@ -1575,25 +1575,26 @@ function readMesText(txt){const t=tsv(txt),h=t[0].map(s=>s.trim().toLowerCase())
  const m={};for(const r of t.slice(1)){if(r.length<=iL||!(r[iP]||'').trim())continue;for(let ref of r[iL].split(',')){ref=ref.trim();if(ref)m[ref]={slot:+r[iS],part:r[iP].trim()}}}return m}
 function readNc5(txt,name,out,bad){for(const ln of txt.split(/\r?\n/)){const p=ncParse(ln);
  if(!p){if(/^N\d+\/\dG0/.test(ln)&&ln.includes('M001'))bad.push(name+': '+ln);continue}
- if(p.g==='1')continue;if(p.bad||!p.ref){bad.push(name+': '+ln);continue}out[p.ref]={slot:p.slot,file:name}}}
+ if(p.g==='1')continue;if(p.bad||!p.ref){bad.push(name+': '+ln);continue}out[p.ref]={slot:p.slot,file:name,skip:!!p.skip}}}
 function checkData(bomBuf,mesText,ncList,fbName){const HAVE={b:!!bomBuf,m:mesText!=null,n:ncList.length>0};
  if([HAVE.b,HAVE.m,HAVE.n].filter(Boolean).length<2)throw new Error('Cần ít nhất 2 trong 3 loại file (BOM, MES, NC).');
  const bom=bomBuf?readBom5(bomBuf):[],mes=mesText!=null?readMesText(mesText):{},nc={},bad=[];for(const f of ncList)readNc5(f.text,f.name,nc,bad);
  const bd={};bom.forEach(x=>bd[x.ref]=x);const refs=[...new Set([...bom.map(x=>x.ref),...Object.keys(mes),...Object.keys(nc)])].sort(natCmp);
  const ROWS=refs.map(ref=>{const b=bd[ref],m=mes[ref],n=nc[ref],o={mat:b?b.mat:'',item:b?b.item:'',part:b?b.part:'',rb:b?ref:'',sm:m?m.slot:'',rm:m?ref:'',sn:n?n.slot:'',rn:n?ref:'',pm:m?m.part:'',file:n?n.file:''};
-  o.ca=HAVE.b&&HAVE.m?o.rb===o.rm:null;o.cb=HAVE.m&&HAVE.n?o.rm===o.rn:null;o.cc=HAVE.m&&HAVE.n?o.sm===o.sn:null;o.cd=HAVE.b&&HAVE.m?o.part===o.pm:null;o.ce=HAVE.b&&HAVE.n?o.rb===o.rn:null;return o});
+  o.ca=HAVE.b&&HAVE.m?o.rb===o.rm:null;o.cb=HAVE.m&&HAVE.n?o.rm===o.rn:null;o.cc=HAVE.m&&HAVE.n?o.sm===o.sn:null;o.cd=HAVE.b&&HAVE.m?o.part===o.pm:null;o.ce=HAVE.b&&HAVE.n?o.rb===o.rn:null;
+  if(n&&n.skip){o.skip=true;o.file=n.file+' · SKIP';for(const k of['ca','cb','cc','cd','ce'])if(o[k]===false)o[k]='skip'}return o});
  const COLS=CD.filter(c=>[...c[2]].every(l=>HAVE[l])),cnt={};for(const k in nc)cnt[nc[k].file]=(cnt[nc[k].file]||0)+1;
- const sai=ROWS.filter(r=>!okRow(r)).length,so=[HAVE.b&&'BOM',HAVE.m&&'MES',HAVE.n&&'NC'].filter(Boolean).join(' – '),kl=sai||bad.length?'KHÔNG ĐẠT - xem sheet CHECK':'ĐẠT - đủ điểm gắn';
+ const nSkip=ROWS.filter(r=>r.skip).length,sai=ROWS.filter(r=>!okRow(r)).length,so=[HAVE.b&&'BOM',HAVE.m&&'MES',HAVE.n&&'NC'].filter(Boolean).join(' – '),kl=sai||bad.length?'KHÔNG ĐẠT - xem sheet CHECK':'ĐẠT - đủ điểm gắn';
  const SUM=[['KẾT QUẢ KIỂM TRA: '+so],[],['Chỉ tiêu','Số lượng']];
  if(HAVE.b)SUM.push(['Số điểm gắn trong BOM',bom.length]);if(HAVE.m)SUM.push(['Số điểm gắn trong MES',Object.keys(mes).length]);if(HAVE.n)SUM.push(['Số điểm gắn trong các file NC',Object.keys(nc).length]);
  for(const[lab,key,need]of[['BOM = MES (ĐÚNG)','ca','bm'],['MES = NC (ĐÚNG)','cb','mn'],['Slot MES = Slot NC (ĐÚNG)','cc','mn'],['BOM = NC (ĐÚNG)','ce','bn'],['Part BOM = Part MES (ĐÚNG)','cd','bm']])if([...need].every(l=>HAVE[l]))SUM.push([lab,ROWS.filter(r=>r[key]===true).length]);
- SUM.push(['Số dòng SAI',sai],['KẾT LUẬN',kl]);if(HAVE.n){SUM.push([],['Số điểm gắn theo từng file NC']);Object.entries(cnt).sort().forEach(e=>SUM.push(e))}
+ if(HAVE.n)SUM.push(['Số điểm SKIP trong NC (7G, không tính là sai)',nSkip]);SUM.push(['Số dòng SAI',sai],['KẾT LUẬN',kl]);if(HAVE.n){SUM.push([],['Số điểm gắn theo từng file NC']);Object.entries(cnt).sort().forEach(e=>SUM.push(e))}
  if(bad.length)SUM.push([],['CẢNH BÁO: dòng NC không đọc được',bad.length]);
- const kp=[HAVE.b&&`BOM: ${bom.length} điểm`,HAVE.m&&`MES: ${Object.keys(mes).length} điểm`,HAVE.n&&`NC: ${Object.keys(nc).length} điểm`].filter(Boolean).concat(HAVE.n?Object.entries(cnt).sort().map(([k,v])=>`${k}: ${v}`):[]);
- return{HAVE,ROWS,COLS,SUM,sai,bad,so,ok:!(sai||bad.length),kp,fbName:fbName||''}}
-function chkHtml(r,onlyBad){const T=v=>`<td class="${v?'t':'f'}"><span class="il">${v?ico('check')+'TRUE':ico('x')+'FALSE'}</span></td>`;
+ const kp=[HAVE.b&&`BOM: ${bom.length} điểm`,HAVE.m&&`MES: ${Object.keys(mes).length} điểm`,HAVE.n&&`NC: ${Object.keys(nc).length} điểm`,HAVE.n&&nSkip>0&&`SKIP: ${nSkip} điểm`].filter(Boolean).concat(HAVE.n?Object.entries(cnt).sort().map(([k,v])=>`${k}: ${v}`):[]);
+ return{HAVE,ROWS,COLS,SUM,sai,nSkip,bad,so,ok:!(sai||bad.length),kp,fbName:fbName||''}}
+function chkHtml(r,onlyBad){const T=v=>v==='skip'?`<td class="s"><span class="il">${ico('alert')}SKIP</span></td>`:`<td class="${v?'t':'f'}"><span class="il">${v?ico('check')+'TRUE':ico('x')+'FALSE'}</span></td>`;
  let h='<tr>'+r.COLS.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';for(const row of r.ROWS){if(onlyBad&&okRow(row))continue;h+='<tr>'+r.COLS.map(c=>c[3]?T(row[c[1]]):`<td>${esc(row[c[1]])}</td>`).join('')+'</tr>'}
- return`<div class="v ${r.ok?'ok':'no'}"><span class="il">${r.ok?ico('check')+'ĐẠT':ico('x')+'KHÔNG ĐẠT'}</span> – so sánh ${esc(r.so)}: ${r.sai} dòng sai${r.bad.length?', '+r.bad.length+' dòng NC lỗi':''}</div><div class="k">${r.kp.map(t=>`<div>${esc(t)}</div>`).join('')}</div>
+ return`<div class="v ${r.ok?'ok':'no'}"><span class="il">${r.ok?ico('check')+'ĐẠT':ico('x')+'KHÔNG ĐẠT'}</span> – so sánh ${esc(r.so)}: ${r.sai} dòng sai${r.nSkip?', '+r.nSkip+' điểm SKIP':''}${r.bad.length?', '+r.bad.length+' dòng NC lỗi':''}</div><div class="k">${r.kp.map(t=>`<div>${esc(t)}</div>`).join('')}</div>
  <div class="bar"><label style="display:flex;align-items:center;gap:10px;min-height:48px"><input type="checkbox" id="ob5"${onlyBad?' checked':''}> Chỉ hiện dòng sai</label><button class="sm sec" id="x5">${ico('download')}Xuất Excel kết quả</button></div><div class="tw"><table>${h}</table></div>`}
 async function run5(){const fb=$('#fBom').files[0];if(!fb)throw new Error('Cần file BOM ở phần đầu vào.');const mes=ST[4].files[0],ncf=ST[3].files.filter(f=>f.kind==='nc');if(!mes)throw new Error('Chưa có MES từ bước 4.');
  const r=checkData(await fb.arrayBuffer(),mes.text,ncf.map(f=>({name:f.name,text:f.text})),fb.name);ST[5].res=r;ST[5].onlyBad=!r.ok;return[r.ok?'ok':'bad',r.ok?'ĐẠT':'KHÔNG ĐẠT']}
@@ -2280,11 +2281,11 @@ function lxPreviewNC(title,lines){
   function readFileText(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)})}
   function readFileBuf(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsArrayBuffer(f)})}
   function renderChk(r){
-    const T=v=>`<td class="${v?'t':'f'}"><span class="il">${v?ico('check')+'TRUE':ico('x')+'FALSE'}</span></td>`;
+    const T=v=>v==='skip'?`<td class="s"><span class="il">${ico('alert')}SKIP</span></td>`:`<td class="${v?'t':'f'}"><span class="il">${v?ico('check')+'TRUE':ico('x')+'FALSE'}</span></td>`;
     let h='<tr>'+r.COLS.map(c=>`<th>${c[0]}</th>`).join('')+'</tr>';
     const onlyBad=g('chk_onlyBad')?g('chk_onlyBad').checked:false;
     for(const row of r.ROWS){if(onlyBad&&okRow(row))continue;h+='<tr>'+r.COLS.map(c=>c[3]?T(row[c[1]]):`<td>${esc(row[c[1]])}</td>`).join('')+'</tr>'}
-    return `<div class="v ${r.ok?'ok':'no'}"><span class="il">${r.ok?ico('check')+'ĐẠT':ico('x')+'KHÔNG ĐẠT'}</span> – so sánh ${esc(r.so)}: ${r.sai} dòng sai${r.bad.length?', '+r.bad.length+' dòng NC lỗi':''}</div>
+    return `<div class="v ${r.ok?'ok':'no'}"><span class="il">${r.ok?ico('check')+'ĐẠT':ico('x')+'KHÔNG ĐẠT'}</span> – so sánh ${esc(r.so)}: ${r.sai} dòng sai${r.nSkip?', '+r.nSkip+' điểm SKIP':''}${r.bad.length?', '+r.bad.length+' dòng NC lỗi':''}</div>
 <div class="k">${r.kp.map(t=>`<div>${esc(t)}</div>`).join('')}</div>
 <div class="bar"><label style="display:flex;align-items:center;gap:10px;min-height:48px"><input type="checkbox" id="chk_onlyBad"${onlyBad?' checked':''}> Chỉ hiện dòng sai</label><button class="sm sec" id="chk_export">${ico('download')}Xuất Excel kết quả</button></div>
 <div class="tw"><table>${h}</table></div>`;
