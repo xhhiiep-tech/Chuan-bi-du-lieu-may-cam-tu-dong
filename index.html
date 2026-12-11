@@ -970,9 +970,19 @@ JV + AV gộp vào 1 tệp AV (máy RG không liên quan, không tách/gộp). �
 <div class="sh"><span class="ci"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><h2 id="hOpz">Tối ưu thứ tự gắn</h2></div>
 <p class="mu" style="margin:8px 0 0">Sắp xếp lại thứ tự gắn trong 1 tệp NC hoặc CSV để quãng đường đầu gắn ngắn nhất (bài toán người bán hàng hở, khoảng cách Chebyshev). Số điểm và dữ liệu từng điểm giữ nguyên, chỉ đổi thứ tự. Dữ liệu chỉ xử lý tại chỗ trong trình duyệt.</p>
 <div class="g" style="margin-top:12px">
-<label class="tf"><i>Máy</i><select id="opz_mach"><option value="JV">JV</option><option value="AV">AV</option><option value="RG">RG</option></select></label>
+<label class="tf"><i>Máy</i><select id="opz_mach"><option value="JV">JV</option><option value="AV">AV</option><option value="RG">RG</option><option value="AVJV">AV + mã JV (Line 2 máy)</option></select></label>
 <label class="tf"><i>Tệp (.nc hoặc .csv)</i><input type="file" id="opz_file" accept=".nc,.NC,.csv,.CSV"></label>
 <label class="tf"><i>Chế độ tối ưu</i><select id="opz_mode"><option value="4" selected>Tối đa: 4 vòng tìm kiếm, chạy đến hội tụ (khuyến nghị)</option><option value="1">Chuẩn: 1 vòng, hội tụ nhanh hơn</option></select></label>
+</div>
+<div id="opz_jvBox" hidden style="margin-top:12px">
+<div class="g">
+<label class="tf"><i>Tên mã linh kiện của máy JV — mỗi mã cách nhau bởi dấu phẩy, khoảng trắng hoặc xuống dòng</i><textarea id="opz_jvCodes" rows="3" spellcheck="false" autocomplete="off" placeholder="VD: KE1-7022-099A, UC4160000"></textarea></label>
+<label class="tf"><i>Designator JV (tùy chọn, thêm riêng từng điểm)</i><textarea id="opz_jvList" rows="3" spellcheck="false" autocomplete="off" placeholder="VD: J1, J2, JP5"></textarea></label>
+</div>
+<p class="mu" id="opz_jvNcNote" hidden style="margin:4px 0 0">Tệp NC không chứa mã linh kiện: ô "Tên mã linh kiện" chỉ khớp được khi đã nạp BOM ở Bước 1 (tra Designator → mã). Nếu chưa nạp BOM, hãy điền Designator JV.</p>
+<div id="opz_jvMatch" class="note" hidden></div>
+<div class="bar" style="margin-top:8px"><button class="sec sm" id="opz_jvAuto"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Tự nhận mã JV từ tệp</button><button class="sec sm" id="opz_jvClear">Xoá cả hai ô</button><span class="mu" id="opz_jvInfo" aria-live="polite"></span></div>
+<p class="mu" style="margin:4px 0 0">Line 2 máy: máy AV gắn luôn linh kiện JV. Toàn bộ điểm JV được gắn <b>trước</b> và tuân theo luật máy JV: các điểm cùng góc xoay đi liền một nhóm, nhóm góc nhỏ nhất đứng đầu, thứ tự các nhóm còn lại được tối ưu. Sau đó mới đến điểm AV, nối tiếp từ điểm JV cuối cùng. Tọa độ và dữ liệu từng dòng giữ nguyên. Tự nhận dựa vào bảng phân máy ở Bước 1, danh mục mã đã biết và tiền tố Designator (J, JP, JPW, RJ).</p>
 </div>
 <div class="bar" style="margin-top:12px"><button class="sec sm" id="opz_pickBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Chọn thư mục lưu…</button><span class="mu" id="opz_dirLabel">Chưa chọn — sẽ hỏi mỗi lần tải</span></div>
 <div class="bar" style="margin-top:12px"><button id="opz_run"><svg class="ic ic-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic ic-spin" aria-hidden="true"><use href="#i-spin"/></svg><svg class="ic ic-ok" aria-hidden="true"><use href="#i-check"/></svg>Tối ưu và xuất tệp</button><button class="sec" id="opz_stop" disabled>Dừng</button></div>
@@ -1371,16 +1381,21 @@ function OPT_FACTORY() {
     };
 
     let seq;
-    if (machine !== 'JV') seq = (await solveSeq(mov, [N], limitFor(N), rounds)).s;
+    /* AVJV (Line 2 máy): điểm có cờ jv đi TRƯỚC theo luật JV (nhóm góc liền nhau, nhóm nhỏ nhất đứng đầu),
+       sau đó toàn bộ điểm AV làm một nhóm cuối. Cả đường đi tối ưu chung nên điểm AV đầu tiên nối tiếp từ điểm JV cuối. */
+    const isMix = machine === 'AVJV', jvList = isMix ? mov.filter(i => P.pts[i].jv) : mov, avTail = isMix ? mov.filter(i => !P.pts[i].jv) : [];
+    const ruleJV = machine === 'JV' || (isMix && jvList.length > 0);
+    if (!ruleJV) seq = (await solveSeq(mov, [N], limitFor(N), rounds)).s;
     else {
-      const groups = {}; mov.forEach(i => (groups[P.pts[i].g] = groups[P.pts[i].g] || []).push(i));
+      const groups = {}; jvList.forEach(i => (groups[P.pts[i].g] = groups[P.pts[i].g] || []).push(i));
       const keys = Object.keys(groups).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), z = keys[0], rest = keys.slice(1);
-      const buildSeq = ord => { const s = []; let cur = S; for (const k of ord) { const p = nnPath(groups[k], cur); for (const v of p) s.push(v); cur = p[p.length - 1]; } return s; };
+      const buildSeq = ord => { const s = []; let cur = S; for (const k of ord) { const p = nnPath(groups[k], cur); for (const v of p) s.push(v); cur = p[p.length - 1]; } if (avTail.length) for (const v of nnPath(avTail, cur)) s.push(v); return s; };
+      const sizesOf = ord => { const z = ord.map(k => groups[k].length); if (avTail.length) z.push(avTail.length); return z; };
       const estimate = ord => plenOf(buildSeq(ord), S);
       let cands;
       if (!rest.length) cands = [[z]];
       else {
-        const all = [], work = Object.values(groups).reduce((a, g) => a + g.length * g.length, 0);
+        const all = [], work = Object.values(groups).reduce((a, g) => a + g.length * g.length, 0) + avTail.length * avTail.length;
         if (rest.length <= 6 && work * 720 < 4e8) { for (const r of perms(rest)) { const o = [z, ...r]; all.push([estimate(o), o]); } }
         else {                                            // quá nhiều nhóm hoặc quá lớn: tham lam theo tâm nhóm rồi hoán đổi cặp theo ước lượng
           const C = {}; keys.forEach(k => { let a = 0, b = 0; for (const i of groups[k]) { a += X[i]; b += Y[i]; } C[k] = [a / groups[k].length, b / groups[k].length]; });
@@ -1394,21 +1409,22 @@ function OPT_FACTORY() {
       let best = null;                                    // vòng nhanh cho từng thứ tự nhóm ứng viên
       for (const ord of cands) {
         if (best && (ctx.halted || ctx.expired())) break;
-        const sizes = ord.map(k => groups[k].length), r = await solveSeq(buildSeq(ord), sizes, Math.max(500, Math.round(limitFor(N) / 8)));
+        const sizes = sizesOf(ord), r = await solveSeq(buildSeq(ord), sizes, Math.max(500, Math.round(limitFor(N) / 8)));
         if (!best || r.len < best.len) best = { s: r.s, len: r.len, sizes };
       }
       if (!ctx.halted) { const r = await solveSeq(best.s, best.sizes, limitFor(N), rounds); if (r.len <= best.len + 1e-9) best = { s: r.s, len: r.len, sizes: best.sizes }; }
       seq = best.s;
     }
     let optLen = plenOf(seq, S);
-    if (machine !== 'JV' && optLen > origLen) { seq = mov.slice(); optLen = origLen; }
+    if (!ruleJV && optLen > origLen) { seq = mov.slice(); optLen = origLen; }
     const chk = seq.slice().sort((a, b) => a - b);
     if (chk.length !== mov.length || chk.some((v, i) => v !== mov[i])) throw new Error('kết quả tối ưu bị lệch số điểm, đã chặn xuất file');
-    if (machine === 'JV') {                           // kiểm tra ràng buộc JV: các nhóm góc xoay liền nhau, nhóm nhỏ nhất đứng đầu
-      const gk = P.pts.map(p => p.g), first = gk.slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))[0], seen = new Set(); let prev = null;
-      seq.forEach((v, i) => { const g = gk[v]; if (i === 0 && g !== first) throw new Error('JV: nhóm đầu tiên bị đổi, đã chặn xuất file'); if (g !== prev) { if (seen.has(g)) throw new Error('JV: một nhóm góc xoay bị tách rời, đã chặn xuất file'); seen.add(g); prev = g; } });
+    if (isMix && jvList.length) seq.forEach((v, i) => { if (!!P.pts[v].jv !== (i < jvList.length)) throw new Error('AV+JV: có điểm AV xen vào trước điểm JV, đã chặn xuất file'); });
+    if (ruleJV) {                                     // kiểm tra ràng buộc JV: các nhóm góc xoay liền nhau, nhóm nhỏ nhất đứng đầu
+      const gk = P.pts.map(p => p.g), first = jvList.map(i => gk[i]).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))[0], seen = new Set(); let prev = null;
+      seq.slice(0, jvList.length).forEach((v, i) => { const g = gk[v]; if (i === 0 && g !== first) throw new Error('JV: nhóm đầu tiên bị đổi, đã chặn xuất file'); if (g !== prev) { if (seen.has(g)) throw new Error('JV: một nhóm góc xoay bị tách rời, đã chặn xuất file'); seen.add(g); prev = g; } });
     }
-    return { ordered: seq, origLen, optLen, n: N, ms: Math.round(now() - t0), iters: ctx.iters, converged: !ctx.halted, stopped: ctx.halted };
+    return { ordered: seq, origLen, optLen, n: N, nJV: isMix ? jvList.length : (machine === 'JV' ? N : 0), ms: Math.round(now() - t0), iters: ctx.iters, converged: !ctx.halted, stopped: ctx.halted };
   }
   return { optimize };
 }
@@ -2347,7 +2363,8 @@ function lxPreviewNC(title,lines){
       const m=OPZ_NC_RX.exec(ln);if(!m)return;
       at.push(i);data.push(ln);
       const tCode=(ln.match(/T(\d+)X/)||[])[1]||'0';
-      pts.push({g:tCode,x:parseInt(m[1],10),y:parseInt(m[2],10)});
+      const dm=ln.match(/C(.{8})[+-]\d{5}D\s*$/)||ln.match(/C\s*([^\s+-][^\s]*)\s*[+-]\d+D\s*$/);
+      pts.push({g:tCode,t:tCode,desig:dm?dm[1].trim():'',part:'',x:parseInt(m[1],10),y:parseInt(m[2],10)});
     });
     if(!pts.length)throw new Error('Không tìm thấy dòng điểm gắn (/0, G0) hợp lệ trong file NC.');
     return{kind:'nc',nl,body,data,pts,at,trailingBlank};
@@ -2361,8 +2378,59 @@ function lxPreviewNC(title,lines){
 
   function opzParseCSV(text){
     const P=parseCsvOpt(text); // dùng thẳng parser CSV có sẵn của Bước 2
+    const cols=P.header.replace(/^\uFEFF/,'').split(',').map(c=>c.trim().toLowerCase()),di=Math.max(0,cols.indexOf('designator')),pi=cols.indexOf('part');
+    P.data.forEach((ln,i)=>{const f=ln.split(',');P.pts[i].desig=(f[di]||'').trim();P.pts[i].part=pi>=0?(f[pi]||'').trim():''});
     return{kind:'csv',nl:P.nl,header:P.header,fixed:P.fixed,data:P.data,pts:P.pts};
   }
+
+  /* ===== Line 2 máy: AV + mã JV ===== */
+  const up=v=>String(v||'').toUpperCase().replace(/:.*$/,'').trim();
+  const tok=id=>new Set(g(id).value.split(/[\s,;]+/).map(up).filter(Boolean));
+  // Nhóm theo luật JV: CSV nhóm theo góc xoay (như chế độ JV của tệp CSV); NC đổi T-code AV (01/02/11/12 = 0/90/180/270°) sang T-code JV (001 = 0/180°, 002 = 90/270°) như tệp NC máy JV.
+  const AV_T_ROT={'01':0,'02':90,'11':180,'12':270};
+  const jvKey=(P,p)=>{if(P.kind==='csv')return p.g;const r=AV_T_ROT[String(p.t||'').slice(-2)];return r==null?String(p.t):(r%180===0?'001':'002')};
+  const partOf=p=>p.part||(typeof partMap!=='undefined'&&partMap[p.desig])||'';
+  function isJvAuto(p){
+    const part=partOf(p);
+    if(part){const c=(typeof cfg!=='undefined'&&cfg[part])||null;if(c&&c.machine)return c.machine==='jv';
+      try{const a=autoAssign(part).machine;if(a)return a==='jv'}catch(e){}}
+    const m=String(p.desig||'').match(/^[A-Za-z]+/);if(!m)return false;const L=m[0].toUpperCase();
+    for(const[pre,mach]of DESIG_PREFIX)if(L.startsWith(pre))return mach==='jv';return false;
+  }
+  // gắn cờ jv + khoá nhóm cho từng điểm; trả về số liệu khớp
+  function opzMarkJv(P){
+    const TC=tok('opz_jvCodes'),TD=tok('opz_jvList'),hit=new Set(),byCode={};let nJ=0;
+    P.pts.forEach(p=>{const d=up(p.desig),pt=up(partOf(p)),bc=!!pt&&TC.has(pt),bd=TD.has(d);p.jv=bc||bd;
+      if(p.jv){nJ++;if(bd)hit.add('D:'+d);if(bc)hit.add('C:'+pt);p.g=jvKey(P,p);const k=bc?pt:(pt||'(không rõ mã)');byCode[k]=(byCode[k]||0)+1}});
+    const miss=[...[...TC].filter(t=>!hit.has('C:'+t)),...[...TD].filter(t=>!hit.has('D:'+t))];
+    return{nJ,nA:P.pts.length-nJ,miss,byCode,nCodes:TC.size};
+  }
+  async function opzLoad(){const f=g('opz_file').files[0];if(!f)return null;const text=await readFileText(f),isCsv=/\.csv$/i.test(f.name);return{f,text,isCsv,P:isCsv?opzParseCSV(text):opzParseNC(text)}}
+  function opzJvInfo(P){
+    const el=g('opz_jvInfo'),mt=g('opz_jvMatch');g('opz_jvNcNote').hidden=!(P&&P.kind==='nc');if(!P){el.textContent='';mt.hidden=true;return}
+    const r=opzMarkJv(P);
+    el.textContent=`Khớp ${r.nJ} điểm JV · ${r.nA} điểm AV`;
+    const codes=Object.entries(r.byCode).sort((a,b)=>natCmp(a[0],b[0]));
+    mt.hidden=!(codes.length||r.miss.length);mt.className='note'+(r.miss.length?' warn':'');
+    mt.innerHTML=(codes.length?`<div><b style="display:inline">Mã JV sẽ gắn trước:</b> ${codes.map(([c,n])=>esc(c)+' ('+n+' điểm)').join(', ')}</div>`:'')+
+      (r.miss.length?`<div><b style="display:inline">Không thấy trong tệp — kiểm tra lại tên mã:</b> ${esc(r.miss.slice(0,20).join(', '))}${r.miss.length>20?' …':''}</div>`:'');
+  }
+  async function opzAutoFill(){
+    const err=g('opz_err');err.hidden=true;
+    try{const L=await opzLoad();if(!L){err.hidden=false;err.textContent='Chọn tệp trước rồi bấm Tự nhận.';return}
+      const auto=L.P.pts.filter(isJvAuto),cs=[...new Set(auto.map(p=>partOf(p).trim()).filter(Boolean))].sort(natCmp),
+        ds=[...new Set(auto.filter(p=>!partOf(p)).map(p=>p.desig).filter(Boolean))].sort(natCmp);
+      g('opz_jvCodes').value=cs.join(', ');g('opz_jvList').value=ds.join(', ');opzJvInfo(L.P);
+      if(!cs.length&&!ds.length)g('opz_jvInfo').textContent='Không tự nhận được điểm JV nào — hãy điền tên mã linh kiện hoặc Designator JV.';
+    }catch(e){err.hidden=false;err.textContent=e.message}
+  }
+  const opzSyncMode=async()=>{const on=g('opz_mach').value==='AVJV';g('opz_jvBox').hidden=!on;
+    if(on&&g('opz_file').files[0]){if(!g('opz_jvList').value.trim()&&!g('opz_jvCodes').value.trim())await opzAutoFill();else{try{const L=await opzLoad();opzJvInfo(L&&L.P)}catch(e){}}}};
+  g('opz_mach').addEventListener('change',opzSyncMode);
+  g('opz_file').addEventListener('change',()=>{if(g('opz_mach').value==='AVJV'){g('opz_jvList').value='';opzSyncMode()}}); // giữ ô tên mã JV khi đổi tệp (cùng sản phẩm thường cùng mã)
+  g('opz_jvAuto').addEventListener('click',opzAutoFill);
+  g('opz_jvClear').addEventListener('click',()=>{g('opz_jvList').value='';g('opz_jvCodes').value='';g('opz_jvInfo').textContent='';g('opz_jvMatch').hidden=true});
+  let opzT=null;['opz_jvList','opz_jvCodes'].forEach(id=>g(id).addEventListener('input',()=>{clearTimeout(opzT);opzT=setTimeout(async()=>{try{const L=await opzLoad();opzJvInfo(L&&L.P)}catch(e){}},300)}));
 
   function opzBuildOut(P,ordered){
     if(P.kind==='csv')return[P.header,...P.fixed,...ordered.map(i=>P.data[i])].join(P.nl)+P.nl;
@@ -2404,6 +2472,10 @@ function lxPreviewNC(title,lines){
       const text=await readFileText(f);
       const isCsv=/\.csv$/i.test(f.name);
       const P=isCsv?opzParseCSV(text):opzParseNC(text);
+      let mix=null;
+      if(machine==='AVJV'){mix=opzMarkJv(P);opzJvInfo(P);
+        if(!mix.nJ)throw new Error('Chế độ AV + mã JV: chưa có điểm nào khớp mã JV. Điền tên mã linh kiện / Designator JV hoặc bấm "Tự nhận mã JV từ tệp".');
+        if(mix.miss.length&&!confirm('Các mã JV sau không có trong tệp:\n'+mix.miss.slice(0,30).join(', ')+'\n\nVẫn tiếp tục tối ưu với '+mix.nJ+' điểm JV đã khớp?'))throw new Error('Đã hủy để kiểm tra lại tên mã JV.');}
       const r=await OPT_FACTORY().optimize({pts:P.pts},machine,{sec:0,effort,shouldStop:()=>stopped,onProgress:opzUpd});
       live.hidden=true;
       const outText=opzBuildOut(P,r.ordered);
@@ -2415,7 +2487,7 @@ function lxPreviewNC(title,lines){
       OPZ_RESULT={r,outText,outName,blob,P};
       const pct=r.origLen>0?(1-r.optLen/r.origLen)*100:0;
       g('opz_result').innerHTML=`<div class="v ${r.stopped?'wn':'ok'}"><span class="il">${r.stopped?ico('alert'):ico('check')}${r.stopped?'ĐÃ DỪNG SỚM – dùng kết quả tốt nhất hiện có':'HOÀN TẤT'}</span></div>
-<div class="k"><div>Số điểm gắn: ${r.n}</div><div>Quãng đường gốc: ${vn(r.origLen)}</div><div>Quãng đường sau tối ưu: ${vn(r.optLen)}</div><div>Giảm: ${vn(pct)}%</div><div>Thời gian: ${vn(r.ms/1000)} s</div><div>${r.iters?'Số vòng thử: '+grp(r.iters):'Giải chính xác (quy hoạch động)'}</div></div>`;
+<div class="k"><div>Số điểm gắn: ${r.n}${mix?` (JV gắn trước: ${mix.nJ} · AV: ${mix.nA})`:''}</div>${mix&&mix.miss.length?`<div>Mã JV không có trong tệp: ${esc(mix.miss.slice(0,20).join(', '))}${mix.miss.length>20?' …':''}</div>`:''}<div>Quãng đường gốc: ${vn(r.origLen)}</div><div>Quãng đường sau tối ưu: ${vn(r.optLen)}</div><div>Giảm: ${vn(pct)}%</div><div>Thời gian: ${vn(r.ms/1000)} s</div><div>${r.iters?'Số vòng thử: '+grp(r.iters):'Giải chính xác (quy hoạch động)'}</div></div>`;
       g('opz_dlBtns').innerHTML=`<button id="opz_dlBtn">${ico('download')}Tải file đã tối ưu (${esc(outName)})</button>`;
       g('opz_dlBtn').onclick=()=>opzSaveBlob(OPZ_RESULT.blob,OPZ_RESULT.outName);
       const rc=g('opz_resultCard');rc.hidden=false;rc.classList.add('enter');setTimeout(()=>rc.classList.remove('enter'),700);
