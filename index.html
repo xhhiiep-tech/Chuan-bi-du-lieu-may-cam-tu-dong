@@ -2115,16 +2115,16 @@ $('#f23_tagWrap').addEventListener('click',e=>{const b=e.target.closest('[data-r
 /* --- NC PARSER (giữ nguyên quy ước: N0002/0G0M001T301X...Y...Z...V.W...LD..LC..C[Ref]+00000D) --- */
 const LX_ROT_MAP={'01':0,'02':90,'11':180,'12':270};
 const lxRotFromT=t=>LX_ROT_MAP[t.slice(-2)]??0;
-const LX_RE_NC=/^(N\d{4}\/0G0M001)(T\d{3})(X[+-]?\d+)(Y[+-]?\d+)(Z[+-]?\d+V\dW[+-]?\d+)(LD.*?LC.*?C)(\S*?)(\s*[+-]\d+D\s*)$/;
+const LX_RE_NC=/^(N\d{4}\/[07]G0M001)(T\d{3})(X[+-]?\d+)(Y[+-]?\d+)(Z[+-]?\d+V\dW[+-]?\d+)(LD.*?LC.*?C)(\S*?)(\s*[+-]\d+D\s*)$/;
 function lxParseNCLine(l){
  const m=l.match(LX_RE_NC);if(!m)return null;
  const tStr=m[2].slice(1),rot=lxRotFromT(tStr),x=parseInt(m[3].slice(1)),y=parseInt(m[4].slice(1));
  const wm=m[5].match(/W([+-]?\d+)/),w=wm?parseInt(wm[1]):0,ref=m[7].trim();
  return{rot,x,y,w,ref,m};
 }
-function lxBuildNCLine(parsed,newX,newY){
+function lxBuildNCLine(parsed,newX,newY,t){
  const m=parsed.m,xs=(newX>=0?'+':'-')+String(Math.abs(Math.round(newX))).padStart(6,'0'),ys=(newY>=0?'+':'-')+String(Math.abs(Math.round(newY))).padStart(6,'0');
- return m[1]+m[2]+'X'+xs+'Y'+ys+m[5]+m[6]+m[7]+m[8];
+ return m[1]+(t||m[2])+'X'+xs+'Y'+ys+m[5]+m[6]+m[7]+m[8];
 }
 const lxIsNC=text=>/^(?:\uFEFF)?N\d{4}\/0G1M000/.test(text.trim());
 function lxParseNC(text){
@@ -2163,8 +2163,17 @@ function lxCsvConvert(row,ci,sign){const r=row.slice(),rot=parseFloat(r[ci.rotat
 function lxNcConvert(pt,sign){if(!pt.m)return pt.raw;let newX=pt.x,newY=pt.y;const rot=pt.rot,w=pt.w;
  if(rot===0||rot===180)newX=newX+sign*w/2;
  if(rot===90||rot===270)newY=newY+sign*w/2;
- return lxBuildNCLine(pt,newX,newY);
+ const t=sign<0?pt.m[2].slice(0,2)+(rot%180===0?'01':'02'):null; // sang JV: quy T-code về dưới 180° như Bước 3 (JV 0/180→001, 90/270→002)
+ return lxBuildNCLine(pt,newX,newY,t);
 }
+/* --- Tối ưu thứ tự gắn sau khi tách/gộp: dùng chung bộ tối ưu Bước 2 (OPT_FACTORY).
+   items: [{v, x, y, g, jv, fixed}] — v = dòng NC (chuỗi) hoặc dòng CSV (mảng). fixed: dòng skip /7 hoặc dòng không đọc được → giữ nguyên vị trí. */
+const lxNcItem=(l,jv)=>{const p=lxParseNCLine(l);return p?{v:l,x:p.x,y:p.y,g:p.m[2],jv:!!jv,fixed:/^N\d{4}\/7/.test(l)}:{v:l,fixed:true}};
+const lxCsvItem=(row,ci,jv)=>{const r=parseFloat(row[ci.rotation]);return{v:row,x:parseFloat(row[ci.x]),y:parseFloat(row[ci.y]),g:isNaN(r)?String((row[ci.rotation]||'').trim()):String(((r%360)+360)%360),jv:!!jv,fixed:false}};
+async function lxOptimize(items,machine){const mov=[];items.forEach((it,i)=>{if(!it.fixed)mov.push(i)});if(!mov.length)return{out:items.map(it=>it.v),r:null};
+ const r=await OPT_FACTORY().optimize({pts:mov.map(i=>items[i])},machine,{sec:0,effort:1});
+ const out=items.map(it=>it.v);mov.forEach((pos,k)=>{out[pos]=items[mov[r.ordered[k]]].v});return{out,r}}
+function lxOptStat(label,r,unit){if(!r)return'';const d=v=>(v/unit).toFixed(1);return`<div class="stat"><span>${esc(label)}</span><span class="ok">${d(r.origLen)} → ${d(r.optLen)} mm</span></div>`}
 
 /* --- LINE 2 → LINE 3 --- */
 let p23=null;
@@ -2195,10 +2204,12 @@ $('#f23_runBtn').addEventListener('click',async()=>{
    if(isJV)jvLines.push(lxNcConvert(pt,-1));else avLines.push(pt.raw);
   }
   if(jvLines.length===0){errEl.hidden=false;errEl.textContent='Không tìm thấy dòng nào khớp Designator JV.';btn.classList.remove('loading');return}
+  const oJ=await lxOptimize(jvLines.map(l=>lxNcItem(l,true)),'JV'),oA=await lxOptimize(avLines.map(l=>lxNcItem(l)),'AV');
+  jvLines.splice(0,jvLines.length,...oJ.out);avLines.splice(0,avLines.length,...oA.out);
   const base=P._fname.replace(/\.(nc|NC)$/,'').replace(/[-_]?(AV|av)$/,''),ext=P._extOrig;
   const names={JV:base+'-JV.'+ext,AV:base+'-AV.'+ext};
   const blobs={JV:new Blob([lxBuildNCFile(P,jvLines)],{type:'text/plain;charset=utf-8'}),AV:new Blob([lxBuildNCFile(P,avLines)],{type:'text/plain;charset=utf-8'})};
-  $('#f23_stats').innerHTML=lxStatRow('Tổng dòng NC',P.pts.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvLines.length,'ok')+lxStatRow('→ AV (còn lại)',avLines.length,'ok');
+  $('#f23_stats').innerHTML=lxStatRow('Tổng dòng NC',P.pts.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvLines.length,'ok')+lxStatRow('→ AV (còn lại)',avLines.length,'ok')+lxOptStat('Tối ưu JV (nhóm góc liền nhau)',oJ.r,100)+lxOptStat('Tối ưu AV',oA.r,100);
   $('#f23_preview').innerHTML=lxPreviewNC('JV (5 dòng đầu, tọa độ đã chuyển)',jvLines.slice(0,5))+`<div class="note warn" style="margin-top:8px"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>File NC không có thông tin RG — nếu cần tách RG hãy dùng file CSV.</span></div>`;
   lxRenderDl('f23',['JV','AV'],names,blobs,{JV:jvLines.length,AV:avLines.length});
  }else{
@@ -2207,16 +2218,18 @@ $('#f23_runBtn').addEventListener('click',async()=>{
    if(isJV)jvRows.push(lxCsvSetPG(lxCsvConvert(row,ci,-1),ci));else avRows.push(lxCsvSetPG(row,ci));
   }
   if(jvRows.length===0){errEl.hidden=false;errEl.textContent='Không tìm thấy dòng nào khớp Designator JV.';btn.classList.remove('loading');return}
+  const oJ=await lxOptimize(jvRows.map(r=>lxCsvItem(r,ci,true)),'JV'),oA=await lxOptimize(avRows.map(r=>lxCsvItem(r,ci)),'AV');
+  jvRows.splice(0,jvRows.length,...oJ.out);avRows.splice(0,avRows.length,...oA.out);
   const base=P._fname.replace(/\.csv$/i,'').replace(/[-_]?(AV|av)$/,''),ext=P._extOrig;
   const names={JV:base+'-JV.'+ext,AV:base+'-AV.'+ext};
   const blobs={JV:new Blob([lxBuildCSVFile(P,jvRows,'J')],{type:'text/plain;charset=utf-8'}),AV:new Blob([lxBuildCSVFile(P,avRows,'A')],{type:'text/plain;charset=utf-8'})};
-  $('#f23_stats').innerHTML=lxStatRow('Tổng dòng',P.data.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvRows.length,'ok')+lxStatRow('→ AV',avRows.length,'ok');
+  $('#f23_stats').innerHTML=lxStatRow('Tổng dòng',P.data.length)+lxStatRow('→ JV (tọa độ đã chuyển)',jvRows.length,'ok')+lxStatRow('→ AV',avRows.length,'ok')+lxOptStat('Tối ưu JV (nhóm góc liền nhau)',oJ.r,1)+lxOptStat('Tối ưu AV',oA.r,1);
   $('#f23_preview').innerHTML=lxPreviewCSV('JV (tọa độ đã chuyển)',jvRows,P.cols,P.ci);
   lxRenderDl('f23',['JV','AV'],names,blobs,{JV:jvRows.length,AV:avRows.length});
  }
  p23._hasResult=true;const r23=$('#f23_result');r23.hidden=false;r23.classList.add('enter');setTimeout(()=>r23.classList.remove('enter'),700);
  btn.classList.add('done');setTimeout(()=>btn.classList.remove('done'),1400);r23.scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});
- }finally{btn.classList.remove('loading')}
+ }catch(ex){errEl.hidden=false;errEl.textContent='Lỗi: '+ex.message}finally{btn.classList.remove('loading')}
 });
 
 /* --- LINE 3 → LINE 2 --- */
@@ -2242,25 +2255,27 @@ $('#f32_runBtn').addEventListener('click',async()=>{
  try{
  const PJ=p32.jv,ext=PJ._extOrig,base=PJ._fname.replace(/\.(nc|csv)$/i,'').replace(/[-_]?(JV|jv)$/,''),outName=base+'-AV.'+ext;
  if(PJ.kind==='NC'){
-  const outLines=[];for(const pt of PJ.pts)outLines.push(lxNcConvert(pt,+1));
-  if(p32.av&&p32.av.kind==='NC')for(const pt of p32.av.pts)outLines.push(pt.raw);
+  const items=PJ.pts.map(pt=>lxNcItem(lxNcConvert(pt,+1),true));
+  if(p32.av&&p32.av.kind==='NC')for(const pt of p32.av.pts)items.push(lxNcItem(pt.raw));
+  const oM=await lxOptimize(items,'AVJV'),outLines=oM.out; // JV gắn trước theo luật JV, AV nối tiếp — như Line 2 máy ở tab 5 bước
   const jvCnt=PJ.pts.length,avCnt=p32.av?p32.av.pts.length:0;
-  $('#f32_stats').innerHTML=lxStatRow('JV → AV (tọa độ chuyển ngược)',jvCnt,'ok')+lxStatRow('AV (giữ nguyên)',avCnt,'ok')+lxStatRow('Tổng AV xuất ra',outLines.length,'ok',true);
+  $('#f32_stats').innerHTML=lxStatRow('JV → AV (tọa độ chuyển ngược)',jvCnt,'ok')+lxStatRow('AV (giữ nguyên)',avCnt,'ok')+lxStatRow('Tổng AV xuất ra',outLines.length,'ok',true)+lxOptStat('Tối ưu (JV gắn trước, AV nối tiếp)',oM.r,100);
   $('#f32_preview').innerHTML=lxPreviewNC('AV (5 dòng đầu JV đã chuyển ngược)',outLines.slice(0,5));
   const blob=new Blob([lxBuildNCFile(PJ,outLines)],{type:'text/plain;charset=utf-8'});
   lxRenderDl('f32',['AV'],{AV:outName},{AV:blob},{AV:outLines.length},true);
  }else{
-  const ci=PJ.ci,allRows=[];for(const row of PJ.data)allRows.push(lxCsvSetPG(lxCsvConvert(row,ci,+1),ci));
-  if(p32.av&&p32.av.kind==='CSV')for(const row of p32.av.data)allRows.push(lxCsvSetPG(row,p32.av.ci));
+  const ci=PJ.ci,items=[];for(const row of PJ.data)items.push(lxCsvItem(lxCsvSetPG(lxCsvConvert(row,ci,+1),ci),ci,true));
+  if(p32.av&&p32.av.kind==='CSV')for(const row of p32.av.data)items.push(lxCsvItem(lxCsvSetPG(row,p32.av.ci),p32.av.ci));
+  const oM=await lxOptimize(items,'AVJV'),allRows=oM.out;
   const jvCnt=PJ.data.length,avCnt=p32.av?p32.av.data.length:0;
-  $('#f32_stats').innerHTML=lxStatRow('JV → AV (tọa độ chuyển ngược)',jvCnt,'ok')+lxStatRow('AV (giữ nguyên)',avCnt,'ok')+lxStatRow('Tổng AV xuất ra',allRows.length,'ok',true);
+  $('#f32_stats').innerHTML=lxStatRow('JV → AV (tọa độ chuyển ngược)',jvCnt,'ok')+lxStatRow('AV (giữ nguyên)',avCnt,'ok')+lxStatRow('Tổng AV xuất ra',allRows.length,'ok',true)+lxOptStat('Tối ưu (JV gắn trước, AV nối tiếp)',oM.r,1);
   $('#f32_preview').innerHTML=lxPreviewCSV('AV (JV đã chuyển ngược)',allRows.slice(0,5),PJ.cols,ci);
   const blob=new Blob([lxBuildCSVFile(PJ,allRows,'A')],{type:'text/plain;charset=utf-8'});
   lxRenderDl('f32',['AV'],{AV:outName},{AV:blob},{AV:allRows.length},true);
  }
  p32._hasResult=true;const r32=$('#f32_result');r32.hidden=false;r32.classList.add('enter');setTimeout(()=>r32.classList.remove('enter'),700);
  btn.classList.add('done');setTimeout(()=>btn.classList.remove('done'),1400);r32.scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});
- }finally{btn.classList.remove('loading')}
+ }catch(ex){errEl.hidden=false;errEl.textContent='Lỗi: '+ex.message}finally{btn.classList.remove('loading')}
 });
 
 /* --- Render phụ trợ --- */
